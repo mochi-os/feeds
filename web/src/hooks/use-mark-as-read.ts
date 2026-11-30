@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useCallback, useEffect, useRef } from 'react'
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useAuthStore } from '@mochi/web'
 import type { FeedPost } from '@/types'
 import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
@@ -60,6 +61,8 @@ export function useMarkAsRead(feedId: string | null) {
 
   const markRead = useCallback(
     (postId: string, postFeedId?: string) => {
+      // A visitor who is not signed in has no read state to keep.
+      if (!useAuthStore.getState().isAuthenticated) return
       const resolvedFeedId = postFeedId ?? feedIdRef.current
       if (!resolvedFeedId) return
       let set = pendingRef.current.get(resolvedFeedId)
