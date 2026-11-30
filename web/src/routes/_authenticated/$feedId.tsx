@@ -34,8 +34,8 @@ import {
   type PostsPrefetch,
 } from '@/hooks/use-infinite-posts'
 import { readFilter } from '@/hooks/use-read-filter'
+import { initialSort } from '@/features/feeds/initial-sort'
 import { EntityFeedPage } from '@/features/feeds/pages'
-import { initialSort } from '@/features/feeds/utils'
 
 export type FeedLoaderData = {
   feed: Feed | null
