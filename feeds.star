@@ -1407,16 +1407,30 @@ def ai_tag_post(feed_id, post_id):
 	entities = entry.get("entities", [])
 	if not entities:
 		return
+	ai_tag_entities(feed_id, post_id, entities, 0)
+
+# ai_tag_entities makes a post's tags of the entities the AI named, each
+# resolved to its Wikidata entity, and answers how many it made. Those
+# Wikidata does not answer for wait for a later step (schedule_ai_entities),
+# which does not ask the AI again; since is when Wikidata first did not answer
+# for them, or 0.
+def ai_tag_entities(feed_id, post_id, entities, since):
 	inserted = 0
 	qid_dup = 0
+	kept = False
 	names = []
 	# One batched broadcast for every tag added in this pass, not one per tag.
 	tag_updates = []
+	patient = not since or mochi.time.now() - since < WIKIDATA_PATIENCE
 	# Resolve each entity name to a Wikidata QID via search (ignore AI-provided QIDs)
-	for item in entities:
+	for index, item in enumerate(entities):
 		label = item["name"].lower()
 		names.append(item["name"])
 		results = mochi.qid.search(item["name"], "en")
+		if results == None and patient:
+			ai_entities_keep(feed_id, post_id, entities[index:], since or mochi.time.now())
+			kept = True
+			break
 		if not results:
 			continue
 		qid = results[0]["qid"]
@@ -1431,7 +1445,7 @@ def ai_tag_post(feed_id, post_id):
 			tag_id, post_id, label, qid, item["relevance"]
 		)
 		tag_updates.append({"id": tag_id, "object": post_id, "label": label, "qid": qid, "relevance": item["relevance"], "source": "ai"})
-	if inserted == 0 and qid_dup == 0:
+	if inserted == 0 and qid_dup == 0 and not kept:
 		mochi.log.debug("ai_tag_post: no QIDs resolved for any entity post=" + post_id + " names=" + str(names))
 
 	# One batched broadcast per AI tag pass. Subscribers on new
@@ -1439,6 +1453,49 @@ def ai_tag_post(feed_id, post_id):
 	# the event and miss the AI tags until they upgrade.
 	if tag_updates:
 		broadcast_event(feed_id, "tag/add/batch", {"items": tag_updates})
+	return inserted
+
+# How many bytes of entities a step waiting on Wikidata carries: a scheduled
+# step's data holds at most 4 KB.
+AI_ENTITIES_BYTES = 3000
+
+# ai_entities_keep books the step that makes the tags of a post's entities
+# Wikidata did not answer for, once it may have recovered. An entity whose
+# name is too long to carry is left out.
+def ai_entities_keep(feed_id, post_id, entities, since):
+	kept = []
+	size = 0
+	for item in entities:
+		entry = {"name": item["name"], "relevance": item["relevance"]}
+		length = len(json.encode(entry)) + 1
+		if size + length > AI_ENTITIES_BYTES:
+			continue
+		size += length
+		kept.append(entry)
+	if kept:
+		mochi.schedule.after("schedule_ai_entities", {"feed": feed_id, "post": post_id, "entities": kept, "since": since}, WIKIDATA_RETRY)
+
+# Scheduled step making the tags of the entities the AI named for a post that
+# Wikidata did not answer for, without asking the AI again, and scoring the
+# post for its owner again with them.
+def schedule_ai_entities(e):
+	if e.source != "schedule":
+		return
+	feed_id = e.data.get("feed", "")
+	post_id = e.data.get("post", "")
+	entities = e.data.get("entities")
+	since = e.data.get("since", 0)
+	# A step's data comes back from JSON, its numbers as floats.
+	if not feed_id or not post_id or not listlike(entities) or type(since) not in ("int", "float"):
+		return
+	if not mochi.db.exists("select 1 from posts where id=? and feed=?", post_id, feed_id):
+		return
+	valid = [{"name": x["name"], "relevance": int(x["relevance"])} for x in entities
+		if type(x) == "dict" and type(x.get("name")) == "string" and x.get("name") and type(x.get("relevance")) in ("int", "float")]
+	if not valid:
+		return
+	if ai_tag_entities(feed_id, post_id, valid, int(since)) and e.user:
+		score_posts_for_viewer([post_id], e.user.identity.id)
 
 # Parse the tagging AI response: [{"index": N, "drop": bool, "entities": [{"name": "...", "relevance": N}]}]
 def parse_unified_tag_response(text):
@@ -2550,8 +2607,10 @@ def database_upgrade(version):
 		categories_schema_create()
 
 # categories_schema_create lays the table of the categories a web feed's post
-# waits to have made tags (schedule_rss_tags): its labels as a JSON list, and
-# whether the feed tagged with AI when it came, which holds back its sending.
+# waits to have made tags (schedule_rss_tags): its labels as a JSON list (or,
+# once Wikidata has not answered for them, {"labels": [...], "since": time}),
+# and whether the feed tagged with AI when it came, which holds back its
+# sending.
 def categories_schema_create():
 	mochi.db.execute("create table if not exists categories ( post text not null primary key, feed text not null, labels text not null, ai integer not null default 0 )")
 	mochi.db.execute("create index if not exists categories_feed on categories( feed )")
@@ -9528,6 +9587,23 @@ def categories_book(feeds, delay):
 			mochi.schedule.after("schedule_rss_tags", {"feed": feed_id}, delay)
 			waiting[feed_id] = True
 
+# How long after Wikidata did not answer a lookup the next one is tried, in
+# seconds: as long as its shortest backoff.
+WIKIDATA_RETRY = 60
+
+# How long what waits on Wikidata waits for it to answer, in seconds, from the
+# first lookup it did not answer. Past that a label it still does not answer
+# is given up as one with no match.
+WIKIDATA_PATIENCE = 86400
+
+# categories_keep puts back the labels of a post's categories not yet looked
+# up, behind every other post's. since is when Wikidata first did not answer
+# for them, or 0.
+def categories_keep(post_id, feed_id, labels, ai, since):
+	value = {"labels": labels, "since": since} if since else labels
+	mochi.db.execute("insert or ignore into categories (post, feed, labels, ai) values (?, ?, ?, ?)",
+		post_id, feed_id, json.encode(value), ai)
+
 # How many article images one ingestion of a source's items may look up, and
 # for how many seconds: each is a fetch of up to ten seconds, out of the
 # hundred a minute the app's fetches share, the sources' own included.
@@ -9576,6 +9652,7 @@ def schedule_rss_tags(e):
 	lease = mochi.schedule.after("schedule_rss_tags", {"feed": feed_id}, CATEGORY_LEASE)
 	deadline = mochi.time.now() + CATEGORY_BUDGET
 	updates = []
+	unanswered = False
 	for row in mochi.db.rows("select post, labels, ai from categories where feed=? order by rowid limit ?", feed_id, CATEGORY_POSTS) or []:
 		if mochi.time.now() >= deadline:
 			break
@@ -9585,15 +9662,32 @@ def schedule_rss_tags(e):
 		if not mochi.db.exists("select 1 from posts where id=? and feed=?", post_id, feed_id):
 			continue
 		decoded = json.decode(row["labels"], None)
+		since = 0
+		if type(decoded) == "dict":
+			since = decoded.get("since", 0)
+			if type(since) != "int":
+				since = 0
+			decoded = decoded.get("labels")
 		labels = [str(l) for l in decoded] if listlike(decoded) else []
+		patient = not since or mochi.time.now() - since < WIKIDATA_PATIENCE
 		finished = True
 		for index, label in enumerate(labels):
 			if mochi.time.now() >= deadline:
-				mochi.db.execute("insert or ignore into categories (post, feed, labels, ai) values (?, ?, ?, ?)",
-					post_id, feed_id, json.encode(labels[index:]), row["ai"])
+				categories_keep(post_id, feed_id, labels[index:], row["ai"], since)
 				finished = False
 				break
 			results = mochi.qid.search(label, "en")
+			if results == None and patient:
+				# Wikidata did not answer, nor would it now for any other
+				# label: keep this one and those after it for a later run.
+				# The post does not wait for them to go on to AI tagging and
+				# its sending; its tags follow when they are made.
+				categories_keep(post_id, feed_id, labels[index:], 0, since or mochi.time.now())
+				if row["ai"]:
+					mochi.schedule.after("schedule_ai_tag", {"feed": feed_id, "post": post_id, "broadcast": True}, 0)
+				finished = False
+				unanswered = True
+				break
 			if not results:
 				continue
 			qid = results[0]["qid"]
@@ -9612,7 +9706,7 @@ def schedule_rss_tags(e):
 	# the run waiting, and booked none, is then in the table.
 	mochi.schedule.cancel(lease.id)
 	if mochi.db.exists("select 1 from categories where feed=?", feed_id):
-		categories_book([feed_id], 5)
+		categories_book([feed_id], WIKIDATA_RETRY if unanswered else 5)
 	if not updates:
 		return
 	broadcast_event(feed_id, "tag/add/batch", {"items": updates})
