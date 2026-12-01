@@ -9423,11 +9423,7 @@ def ingest_rss_items(source_id, feed_id, items, user_id=None, notify=True, deadl
 		# The item's categories become tags once each is resolved to its
 		# Wikidata entity, which core does at one lookup a second: a scheduled
 		# step does it, so neither adding a source nor a poll waits on it.
-		labels = []
-		for cat in item.get("categories", []):
-			label = validate_tag(str(cat))
-			if label and label not in labels:
-				labels.append(label)
+		labels = categories_valid(item.get("categories", []))
 		if labels:
 			mochi.db.execute("insert or ignore into categories (post, feed, labels, ai) values (?, ?, ?, ?)",
 				post_id, feed_id, json.encode(labels), 1 if ai_mode in ("tag", "tag+deduplicate") else 0)
@@ -9454,7 +9450,7 @@ def ingest_rss_items(source_id, feed_id, items, user_id=None, notify=True, deadl
 		new_posts.append({"id": post_id, "created": created})
 
 	if tagging:
-		mochi.schedule.after("schedule_rss_tags", {"feed": feed_id}, 0)
+		categories_book([feed_id], 0)
 
 	if count > 0:
 		set_feed_updated(feed_id)
@@ -9491,6 +9487,47 @@ CATEGORY_BUDGET = 40
 # budget bounds its time, this the rows it holds.
 CATEGORY_POSTS = 100
 
+# How many of an item's categories become tags, as AI tagging finds at most
+# ten: each is a Wikidata lookup, at the one a second the whole server shares.
+CATEGORY_LABELS = 10
+
+# categories_valid is the tags an item's categories make: valid, distinct,
+# and no more than CATEGORY_LABELS of them.
+def categories_valid(categories):
+	labels = []
+	if not listlike(categories):
+		return labels
+	for category in categories:
+		label = validate_tag(str(category))
+		if label and label not in labels:
+			labels.append(label)
+			if len(labels) >= CATEGORY_LABELS:
+				break
+	return labels
+
+# How long after a run of schedule_rss_tags begins the one booked behind it
+# takes over, in seconds: past the run's budget and a lookup that overran it.
+CATEGORY_LEASE = 120
+
+# categories_waiting is the feeds with a run of schedule_rss_tags waiting. A run
+# under way is not listed, but the one it books behind itself is.
+def categories_waiting():
+	waiting = {}
+	for se in mochi.schedule.list():
+		if se.event == "schedule_rss_tags":
+			waiting[se.data.get("feed", "")] = True
+	return waiting
+
+# categories_book books a run of schedule_rss_tags for each of feeds that has
+# none waiting, so a feed's runs follow one another: each holds one of the
+# server's schedule slots while it waits its turn at the lookups.
+def categories_book(feeds, delay):
+	waiting = categories_waiting()
+	for feed_id in feeds:
+		if feed_id not in waiting:
+			mochi.schedule.after("schedule_rss_tags", {"feed": feed_id}, delay)
+			waiting[feed_id] = True
+
 # How many article images one ingestion of a source's items may look up, and
 # for how many seconds: each is a fetch of up to ten seconds, out of the
 # hundred a minute the app's fetches share, the sources' own included.
@@ -9517,6 +9554,26 @@ def schedule_rss_tags(e):
 	feed_id = e.data.get("feed", "")
 	if not feed_id:
 		return
+	# A run booked before the categories table carries its posts in its own
+	# data, and they are in no table: put them in this one.
+	posts = e.data.get("posts")
+	if listlike(posts):
+		ai = 1 if e.data.get("ai") else 0
+		for entry in posts:
+			if type(entry) != "dict":
+				continue
+			post_id = str(entry.get("post", "") or "")
+			labels = categories_valid(entry.get("labels"))
+			if post_id and labels:
+				mochi.db.execute("insert or ignore into categories (post, feed, labels, ai) values (?, ?, ?, ?)",
+					post_id, feed_id, json.encode(labels), ai)
+	# One run at a time: another waiting takes these posts, be it one booked
+	# for them or the one a run under way has booked behind itself.
+	if feed_id in categories_waiting():
+		return
+	# Booked ahead of the work, so that others see this run, and a run that
+	# dies part way is followed by one that takes what it left.
+	lease = mochi.schedule.after("schedule_rss_tags", {"feed": feed_id}, CATEGORY_LEASE)
 	deadline = mochi.time.now() + CATEGORY_BUDGET
 	updates = []
 	for row in mochi.db.rows("select post, labels, ai from categories where feed=? order by rowid limit ?", feed_id, CATEGORY_POSTS) or []:
@@ -9551,8 +9608,11 @@ def schedule_rss_tags(e):
 			break
 		if row["ai"]:
 			mochi.schedule.after("schedule_ai_tag", {"feed": feed_id, "post": post_id, "broadcast": True}, 0)
+	# Cancelled before the table is read: a post stored since by one who saw
+	# the run waiting, and booked none, is then in the table.
+	mochi.schedule.cancel(lease.id)
 	if mochi.db.exists("select 1 from categories where feed=?", feed_id):
-		mochi.schedule.after("schedule_rss_tags", {"feed": feed_id}, 5)
+		categories_book([feed_id], 5)
 	if not updates:
 		return
 	broadcast_event(feed_id, "tag/add/batch", {"items": updates})
@@ -9883,8 +9943,7 @@ def schedule_sources_watchdog(e):
 	ensure_polls()
 	copies_withdraw_start()
 	# Categories whose run was lost, as one that failed part way is.
-	for row in mochi.db.rows("select distinct feed from categories") or []:
-		mochi.schedule.after("schedule_rss_tags", {"feed": row["feed"]}, 0)
+	categories_book([row["feed"] for row in mochi.db.rows("select distinct feed from categories") or []], 0)
 
 # send_notification tells the user of something in a feed, and stamps the feed
 # (notified) so opening All feeds clears it among the feeds told of since.
