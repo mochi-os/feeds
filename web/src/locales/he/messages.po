@@ -100,6 +100,11 @@ msgstr "{0, plural, one {תוצאה אחת} two {# תוצאות} many {# תוצ�
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# נבחר} two {# נבחרו} many {# נבחרו} other {# נבחרו}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {לפני שנה אחת, היום} two {לפני שנתיים, היום} many {לפני # שנים, היום} other {לפני # שנים, היום}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# מקונן} two {+# מקוננים} many {+# מקו�
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {נוסף מקור אחד עד כה; השאר בדרך} two {נוספו # מקורות עד כה; השאר בדרך} many {נוספו # מקורות עד כה; השאר בדרך} other {נוספו # מקורות עד כה; השאר בדרך}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {נוסף מקור אחד} two {נוספו # מקורות} many {נוספו # מקורות} other {נוספו # מקורות}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ימים"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {נמחק עותק אחד} two {נמחקו # עותקים} many {נמחקו # עותקים} other {נמחקו # עותקים}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} שעות"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {יובא פוסט אחד עד כה; השאר בדרך} two {יובאו # פוסטים עד כה; השאר בדרך} many {יובאו # פוסטים עד כה; השאר בדרך} other {יובאו # פוסטים עד כה; השאר בדרך}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} דקות"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {יובא פוסט אחד} two {יובאו # פוסטים} many {יובאו # פוסטים} other {יובאו # פוסטים}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {הפיד פרסם שם פוסט אחד. הוא יישאר אלא אם תמחק אותו.} two {הפיד פרסם שם # פוסטים. הם יישארו אלא אם תמחק אותם.} many {הפיד פרסם שם # פוסטים. הם יישארו אלא אם תמחק אותם.} other {הפיד פרסם שם # פוסטים. הם יישארו אלא אם תמחק אותם.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#דק} other {#דק}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#שב} other {#שב}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {נשלף פוסט חדש אחד} two {נשלפו # פוסטים חדשים} many {נשלפו # פוסטים חדשים} other {נשלפו # פוסטים חדשים}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {המקור נוסף (פוסט אחד יובא)} two {המקור נוסף (# פוסטים יובאו)} many {המקור נוסף (# פוסטים יובאו)} other {המקור נוסף (# פוסטים יובאו)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {יום אחד} two {יומיים} many {# ימים} other {# ימים}}"
 
@@ -182,11 +203,11 @@ msgstr "שם {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} עד {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {שעה אחת} two {שעתיים} many {# שעות} other {# שעות}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {דקה אחת} two {שתי דקות} many {# דקות} other {# דקות}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} הציע תיקו"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {הצגת תגובה נוספת אחת לפוסט זה} two {הצגת שתי תגובות נוספות לפוסט זה} many {הצגת # תגובות נוספות לפוסט זה} other {הצגת # תגובות נוספות לפוסט זה}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {הצג תגובה נוספת אחת} two {הצג # תגובות נוספות} many {הצג # תגובות נוספות} other {הצג # תגובות נוספות}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {שנייה אחת} two {שתי שניות} many {# שניות} other {# שניות}}"
 
@@ -422,13 +447,6 @@ msgstr "הוסף להתראות קיימות"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "הוסף תצוגה"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "נוספו {0} מקורות עד כה; השאר בדרך"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "מחק את חשבונך בשרת הישן"
 msgid "Deleted"
 msgstr "נמחק"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "נמחקו {0} עותקים"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} נמחק"
@@ -1604,8 +1617,8 @@ msgstr "הוספת החשבון נכשלה"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "הוספת התגובה נכשלה. נסה שוב."
+msgid "Failed to add comment"
+msgstr "הוספת התגובה נכשלה"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "הוספת מקור זיכרונות נכשלה"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "הוספת התשובה נכשלה. נסה שוב."
+msgid "Failed to add reply"
+msgstr "הוספת התשובה נכשלה"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "שמירת הפוסט נכשלה"
 msgid "Failed to save prompt"
 msgstr "שמירת הפרומפט נכשלה"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "שמירת התגובה נכשלה. נסה שוב."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "עדכון התגובה נכשל"
 msgid "Failed to update credibility"
 msgstr "עדכון האמינות נכשל"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "עדכון התגובה נכשל"
@@ -1933,10 +1942,8 @@ msgstr "העלאת הקובץ המצורף נכשלה"
 msgid "feed"
 msgstr "פיד"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "הפיד אינו זמין"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "פידים"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count, plural, one {נשלף פוסט חדש אחד} two {נשלפו שני פוסטים חדשים} many {נשלפו {count} פוסטים חדשים} other {נשלפו {count} פוסטים חדשים}}"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "ייבוא נעקבים מקובץ"
 msgid "Import posts"
 msgstr "ייבוא פוסטים"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "יובאו {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "יובאו {0} עד כה; השאר בדרך"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "מייבא {0} נעקבים; {1} נוספו עד כה"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "מייבא {0, plural, one {נעקב אחד} two {# נעקבים} many {# נעקבים} other {# נעקבים}}; {1, plural, one {נוסף אחד עד כה} two {נוספו # עד כה} many {נוספו # עד כה} other {נוספו # עד כה}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "מספר"
 msgid "On"
 msgstr "פעיל"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ביום הזה, לפני {0} {1, plural, one {שנה} two {שנים} many {שנים} other {שנים}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "על תמונה זו"
@@ -3272,6 +3259,10 @@ msgstr "לפרוש מהמשחק?"
 msgid "Retry"
 msgstr "נסה שוב"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "נסה שוב לטעון פידים"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "שלול"
@@ -3661,24 +3652,11 @@ msgstr "שלח תשובה"
 msgid "Subscribe"
 msgstr "הירשם"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "הירשם כדי לקבל עדכונים"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "הירשם כדי לקבל עדכונים מפיד זה"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "רשום"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "פיד שנרשמת אליו"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "המצלמה כבר בשימוש"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "בקשת המצלמה לא נענתה"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "הפיד פרסם שם {0} פוסטים. הם יישארו אלא אם תמחק אותם."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "לא ניתן להפנות להתחברות. נסה שוב."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "לא ניתן לסנכרן עם שירות הפידים. מציג נתונים מהמטמון."
+msgid "Unable to sync with the feeds service"
+msgstr "לא ניתן לסנכרן עם שירות הפידים"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "תמונה ממוזערת של הסרטון"
 msgid "Video viewer: {0}"
 msgstr "מציג וידאו: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "הצג {remaining} תגובות נוספות"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "שנה"
 msgid "Yes"
 msgstr "כן"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

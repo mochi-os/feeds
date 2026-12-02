@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# rezultatas} few {# rezultatai} many {# rezultatų} ot
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# pasirinktas} few {# pasirinkti} many {# pasirinktų} other {# pasirinktų}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {prieš # metus šiandien} few {prieš # metus šiandien} many {prieš # metų šiandien} other {prieš # metų šiandien}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# įdėtas} few {+# įdėti} many {+# įdėto} other {
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Kol kas pridėtas # šaltinis; likę bus pridėti vėliau} few {Kol kas pridėti # šaltiniai; likę bus pridėti vėliau} many {Kol kas pridėta # šaltinio; likę bus pridėti vėliau} other {Kol kas pridėta # šaltinių; likę bus pridėti vėliau}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Pridėtas # šaltinis} few {Pridėti # šaltiniai} many {Pridėta # šaltinio} other {Pridėta # šaltinių}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} d."
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Ištrinta # kopija} few {Ištrintos # kopijos} many {Ištrinta # kopijos} other {Ištrinta # kopijų}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} val."
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Kol kas importuotas # įrašas; likę bus importuoti vėliau} few {Kol kas importuoti # įrašai; likę bus importuoti vėliau} many {Kol kas importuota # įrašo; likę bus importuoti vėliau} other {Kol kas importuota # įrašų; likę bus importuoti vėliau}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} min."
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Importuotas # įrašas} few {Importuoti # įrašai} many {Importuota # įrašo} other {Importuota # įrašų}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Srautas ten paskelbė # įrašą. Jis liks, nebent jį ištrinsite.} few {Srautas ten paskelbė # įrašus. Jie liks, nebent juos ištrinsite.} many {Srautas ten paskelbė # įrašo. Jie liks, nebent juos ištrinsite.} other {Srautas ten paskelbė # įrašų. Jie liks, nebent juos ištrinsite.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#sav} other {#sav}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Atsisiųstas # naujas įrašas} few {Atsisiųsti # nauji įrašai} many {Atsisiųsta # naujo įrašo} other {Atsisiųsta # naujų įrašų}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Šaltinis pridėtas (# įrašas importuotas)} few {Šaltinis pridėtas (# įrašai importuoti)} many {Šaltinis pridėtas (# įrašų importuota)} other {Šaltinis pridėtas (# įrašų importuota)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# diena} few {# dienos} many {# dienų} other {# dienų}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel} pavadinimas"
 msgid "{from} to {to}"
 msgstr "nuo {from} iki {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# valanda} few {# valandos} many {# valandų} other {# valandų}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minutė} few {# minutės} many {# minučių} other {# minučių}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} pasiūlė lygiąsias"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Rodyti dar # šio įrašo komentarą} few {Rodyti dar # šio įrašo komentarus} many {Rodyti dar # šio įrašo komentaro} other {Rodyti dar # šio įrašo komentarų}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Peržiūrėti dar # komentarą} few {Peržiūrėti dar # komentarus} many {Peržiūrėti dar # komentaro} other {Peržiūrėti dar # komentarų}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekundė} few {# sekundės} many {# sekundžių} other {# sekundžių}}"
 
@@ -422,13 +447,6 @@ msgstr "Pridėti prie esamų pranešimų"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Pridėti rodinį"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Kol kas pridėta šaltinių: {0}; likę bus pridėti vėliau"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Ištrinkite paskyrą senajame serveryje"
 msgid "Deleted"
 msgstr "Ištrinta"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Ištrinta kopijų: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} ištrinta"
@@ -1604,8 +1617,8 @@ msgstr "Nepavyko pridėti paskyros"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Nepavyko pridėti komentaro. Bandykite dar kartą."
+msgid "Failed to add comment"
+msgstr "Nepavyko pridėti komentaro"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Nepavyko pridėti atminčių šaltinio"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Nepavyko pridėti atsakymo. Bandykite dar kartą."
+msgid "Failed to add reply"
+msgstr "Nepavyko pridėti atsakymo"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Nepavyko išsaugoti įrašo"
 msgid "Failed to save prompt"
 msgstr "Nepavyko išsaugoti raginimo"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Nepavyko išsaugoti reakcijos. Bandykite dar kartą."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Nepavyko atnaujinti komentaro"
 msgid "Failed to update credibility"
 msgstr "Nepavyko atnaujinti patikimumo"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Nepavyko atnaujinti reakcijos"
@@ -1933,10 +1942,8 @@ msgstr "Nepavyko įkelti priedo"
 msgid "feed"
 msgstr "srautas"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Srautas nepasiekiamas"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Sklaidos kanalai"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Atsisiųsta {count, plural, one {# naujas įrašas} few {# nauji įrašai} many {# naujo įrašo} other {# naujų įrašų}}"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Importuoti sekamas paskyras iš failo"
 msgid "Import posts"
 msgstr "Importuoti įrašus"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Importuota: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Kol kas importuota: {0}; likę bus importuoti vėliau"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Importuojama sekamų paskyrų: {0}; kol kas pridėta: {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {Importuojama # sekama paskyra} few {Importuojamos # sekamos paskyros} many {Importuojama # sekamos paskyros} other {Importuojama # sekamų paskyrų}}; {1, plural, one {kol kas pridėta #} few {kol kas pridėtos #} many {kol kas pridėta #} other {kol kas pridėta #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Numeris"
 msgid "On"
 msgstr "Įjungta"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Tą pačią dieną prieš {0} {1, plural, one {metus} few {metus} many {metų} other {metų}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Prie šio vaizdo"
@@ -3272,6 +3259,10 @@ msgstr "Pasiduoti game?"
 msgid "Retry"
 msgstr "Bandyti dar kartą"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Bandyti sklaidos kanalų įkėlimą iš naujo"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Panaikinti"
@@ -3661,24 +3652,11 @@ msgstr "Pateikti atsakymą"
 msgid "Subscribe"
 msgstr "Prenumeruoti"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Prenumeruokite, kad gautumėte naujienas"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Prenumeruokite, kad gautumėte šio kanalo naujienas"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Prenumeruota"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Prenumeruotas kanalas"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Kamera jau naudojama"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Į kameros užklausą neatsakyta"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Srautas ten paskelbė įrašų: {0}. Jie liks, nebent juos ištrinsite."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Nepavyko peradresuoti į prisijungimą. Bandykite dar kartą."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Nepavyko sinchronizuoti su kanalų paslauga. Rodomi talpyklos duomenys."
+msgid "Unable to sync with the feeds service"
+msgstr "Nepavyko sinchronizuoti su kanalų paslauga"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Vaizdo įrašo miniatiūra"
 msgid "Video viewer: {0}"
 msgstr "Vaizdo įrašų peržiūra: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Peržiūrėti dar {remaining} komentarų"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Metai"
 msgid "Yes"
 msgstr "Taip"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

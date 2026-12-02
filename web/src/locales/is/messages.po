@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# niðurstaða} other {# niðurstöður}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# valið} other {# valin}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {fyrir # ári í dag} other {fyrir # árum í dag}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# undirliður} other {+# undirliðir}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {# uppruna bætt við hingað til; restin fylgir á eftir} other {# upprunum bætt við hingað til; restin fylgir á eftir}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# uppruna bætt við} other {# upprunum bætt við}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} dagar"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# afriti eytt} other {# afritum eytt}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} klst."
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {# færsla flutt inn hingað til; restin fylgir á eftir} other {# færslur fluttar inn hingað til; restin fylgir á eftir}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} mín."
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# færsla flutt inn} other {# færslur fluttar inn}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Streymið birti # færslu þar. Hún helst nema þú eyðir henni.} other {Streymið birti # færslur þar. Þær haldast nema þú eyðir þeim.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#mín} other {#mín}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#v} other {#v}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Sótti # nýja færslu} other {Sótti # nýjar færslur}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Uppruna bætt við (# færsla flutt inn)} other {Uppruna bætt við (# færslur fluttar inn)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# dagur} other {# dagar}}"
 
@@ -182,11 +203,11 @@ msgstr "Nafn {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} til {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# klukkustund} other {# klukkustundir}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# mínúta} other {# mínútur}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} bauð jafntefli"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Sýna # aðra athugasemd við þessa færslu} other {Sýna # aðrar athugasemdir við þessa færslu}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Skoða # athugasemd í viðbót} other {Skoða # athugasemdir í viðbót}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekúnda} other {# sekúndur}}"
 
@@ -422,13 +447,6 @@ msgstr "Bæta við núverandi tilkynningar"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Bæta við sýn"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "{0} upprunum bætt við hingað til; restin fylgir á eftir"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Eyddu reikningnum þínum á gamla þjóninum"
 msgid "Deleted"
 msgstr "Eytt"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} afritum eytt"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Eyddi {field}"
@@ -1604,8 +1617,8 @@ msgstr "Tókst ekki að bæta við reikningi"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Tókst ekki að bæta við athugasemd. Reyndu aftur."
+msgid "Failed to add comment"
+msgstr "Tókst ekki að bæta við athugasemd"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Tókst ekki að bæta við minningauppsprettu"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Tókst ekki að bæta við svari. Reyndu aftur."
+msgid "Failed to add reply"
+msgstr "Tókst ekki að bæta við svari"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Mistókst að vista færslu"
 msgid "Failed to save prompt"
 msgstr "Tókst ekki að vista kvaðningu"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Tókst ekki að vista viðbragð. Reyndu aftur."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Tókst ekki að uppfæra athugasemd"
 msgid "Failed to update credibility"
 msgstr "Tókst ekki að uppfæra trúverðugleika"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Tókst ekki að uppfæra viðbragð"
@@ -1933,10 +1942,8 @@ msgstr "Tókst ekki að hlaða upp viðhengi"
 msgid "feed"
 msgstr "efnisveita"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Streymi ekki tiltækt"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Streymi"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Sótti {count} nýjar færslur"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Flytja inn fylgda reikninga úr skrá"
 msgid "Import posts"
 msgstr "Flytja inn færslur"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} flutt inn"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "{0} flutt inn hingað til; restin fylgir á eftir"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Flytur inn fylgda reikninga: {0}; bætt við hingað til: {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Flytur inn {0, plural, one {# fylgdan reikning} other {# fylgda reikninga}}; {1, plural, one {# bætt við hingað til} other {# bætt við hingað til}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Númer"
 msgid "On"
 msgstr "Kveikt"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Þennan dag fyrir {0} {1, plural, one {ári} other {árum}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Við þessa mynd"
@@ -3272,6 +3259,10 @@ msgstr "Gefast upp í leik?"
 msgid "Retry"
 msgstr "Reyna aftur"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Reyna aftur að hlaða streymum"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Afturkalla"
@@ -3661,24 +3652,11 @@ msgstr "Senda svar"
 msgid "Subscribe"
 msgstr "Gerast áskrifandi"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Gerast áskrifandi til að fá uppfærslur"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Gerast áskrifandi til að fá uppfærslur frá þessum straumi"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Áskrift virk"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Straumur í áskrift"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Myndavélin er þegar í notkun"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Myndavélarbeiðninni var ekki svarað"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Streymið birti {0} færslur þar. Þær haldast nema þú eyðir þeim."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Ekki tókst að endurbeina á innskráningu. Reyndu aftur."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Ekki tókst að samstilla við straumþjónustuna. Sýnir gögn úr skyndiminni."
+msgid "Unable to sync with the feeds service"
+msgstr "Ekki tókst að samstilla við straumþjónustuna"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Smámynd myndbands"
 msgid "Video viewer: {0}"
 msgstr "Myndskeiðaskoðari: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Skoða {remaining} fleiri athugasemdir"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Ár"
 msgid "Yes"
 msgstr "Já"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

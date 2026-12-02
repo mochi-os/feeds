@@ -7,7 +7,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useLingui } from '@lingui/react/macro'
 import { toast, useAttachmentError, useUploadProgress } from '@mochi/web'
 import { feedsApi } from '@/api/feeds'
-import { useSidebarContext } from '@/context/sidebar-context'
 import type { NewPostInput } from '@/features/feeds/components/new-post-dialog'
 
 /**
@@ -18,7 +17,6 @@ import type { NewPostInput } from '@/features/feeds/components/new-post-dialog'
 export function useCreatePost() {
   const { t } = useLingui()
   const queryClient = useQueryClient()
-  const { postRefreshHandler } = useSidebarContext()
   const { progress, upload } = useUploadProgress()
   const attachmentError = useAttachmentError()
 
@@ -49,15 +47,13 @@ export function useCreatePost() {
         await queryClient.invalidateQueries({
           queryKey: ['posts', input.feedId],
         })
-        // Call the home page refresh handler if registered
-        postRefreshHandler.current?.(input.feedId)
         toast.success(t`Post created`)
       } catch (error) {
         toast.error(attachmentError(error, t`Failed to create post`))
         throw error
       }
     },
-    [queryClient, postRefreshHandler, upload, t, attachmentError]
+    [queryClient, upload, t, attachmentError]
   )
 
   return { submit, progress }

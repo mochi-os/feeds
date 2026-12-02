@@ -4,9 +4,15 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import type { FeedComment, FeedPost, FeedSummary, ReactionId } from '@/types'
+import type { FeedComment, FeedPost, ReactionId } from '@/types'
 import { useLingui } from '@lingui/react/macro'
-import { toast, useUploadProgress, type Upload } from '@mochi/web'
+import {
+  getErrorMessage,
+  toast,
+  useAttachmentError,
+  useUploadProgress,
+  type Upload,
+} from '@mochi/web'
 import { feedsApi } from '@/api/feeds'
 import { startCommentReaction } from '@/features/feeds/comment-reaction'
 import { createReactionCounts } from '@/features/feeds/constants'
@@ -14,8 +20,9 @@ import { randomId, removeCommentFromTree } from '@/features/feeds/utils'
 import { patchCachedPost } from './posts-cache'
 
 export type UseCommentActionsOptions = {
-  setFeeds: React.Dispatch<React.SetStateAction<FeedSummary[]>>
-  setPostsByFeed: React.Dispatch<
+  /** A list page's own copy of its posts. The post's own page has none: it
+   * shows the single-post cache, which patchCachedPost writes. */
+  setPostsByFeed?: React.Dispatch<
     React.SetStateAction<Record<string, FeedPost[]>>
   >
   currentUserId?: string
@@ -26,6 +33,10 @@ export type UseCommentActionsOptions = {
     feedId: string,
     options?: boolean | { forceRefresh?: boolean }
   ) => Promise<void>
+  /** Read the post again once the server has taken a comment, a reply or a
+   * reaction, so the post's own page shows the server's copy. The lists leave
+   * it out: they read the whole list again only for attachments. */
+  refresh?: () => Promise<unknown>
 }
 
 export type UseCommentActionsResult = {
@@ -58,17 +69,20 @@ export type UseCommentActionsResult = {
 }
 
 export function useCommentActions({
-  setFeeds,
   setPostsByFeed,
   currentUserId,
   currentUserName,
   commentDrafts,
   setCommentDrafts,
   loadPostsForFeed,
+  refresh,
 }: UseCommentActionsOptions): UseCommentActionsResult {
   const { t } = useLingui()
   const queryClient = useQueryClient()
   const { progress: commentProgress, upload } = useUploadProgress()
+  // The server's reason for a refusal - a block, a file over the limit, a
+  // feed that is gone - as the post's own page shows it.
+  const attachmentError = useAttachmentError()
 
   const rollbackComment = useCallback(
     (
@@ -78,7 +92,7 @@ export function useCommentActions({
       draft: string,
       parentId?: string
     ) => {
-      setPostsByFeed((current) => {
+      setPostsByFeed?.((current) => {
         const posts = current[feedId] ?? []
         const updated = posts.map((post) =>
           post.id === postId
@@ -129,7 +143,7 @@ export function useCommentActions({
         attachment,
       }
 
-      setPostsByFeed((current) => {
+      setPostsByFeed?.((current) => {
         const posts = current[feedId] ?? []
         const updated = posts.map((post) =>
           post.id === postId
@@ -145,14 +159,6 @@ export function useCommentActions({
         post.comments.some((c) => c.id === comment.id)
           ? post
           : { ...post, comments: [comment, ...post.comments] }
-      )
-
-      setFeeds((current) =>
-        current.map((feed) =>
-          feed.id === feedId
-            ? { ...feed, lastActive: Math.floor(Date.now() / 1000) }
-            : feed
-        )
       )
 
       setCommentDrafts((current) => ({ ...current, [postId]: '' }))
@@ -175,16 +181,18 @@ export function useCommentActions({
         } else {
           await feedsApi.createComment(payload)
         }
-        // Refetch to show server-saved attachments, and the resolved anchor
-        // name for a comment written about an image.
-        if ((files?.length || attachment) && loadPostsForFeed) {
-          await loadPostsForFeed(feedId, { forceRefresh: true })
-        }
       } catch (error) {
         rollbackComment(feedId, postId, comment.id, draft)
-        toast.error(t`Failed to add comment. Please try again.`)
+        toast.error(attachmentError(error, t`Failed to add comment`))
         // Rethrow so the composer keeps the attachments staged for a retry.
         throw error
+      }
+      // Refetch to show server-saved attachments, and the resolved anchor
+      // name for a comment written about an image.
+      if (refresh) {
+        await refresh()
+      } else if ((files?.length || attachment) && loadPostsForFeed) {
+        await loadPostsForFeed(feedId, { forceRefresh: true })
       }
     },
     [
@@ -192,12 +200,13 @@ export function useCommentActions({
       currentUserId,
       currentUserName,
       setPostsByFeed,
-      setFeeds,
       setCommentDrafts,
       loadPostsForFeed,
+      refresh,
       queryClient,
       rollbackComment,
       upload,
+      attachmentError,
       t,
     ]
   )
@@ -236,7 +245,7 @@ export function useCommentActions({
         })
       }
 
-      setPostsByFeed((current) => {
+      setPostsByFeed?.((current) => {
         const posts = current[feedId] ?? []
         const updated = posts.map((post) =>
           post.id === postId
@@ -250,14 +259,6 @@ export function useCommentActions({
         ...post,
         comments: addReplyToComment(post.comments),
       }))
-
-      setFeeds((current) =>
-        current.map((feed) =>
-          feed.id === feedId
-            ? { ...feed, lastActive: Math.floor(Date.now() / 1000) }
-            : feed
-        )
-      )
 
       try {
         // Unified endpoint handles both local and remote feeds
@@ -277,25 +278,28 @@ export function useCommentActions({
         } else {
           await feedsApi.createComment(payload)
         }
-        // Refetch to show server-saved attachments
-        if (files?.length && loadPostsForFeed) {
-          await loadPostsForFeed(feedId, { forceRefresh: true })
-        }
       } catch (error) {
         rollbackComment(feedId, postId, reply.id, body, parentCommentId)
-        toast.error(t`Failed to add reply. Please try again.`)
+        toast.error(attachmentError(error, t`Failed to add reply`))
         throw error
+      }
+      // Refetch to show server-saved attachments
+      if (refresh) {
+        await refresh()
+      } else if (files?.length && loadPostsForFeed) {
+        await loadPostsForFeed(feedId, { forceRefresh: true })
       }
     },
     [
       currentUserId,
       currentUserName,
       setPostsByFeed,
-      setFeeds,
       loadPostsForFeed,
+      refresh,
       queryClient,
       rollbackComment,
       upload,
+      attachmentError,
       t,
     ]
   )
@@ -317,7 +321,7 @@ export function useCommentActions({
       const write = (
         patch: <T extends Pick<FeedPost, 'comments'>>(post: T) => T
       ) => {
-        setPostsByFeed((current) => {
+        setPostsByFeed?.((current) => {
           const posts = current[feedId]
           if (!posts) return current
           return { ...current, [feedId]: posts.map(onPost(patch)) }
@@ -329,13 +333,20 @@ export function useCommentActions({
       // Call API to set or remove reaction (empty string removes)
       void feedsApi
         .reactToComment(feedId, postId, commentId, reaction)
-        .then(change.accepted, () => {
-          const undo = change.refused()
-          if (undo) write(undo)
-          toast.error(t`Failed to save reaction. Please try again.`)
-        })
+        .then(
+          () => {
+            change.accepted()
+            // The server's counts replace the guess.
+            return refresh?.()
+          },
+          (error: unknown) => {
+            const undo = change.refused()
+            if (undo) write(undo)
+            toast.error(getErrorMessage(error, t`Failed to update reaction`))
+          }
+        )
     },
-    [queryClient, setPostsByFeed, t]
+    [queryClient, setPostsByFeed, refresh, t]
   )
 
   return {

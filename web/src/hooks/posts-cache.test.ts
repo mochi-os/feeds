@@ -12,7 +12,7 @@ type Pages = InfiniteData<{ posts: FeedPost[] }>
 const post = (id: string) => ({ id, body: id }) as unknown as FeedPost
 
 describe('patchCachedPost', () => {
-  it('changes the post in every list holding it, and nothing else', () => {
+  it('changes the post in every list and on its own page, and nothing else', () => {
     const client = new QueryClient()
     const lists = [
       ['posts', '__all__', { aggregate: true }],
@@ -24,7 +24,11 @@ describe('patchCachedPost', () => {
         pageParams: [undefined, 1],
       })
     }
-    client.setQueryData(['feeds', 'single-post', 'feed-1'], post('b'))
+    const own = ['feeds', 'single-post', 'feed-1', 'b']
+    const other = ['feeds', 'single-post', 'feed-1', 'a']
+    client.setQueryData(own, { post: post('b') })
+    const untouched = { post: post('a') }
+    client.setQueryData(other, untouched)
 
     patchCachedPost(client, 'b', (p) => ({ ...p, body: 'changed' }))
 
@@ -33,8 +37,9 @@ describe('patchCachedPost', () => {
       expect(pages?.[0].posts[0].body).toBe('a')
       expect(pages?.[1].posts[0].body).toBe('changed')
     }
-    expect(
-      client.getQueryData<FeedPost>(['feeds', 'single-post', 'feed-1'])?.body
-    ).toBe('b')
+    expect(client.getQueryData<{ post: FeedPost }>(own)?.post.body).toBe(
+      'changed'
+    )
+    expect(client.getQueryData(other)).toBe(untouched)
   })
 })

@@ -34,7 +34,6 @@ const post = {
   id: 'p1',
   feedId: 'f1',
   author: 'Author',
-  role: 'owner',
   created: 0,
   body: '',
   reactions: createReactionCounts(),

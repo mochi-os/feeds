@@ -74,6 +74,7 @@ vi.mock('@/api/feeds', () => ({
       ],
     }),
     pinPost: vi.fn().mockResolvedValue({ pinned: 1 }),
+    votePoll: vi.fn(),
     moderateComment: vi.fn(),
     getPostImage: vi.fn().mockResolvedValue(''),
   },
@@ -145,7 +146,6 @@ function post(id = 'post-1', body = 'Hello world'): FeedPost {
     feedId: 'feed-1',
     feedFingerprint: 'abcdef123',
     author: 'Author',
-    role: 'owner',
     created: 1700000000000,
     body,
     reactions: createReactionCounts(),
@@ -466,6 +466,104 @@ describe('FeedPosts card navigation', () => {
     fireEvent.click(strip)
     expect(screen.queryByText('Spoilers ahead')).toBeNull()
     expect(within(strip).getByText('Show post')).toBeTruthy()
+  })
+
+  it('shows the warning, badges and poll of a post with no text', () => {
+    renderPosts([
+      {
+        ...post('post-1', ''),
+        warning: 'Spiders',
+        pinned: 5,
+        data: {
+          poll: {
+            options: [
+              { name: 'Yes', votes: 0 },
+              { name: 'No', votes: 0 },
+            ],
+            multiple: false,
+            expires: 0,
+            voters: 0,
+          },
+        },
+      },
+    ])
+    // THE POINT: a photo posted behind a warning with no caption can be
+    // opened: the strip is there, and so are the badges.
+    const strip = screen.getByRole('button', { name: /Spiders/ })
+    expect(screen.getByText('Pinned')).toBeTruthy()
+    expect(screen.queryByText('Yes')).toBeNull()
+
+    fireEvent.click(strip)
+    expect(screen.getByText('Yes')).toBeTruthy()
+  })
+
+  it('says how many more comments there are, one in the singular', () => {
+    const comment = (id: string) => ({
+      id,
+      subscriberId: 'user-2',
+      author: 'Two',
+      created: 1,
+      body: id,
+      reactions: createReactionCounts(),
+      userReaction: null,
+      replies: [],
+    })
+    renderPosts([
+      {
+        ...post(),
+        comments: ['c1', 'c2', 'c3', 'c4'].map(comment),
+      },
+    ])
+    expect(screen.getByText('View 1 more comment')).toBeTruthy()
+  })
+})
+
+describe('FeedPosts voting in a poll', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it("shows the vote's answer on the post wherever it is cached", async () => {
+    const poll = {
+      options: [
+        { name: 'Tea', votes: 3 },
+        { name: 'Coffee', votes: 1 },
+      ],
+      multiple: false,
+      expires: 0,
+      voters: 4,
+    }
+    const counted = {
+      ...poll,
+      options: [
+        { name: 'Tea', votes: 3 },
+        { name: 'Coffee', votes: 2 },
+      ],
+      voters: 5,
+    }
+    vi.mocked(feedsApi.votePoll).mockResolvedValue({
+      post: 'post-1',
+      poll: counted,
+      voted: [1],
+    } as never)
+    renderPosts([{ ...post(), data: { poll } }])
+
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('Coffee'))
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Vote' }))
+    })
+
+    // THE POINT: the answer goes on the post in every list and on its own
+    // page - All feeds and the post page included - rather than reloading
+    // the one feed's list.
+    await waitFor(() =>
+      expect(changePost).toHaveBeenCalledWith(expect.anything(), 'post-1', {
+        voted: [1],
+        data: { poll: counted },
+      })
+    )
   })
 })
 

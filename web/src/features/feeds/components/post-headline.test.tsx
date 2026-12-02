@@ -10,13 +10,11 @@ import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createReactionCounts } from '@/features/feeds/constants'
 import { PostHeadline } from './post-headline'
-import { replaceEmoji } from '../utils'
 
 const base: FeedPost = {
   id: 'p1',
   feedId: 'f1',
   author: 'Feed',
-  role: 'Feed',
   created: 1,
   body: 'Hello',
   reactions: createReactionCounts(),
@@ -39,8 +37,8 @@ describe('PostHeadline', () => {
     i18n.activate('en')
   })
 
-  it('names the person from another network, who boosted it, and its state', () => {
-    show({
+  it('says who boosted it and its state, and names no author', () => {
+    const { container } = show({
       ...base,
       pinned: 5,
       visibility: 'followers',
@@ -50,32 +48,41 @@ describe('PostHeadline', () => {
           name: 'Bob',
           address: '@bob@remote.example',
           page: 'https://remote.example/@bob',
+          avatar: 'https://remote.example/bob.png',
         },
         boost: { name: 'Carol', page: 'https://remote.example/@carol' },
       },
     })
-    const name = screen.getByRole('link', { name: 'Bob' })
-    expect(name.getAttribute('href')).toBe('https://remote.example/@bob')
-    expect(screen.getByText('@bob@remote.example')).toBeTruthy()
     expect(screen.getByText('Boosted by Carol')).toBeTruthy()
     expect(screen.getByText('Pinned')).toBeTruthy()
     expect(screen.getByText('Followers only')).toBeTruthy()
+    // A feed's posts are the feed's: no avatar, name or address of the
+    // person on another network who wrote it.
+    expect(screen.queryByText('Bob')).toBeNull()
+    expect(screen.queryByText('@bob@remote.example')).toBeNull()
+    expect(container.querySelector('img')).toBeNull()
+  })
+
+  it('shows nothing for a post from another network with nothing else to say', () => {
+    const { container } = show({
+      ...base,
+      data: { person: { name: 'Bob', address: '@bob@remote.example' } },
+    })
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('shows nothing for a plain public post of the feed', () => {
     const { container } = show(base)
     expect(container).toBeEmptyDOMElement()
   })
-})
 
-describe('replaceEmoji', () => {
-  it('shows a custom emoji the post names and leaves the rest', () => {
-    const html = replaceEmoji('<p>Hi :mochi: and :nope:</p>', [
-      { name: 'mochi', url: 'https://remote.example/mochi.png' },
-      { name: 'bad', url: 'javascript:alert(1)' },
-    ])
-    expect(html).toContain('<img src="https://remote.example/mochi.png"')
-    expect(html).toContain(':nope:')
-    expect(replaceEmoji('<p>:bad:</p>', [{ name: 'bad', url: 'javascript:x' }])).toBe('<p>:bad:</p>')
+  it('says a memory is one, in one plural message', () => {
+    show({ ...base, data: { memory: { year: 2023, years_ago: 3 } } })
+    expect(screen.getByText('3 years ago today')).toBeTruthy()
+  })
+
+  it('says a memory of one year in the singular', () => {
+    show({ ...base, data: { memory: { year: 2025, years_ago: 1 } } })
+    expect(screen.getByText('1 year ago today')).toBeTruthy()
   })
 })

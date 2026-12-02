@@ -96,6 +96,15 @@ function show() {
   )
 }
 
+/**
+ * Closes the dialog without posting. What was shared is a draft, so Cancel
+ * asks first, and the reader throws it away.
+ */
+async function cancel() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Discard' }))
+}
+
 describe('the share address', () => {
   beforeEach(() => {
     i18n.load('en', {})
@@ -155,10 +164,20 @@ describe('the share address', () => {
     expect(state.back).not.toHaveBeenCalled()
   })
 
-  it('goes back when closed without posting', async () => {
+  it('asks before Cancel throws away what was shared, and stays when told to keep it', async () => {
     state.canGoBack = true
     show()
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    expect(await screen.findByText('Discard draft?')).toBeTruthy()
+    // The shared draft cannot be opened again once the page goes back.
+    expect(state.back).not.toHaveBeenCalled()
+    expect(state.navigate).not.toHaveBeenCalled()
+  })
+
+  it('goes back when closed without posting', async () => {
+    state.canGoBack = true
+    show()
+    await cancel()
     await waitFor(() => expect(state.back).toHaveBeenCalledTimes(1))
     expect(state.submit).not.toHaveBeenCalled()
     expect(state.navigate).not.toHaveBeenCalled()
@@ -168,7 +187,7 @@ describe('the share address', () => {
     state.canGoBack = true
     state.shell = true
     show()
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    await cancel()
     await waitFor(() => expect(state.shellBack).toHaveBeenCalledTimes(1))
     expect(state.back).not.toHaveBeenCalled()
     expect(state.navigate).not.toHaveBeenCalled()
@@ -179,7 +198,7 @@ describe('the share address', () => {
     // history counts other sites' pages, which the shell will not go back to.
     state.shell = true
     show()
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    await cancel()
     await waitFor(() => expect(state.shellBack).toHaveBeenCalledTimes(1))
     // THE POINT: the shell's refusal runs the page's way out, not nothing.
     const otherwise = state.shellBack.mock.calls[0][0] as () => void
@@ -189,7 +208,7 @@ describe('the share address', () => {
 
   it("opens Feeds' home when closed with nowhere to go back to", async () => {
     show()
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    await cancel()
     await waitFor(() =>
       expect(state.navigate).toHaveBeenCalledWith({ to: '/', replace: true })
     )

@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# rezultat} two {# rezultata} few {# rezultati} other {
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# izbran} two {# izbrana} few {# izbrani} other {# izbranih}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {pred # letom danes} two {pred # letoma danes} few {pred # leti danes} other {pred # leti danes}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# ugnezdena} two {+# ugnezdeni} few {+# ugnezdene} oth
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Doslej dodan # vir; ostali bodo sledili} two {Doslej dodana # vira; ostali bodo sledili} few {Doslej dodani # viri; ostali bodo sledili} other {Doslej dodanih # virov; ostali bodo sledili}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Dodan # vir} two {Dodana # vira} few {Dodani # viri} other {Dodanih # virov}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} dni"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Izbrisana # kopija} two {Izbrisani # kopiji} few {Izbrisane # kopije} other {Izbrisanih # kopij}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} ur"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Doslej uvožena # objava; ostale bodo sledile} two {Doslej uvoženi # objavi; ostale bodo sledile} few {Doslej uvožene # objave; ostale bodo sledile} other {Doslej uvoženih # objav; ostale bodo sledile}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} minut"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Uvožena # objava} two {Uvoženi # objavi} few {Uvožene # objave} other {Uvoženih # objav}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Kanal je tam objavil # objavo. Ostane tam, razen če jo izbrišete.} two {Kanal je tam objavil # objavi. Ostaneta tam, razen če ju izbrišete.} few {Kanal je tam objavil # objave. Ostanejo tam, razen če jih izbrišete.} other {Kanal je tam objavil # objav. Ostanejo tam, razen če jih izbrišete.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ted} other {#ted}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Pridobljena # nova objava} two {Pridobljeni # novi objavi} few {Pridobljene # nove objave} other {Pridobljenih # novih objav}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Vir dodan (# objava uvožena)} two {Vir dodan (# objavi uvoženi)} few {Vir dodan (# objave uvožene)} other {Vir dodan (# objav uvoženih)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# dan} two {# dneva} few {# dnevi} other {# dni}}"
 
@@ -182,11 +203,11 @@ msgstr "Ime {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} do {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# ura} two {# uri} few {# ure} other {# ur}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minuta} two {# minuti} few {# minute} other {# minut}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} je ponudil neodločeno"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Pokaži še # komentar k tej objavi} two {Pokaži še # komentarja k tej objavi} few {Pokaži še # komentarje k tej objavi} other {Pokaži še # komentarjev k tej objavi}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Prikaži še # komentar} two {Prikaži še # komentarja} few {Prikaži še # komentarje} other {Prikaži še # komentarjev}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekunda} two {# sekundi} few {# sekunde} other {# sekund}}"
 
@@ -422,13 +447,6 @@ msgstr "Dodaj k obstoječim obvestilom"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Dodaj pogled"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Doslej dodani viri: {0}; ostali bodo sledili"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Izbrišite račun na starem strežniku"
 msgid "Deleted"
 msgstr "Izbrisano"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Izbrisane kopije: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Izbrisano {field}"
@@ -1604,8 +1617,8 @@ msgstr "Neuspešno dodajanje računa"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Neuspešno dodajanje komentarja. Poskusite znova."
+msgid "Failed to add comment"
+msgstr "Neuspešno dodajanje komentarja"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Neuspešno dodajanje vira spominov"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Neuspešno dodajanje odgovora. Poskusite znova."
+msgid "Failed to add reply"
+msgstr "Neuspešno dodajanje odgovora"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Objave ni bilo mogoče shraniti"
 msgid "Failed to save prompt"
 msgstr "Neuspešno shranjevanje poziva"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Neuspešno shranjevanje reakcije. Poskusite znova."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Neuspešna posodobitev komentarja"
 msgid "Failed to update credibility"
 msgstr "Neuspešna posodobitev verodostojnosti"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Neuspešna posodobitev reakcije"
@@ -1933,10 +1942,8 @@ msgstr "Neuspešno nalaganje priponke"
 msgid "feed"
 msgstr "kanal"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Kanal nedosegljiv"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Kanali"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Pridobljeno {count} novih objav"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Uvozi spremljane račune iz datoteke"
 msgid "Import posts"
 msgstr "Uvozi objave"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Uvoženo: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Doslej uvoženo: {0}; ostalo bo sledilo"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Uvažanje spremljanih računov: {0}; doslej dodanih: {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Uvažanje {0, plural, one {# spremljanega računa} two {# spremljanih računov} few {# spremljanih računov} other {# spremljanih računov}}; {1, plural, one {doslej dodan #} two {doslej dodana #} few {doslej dodani #} other {doslej dodanih #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Številka"
 msgid "On"
 msgstr "Vklopljeno"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Na ta dan, pred {0} {1, plural, one {letom} two {letoma} few {leti} other {leti}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Pri tej sliki"
@@ -3272,6 +3259,10 @@ msgstr "Odstopi od igre?"
 msgid "Retry"
 msgstr "Poskusi znova"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Poskusi znova naložiti kanale"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Odvzemi"
@@ -3661,24 +3652,11 @@ msgstr "Pošlji odgovor"
 msgid "Subscribe"
 msgstr "Naroči se"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Naroči se na posodobitve"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Naroči se za posodobitve iz tega kanala"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Naročeno"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Naročen kanal"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Kamera je že v uporabi"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Zahteva za kamero ni dobila odgovora"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Kanal je tam objavil objav: {0}. Ostanejo tam, razen če jih izbrišete."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Preusmeritev na prijavo ni mogoča. Poskusi znova."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Sinhronizacija s storitvijo kanalov ni mogoča. Prikazani so predpomnjeni podatki."
+msgid "Unable to sync with the feeds service"
+msgstr "Sinhronizacija s storitvijo kanalov ni mogoča"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Sličica videoposnetka"
 msgid "Video viewer: {0}"
 msgstr "Pregledovalnik videov: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Prikaži še {remaining} komentarjev"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Leto"
 msgid "Yes"
 msgstr "Da"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

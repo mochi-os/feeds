@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# thoradh} two {# thoradh} few {# thoradh} many {# dtor
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# roghnaithe} two {# roghnaithe} few {# roghnaithe} many {# roghnaithe} other {# roghnaithe}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {# bhliain ó shin inniu} two {# bhliain ó shin inniu} few {# bliana ó shin inniu} many {# mbliana ó shin inniu} other {# bliain ó shin inniu}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# neadaithe} two {+# neadaithe} few {+# neadaithe} man
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Cuireadh # fhoinse leis go dtí seo; tiocfaidh an chuid eile} two {Cuireadh # fhoinse leis go dtí seo; tiocfaidh an chuid eile} few {Cuireadh # fhoinse leis go dtí seo; tiocfaidh an chuid eile} many {Cuireadh # bhfoinse leis go dtí seo; tiocfaidh an chuid eile} other {Cuireadh # foinse leis go dtí seo; tiocfaidh an chuid eile}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Cuireadh # fhoinse leis} two {Cuireadh # fhoinse leis} few {Cuireadh # fhoinse leis} many {Cuireadh # bhfoinse leis} other {Cuireadh # foinse leis}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} lá"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Scriosadh # chóip} two {Scriosadh # chóip} few {Scriosadh # chóip} many {Scriosadh # gcóip} other {Scriosadh # cóip}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} uair an chloig"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Iompórtáladh # phostáil go dtí seo; tiocfaidh an chuid eile} two {Iompórtáladh # phostáil go dtí seo; tiocfaidh an chuid eile} few {Iompórtáladh # phostáil go dtí seo; tiocfaidh an chuid eile} many {Iompórtáladh # bpostáil go dtí seo; tiocfaidh an chuid eile} other {Iompórtáladh # postáil go dtí seo; tiocfaidh an chuid eile}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} nóiméad"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Iompórtáladh # phostáil} two {Iompórtáladh # phostáil} few {Iompórtáladh # phostáil} many {Iompórtáladh # bpostáil} other {Iompórtáladh # postáil}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {D’fhoilsigh an fotha # phostáil ansin. Fanann sí ann mura scriosann tú í.} two {D’fhoilsigh an fotha # phostáil ansin. Fanann siad ann mura scriosann tú iad.} few {D’fhoilsigh an fotha # phostáil ansin. Fanann siad ann mura scriosann tú iad.} many {D’fhoilsigh an fotha # bpostáil ansin. Fanann siad ann mura scriosann tú iad.} other {D’fhoilsigh an fotha # postáil ansin. Fanann siad ann mura scriosann tú iad.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#nóim} other {#nóim}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#sea} other {#sea}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Fuarthas # phostáil nua} two {Fuarthas # phostáil nua} few {Fuarthas # phostáil nua} many {Fuarthas # bpostáil nua} other {Fuarthas # postáil nua}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Foinse curtha leis (# phostáil iompórtáilte)} two {Foinse curtha leis (# phostáil iompórtáilte)} few {Foinse curtha leis (# phostáil iompórtáilte)} many {Foinse curtha leis (# bpostáil iompórtáilte)} other {Foinse curtha leis (# postáil iompórtáilte)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# lá} two {# lá} few {# lá} many {# lá} other {# lá}}"
 
@@ -182,11 +203,11 @@ msgstr "Ainm {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} go {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# uair} two {# uair} few {# huaire} many {# n-uair} other {# uair}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# nóiméad} two {# nóiméad} few {# nóiméid} many {# nóiméad} other {# nóiméad}}"
 
@@ -198,7 +219,11 @@ msgstr "Mhol {opponentName} comhscór"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Taispeáin # trácht eile ar an bpostáil seo} two {Taispeáin # thrácht eile ar an bpostáil seo} few {Taispeáin # thrácht eile ar an bpostáil seo} many {Taispeáin # dtrácht eile ar an bpostáil seo} other {Taispeáin # trácht eile ar an bpostáil seo}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Féach ar # nóta tráchta eile} two {Féach ar # nóta tráchta eile} few {Féach ar # nóta tráchta eile} many {Féach ar # nóta tráchta eile} other {Féach ar # nóta tráchta eile}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# soicind} two {# shoicind} few {# shoicind} many {# soicind} other {# soicind}}"
 
@@ -422,13 +447,6 @@ msgstr "Cuir le fógraí atá ann cheana"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Cuir radharc leis"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Foinsí curtha leis go dtí seo: {0}; tiocfaidh an chuid eile"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Scrios do chuntas ar an sean-fhreastalaí"
 msgid "Deleted"
 msgstr "Scriosta"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Cóipeanna scriosta: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Scriosadh {field}"
@@ -1604,8 +1617,8 @@ msgstr "Theip ar chuntas a chur leis"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Theip ar nóta tráchta a chur leis. Bain triail eile as."
+msgid "Failed to add comment"
+msgstr "Theip ar nóta tráchta a chur leis"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Theip ar fhoinse cuimhní a chur leis"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Theip ar fhreagra a chur leis. Bain triail eile as."
+msgid "Failed to add reply"
+msgstr "Theip ar fhreagra a chur leis"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Theip ar an bpostáil a shábháil"
 msgid "Failed to save prompt"
 msgstr "Theip ar shábháil leide"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Theip ar shábháil imoibrithe. Bain triail eile as."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Theip ar nuashonrú nóta tráchta"
 msgid "Failed to update credibility"
 msgstr "Theip ar nuashonrú inchreidteachta"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Theip ar nuashonrú imoibrithe"
@@ -1933,10 +1942,8 @@ msgstr "Theip ar uaslódáil ceangaltáin"
 msgid "feed"
 msgstr "fotha"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Fotha nach bhfuil ar fáil"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Fothaí"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} postáil nua faighte"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Iompórtáil cuntais a leantar ó chomhad"
 msgid "Import posts"
 msgstr "Iompórtáil postálacha"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Iompórtáilte: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Iompórtáilte go dtí seo: {0}; tiocfaidh an chuid eile"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Ag iompórtáil {0} cuntas a leantar; {1} curtha leis go dtí seo"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Ag iompórtáil {0, plural, one {# chuntas a leantar} two {# chuntas a leantar} few {# chuntas a leantar} many {# gcuntas a leantar} other {# cuntas a leantar}}; {1, plural, one {# curtha leis go dtí seo} two {# curtha leis go dtí seo} few {# curtha leis go dtí seo} many {# curtha leis go dtí seo} other {# curtha leis go dtí seo}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Uimhir"
 msgid "On"
 msgstr "Ann"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Ar an lá seo, {0} {1, plural, one {bhliain} two {bhliain} few {bliana} many {mbliana} other {bliain}} ó shin · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Ar an íomhá seo"
@@ -3272,6 +3259,10 @@ msgstr "Éirigh as an gcluiche?"
 msgid "Retry"
 msgstr "Bain triail eile as"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Bain triail eile as luchtú fothaí"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Cúlghair"
@@ -3661,24 +3652,11 @@ msgstr "Cuir freagra isteach"
 msgid "Subscribe"
 msgstr "Liostáil"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Liostáil chun nuashonruithe a fháil"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Liostáil chun nuashonruithe a fháil ón bhfotha seo"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Liostáilte"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Fotha liostáilte"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Tá an ceamara in úsáid cheana féin"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Níor freagraíodh an t-iarratas ceamara"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Postálacha a d'fhoilsigh an fotha ansin: {0}. Fanann siad mura scriosann tú iad."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Ní féidir athsheoladh chuig logáil isteach. Bain triail eile as le do thoil."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Ní féidir sioncrónú leis an tseirbhís fothaí. Ag taispeáint sonraí taisce."
+msgid "Unable to sync with the feeds service"
+msgstr "Ní féidir sioncrónú leis an tseirbhís fothaí"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Mionsamhail físeáin"
 msgid "Video viewer: {0}"
 msgstr "Amharcán físeán: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Féach ar {remaining} nóta tráchta eile"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Bliain"
 msgid "Yes"
 msgstr "Tá"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

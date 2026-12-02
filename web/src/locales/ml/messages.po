@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# ഫലം} other {# ഫലങ്ങൾ}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# തിരഞ്ഞെടുത്തു} other {# തിരഞ്ഞെടുത്തു}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {ഇന്ന് # വർഷം മുമ്പ്} other {ഇന്ന് # വർഷം മുമ്പ്}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# നെസ്റ്റഡ്} other {+# നെസ്�
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {ഇതുവരെ # സ്രോതസ്സ് ചേർത്തു; ബാക്കിയുള്ളവ പിന്നാലെ വരും} other {ഇതുവരെ # സ്രോതസ്സുകൾ ചേർത്തു; ബാക്കിയുള്ളവ പിന്നാലെ വരും}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# സ്രോതസ്സ് ചേർത്തു} other {# സ്രോതസ്സുകൾ ചേർത്തു}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ദിവസം"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# പകർപ്പ് ഇല്ലാതാക്കി} other {# പകർപ്പുകൾ ഇല്ലാതാക്കി}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} മണിക്കൂർ"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {ഇതുവരെ # പോസ്റ്റ് ഇമ്പോർട്ട് ചെയ്തു; ബാക്കിയുള്ളവ പിന്നാലെ വരും} other {ഇതുവരെ # പോസ്റ്റുകൾ ഇമ്പോർട്ട് ചെയ്തു; ബാക്കിയുള്ളവ പിന്നാലെ വരും}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} മിനിറ്റ്"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# പോസ്റ്റ് ഇമ്പോർട്ട് ചെയ്തു} other {# പോസ്റ്റുകൾ ഇമ്പോർട്ട് ചെയ്തു}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {ഫീഡ് അവിടെ # പോസ്റ്റ് പ്രസിദ്ധീകരിച്ചു. നിങ്ങൾ ഇല്ലാതാക്കിയില്ലെങ്കിൽ അത് നിലനിൽക്കും.} other {ഫീഡ് അവിടെ # പോസ്റ്റുകൾ പ്രസിദ്ധീകരിച്ചു. നിങ്ങൾ ഇല്ലാതാക്കിയില്ലെങ്കിൽ അവ നിലനിൽക്കും.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#മി} other {#മി}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ആ} other {#ആ}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# പുതിയ പോസ്റ്റ് ലഭിച്ചു} other {# പുതിയ പോസ്റ്റുകൾ ലഭിച്ചു}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {സ്രോതസ്സ് ചേർത്തു (# പോസ്റ്റ് ഇംപോർട്ട് ചെയ്തു)} other {സ്രോതസ്സ് ചേർത്തു (# പോസ്റ്റുകൾ ഇംപോർട്ട് ചെയ്തു)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# ദിവസം} other {# ദിവസങ്ങൾ}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel} പേര്"
 msgid "{from} to {to}"
 msgstr "{from} മുതൽ {to} വരെ"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# മണിക്കൂർ} other {# മണിക്കൂറുകൾ}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# മിനിറ്റ്} other {# മിനിറ്റുകൾ}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} സമനില വാഗ്ദാനം ചെയ്ത�
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ഈ പോസ്റ്റിലെ മറ്റൊരു # അഭിപ്രായം കാണിക്കുക} other {ഈ പോസ്റ്റിലെ മറ്റ് # അഭിപ്രായങ്ങൾ കാണിക്കുക}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {# അഭിപ്രായം കൂടി കാണുക} other {# അഭിപ്രായങ്ങൾ കൂടി കാണുക}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# സെക്കൻഡ്} other {# സെക്കൻഡുകൾ}}"
 
@@ -422,13 +447,6 @@ msgstr "നിലവിലുള്ള അറിയിപ്പുകളില�
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "കാഴ്ച ചേർക്കുക"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ഇതുവരെ {0} സ്രോതസ്സുകൾ ചേർത്തു; ബാക്കിയുള്ളവ പിന്നാലെ വരും"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "പഴയ സെർവറിൽ നിങ്ങളുടെ അക്ക
 msgid "Deleted"
 msgstr "ഇല്ലാതാക്കി"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} പകർപ്പുകൾ ഇല്ലാതാക്കി"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} ഇല്ലാതാക്കി"
@@ -1604,8 +1617,8 @@ msgstr "അക്കൗണ്ട് ചേർക്കുന്നതിൽ പ�
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "അഭിപ്രായം ചേർക്കുന്നതിൽ പരാജയപ്പെട്ടു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
+msgid "Failed to add comment"
+msgstr "അഭിപ്രായം ചേർക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "ഓർമ്മകൾ ഉറവിടം ചേർക്കുന്ന�
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "മറുപടി ചേർക്കുന്നതിൽ പരാജയപ്പെട്ടു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
+msgid "Failed to add reply"
+msgstr "മറുപടി ചേർക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "പോസ്റ്റ് സംരക്ഷിക്കാനായി�
 msgid "Failed to save prompt"
 msgstr "പ്രോംപ്റ്റ് സംരക്ഷിക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "പ്രതികരണം സംരക്ഷിക്കുന്നതിൽ പരാജയപ്പെട്ടു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "അഭിപ്രായം പുതുക്കുന്നതിൽ �
 msgid "Failed to update credibility"
 msgstr "വിശ്വാസ്യത പുതുക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "പ്രതികരണം പുതുക്കുന്നതിൽ പരാജയപ്പെട്ടു"
@@ -1933,10 +1942,8 @@ msgstr "അറ്റാച്ച്മെന്റ് അപ്‌ലോഡ് �
 msgid "feed"
 msgstr "ഫീഡ്"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "ഫീഡ് ലഭ്യമല്ല"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "ഫീഡുകൾ"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} പുതിയ പോസ്റ്റുകൾ ലഭിച്ചു"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "ഒരു ഫയലിൽ നിന്ന് പിന്തുടരു
 msgid "Import posts"
 msgstr "പോസ്റ്റുകൾ ഇമ്പോർട്ട് ചെയ്യുക"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} ഇമ്പോർട്ട് ചെയ്തു"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ഇതുവരെ {0} ഇമ്പോർട്ട് ചെയ്തു; ബാക്കിയുള്ളവ പിന്നാലെ വരും"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "പിന്തുടരുന്ന {0} അക്കൗണ്ടുകൾ ഇമ്പോർട്ട് ചെയ്യുന്നു; ഇതുവരെ {1} ചേർത്തു"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "പിന്തുടരുന്ന {0, plural, one {# അക്കൗണ്ട്} other {# അക്കൗണ്ടുകൾ}} ഇമ്പോർട്ട് ചെയ്യുന്നു; {1, plural, one {ഇതുവരെ # ചേർത്തു} other {ഇതുവരെ # ചേർത്തു}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "നമ്പർ"
 msgid "On"
 msgstr "ഓൺ"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ഈ ദിവസം, {0} {1, plural, one {വർഷം} other {വർഷം}} മുമ്പ് · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ഈ ചിത്രത്തിൽ"
@@ -3272,6 +3259,10 @@ msgstr "ഗെയിമിൽ നിന്ന് പിന്മാറണോ?"
 msgid "Retry"
 msgstr "വീണ്ടും ശ്രമിക്കുക"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "ഫീഡുകൾ വീണ്ടും ലോഡ് ചെയ്യുക"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "പിൻവലിക്കുക"
@@ -3661,24 +3652,11 @@ msgstr "മറുപടി സമർപ്പിക്കുക"
 msgid "Subscribe"
 msgstr "സബ്സ്ക്രൈബ് ചെയ്യുക"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "അപ്ഡേറ്റുകൾ ലഭിക്കാൻ സബ്‌സ്ക്രൈബ് ചെയ്യുക"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "ഈ ഫീഡിൽ നിന്ന് അപ്ഡേറ്റുകൾ ലഭിക്കാൻ സബ്‌സ്ക്രൈബ് ചെയ്യുക"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "സബ്സ്ക്രൈബ് ചെയ്തു"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "സബ്‌സ്ക്രൈബുചെയ്ത ഫീഡ്"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "ക്യാമറ ഇതിനകം ഉപയോഗത്തിലാ�
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "ക്യാമറ അഭ്യർത്ഥനയ്ക്ക് മറുപടി ലഭിച്ചില്ല"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "ഫീഡ് അവിടെ {0} പോസ്റ്റുകൾ പ്രസിദ്ധീകരിച്ചു. നിങ്ങൾ ഇല്ലാതാക്കിയില്ലെങ്കിൽ അവ നിലനിൽക്കും."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "ലോഗിനിലേക്ക് റീഡയറക്റ്റ് ചെയ്യാൻ കഴിയുന്നില്ല. വീണ്ടും ശ്രമിക്കുക."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "ഫീഡ് സേവനവുമായി സമന്വയിപ്പിക്കാൻ കഴിയുന്നില്ല. കാഷെ ചെയ്ത ഡാറ്റ കാണിക്കുന്നു."
+msgid "Unable to sync with the feeds service"
+msgstr "ഫീഡ് സേവനവുമായി സമന്വയിപ്പിക്കാൻ കഴിയുന്നില്ല"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "വീഡിയോ തംബ്നെയിൽ"
 msgid "Video viewer: {0}"
 msgstr "വീഡിയോ വ്യൂവർ: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "{remaining} അധിക കമന്റുകൾ കാണുക"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "വർഷം"
 msgid "Yes"
 msgstr "അതെ"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

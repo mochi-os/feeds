@@ -12,6 +12,7 @@ import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NewPostDialog } from './new-post-dialog'
+import { PollEditor } from './post-features'
 
 vi.mock('@/api/feeds', () => ({
   feedsApi: {
@@ -115,6 +116,88 @@ describe('NewPostDialog publishing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Post' }))
     await vi.waitFor(() => expect(onSubmit).toHaveBeenCalled())
     expect(onSubmit.mock.calls[0][0].accounts).toBeUndefined()
+  })
+})
+
+describe('NewPostDialog closing', () => {
+  beforeEach(() => {
+    i18n.load('en', {})
+    i18n.activate('en')
+  })
+
+  const show = (onOpenChange = vi.fn()) => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    render(
+      <QueryClientProvider client={client}>
+        <I18nProvider i18n={i18n}>
+          <NewPostDialog
+            feeds={[feed]}
+            onSubmit={vi.fn()}
+            open
+            onOpenChange={onOpenChange}
+            hideTrigger
+          />
+        </I18nProvider>
+      </QueryClientProvider>
+    )
+    return onOpenChange
+  }
+
+  it('asks before Cancel throws a draft away, and keeps it when the reader says no', async () => {
+    const onOpenChange = show()
+    fireEvent.change(await screen.findByLabelText('Post content'), {
+      target: { value: 'A long post' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    // THE POINT: the draft is not gone on the click.
+    expect(await screen.findByText('Discard draft?')).toBeTruthy()
+    expect(onOpenChange).not.toHaveBeenCalledWith(false)
+    expect(screen.getByLabelText('Post content')).toHaveValue('A long post')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('closes at once when there is nothing to lose', async () => {
+    const onOpenChange = show()
+    await screen.findByLabelText('Post content')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByText('Discard draft?')).toBeNull()
+  })
+
+  it('takes any file in its picker, as a drop and the edit form do', async () => {
+    show()
+    await screen.findByLabelText('Post content')
+    const picker =
+      document.querySelector<HTMLInputElement>('input[type="file"]')
+    expect(picker).not.toBeNull()
+    expect(picker!.hasAttribute('accept')).toBe(false)
+  })
+})
+
+describe('PollEditor', () => {
+  beforeEach(() => {
+    i18n.load('en', {})
+    i18n.activate('en')
+  })
+
+  it('says how long a poll runs in the singular where it is one', () => {
+    render(
+      <I18nProvider i18n={i18n}>
+        <PollEditor
+          value={{ options: ['', ''], multiple: false, duration: 86400 }}
+          onChange={() => {}}
+          onRemove={() => {}}
+        />
+      </I18nProvider>
+    )
+    // THE POINT: the default the editor opens with read "1 days".
+    expect(screen.getByText('1 day')).toBeTruthy()
+    expect(screen.queryByText('1 days')).toBeNull()
   })
 })
 

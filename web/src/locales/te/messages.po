@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# ఫలితం} other {# ఫలితాలు}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ఎంచుకోబడింది} other {# ఎంచుకోబడ్డాయి}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {ఈరోజు # సంవత్సరం క్రితం} other {ఈరోజు # సంవత్సరాల క్రితం}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# లోపలిది} other {+# లోపలివ�
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {ఇప్పటివరకు # మూలం జోడించబడింది; మిగిలినవి తర్వాత వస్తాయి} other {ఇప్పటివరకు # మూలాలు జోడించబడ్డాయి; మిగిలినవి తర్వాత వస్తాయి}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# మూలం జోడించబడింది} other {# మూలాలు జోడించబడ్డాయి}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} రోజులు"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# కాపీ తొలగించబడింది} other {# కాపీలు తొలగించబడ్డాయి}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} గంటలు"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {ఇప్పటివరకు # పోస్ట్ దిగుమతి చేయబడింది; మిగిలినవి తర్వాత వస్తాయి} other {ఇప్పటివరకు # పోస్ట్‌లు దిగుమతి చేయబడ్డాయి; మిగిలినవి తర్వాత వస్తాయి}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} నిమిషాలు"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# పోస్ట్ దిగుమతి చేయబడింది} other {# పోస్ట్‌లు దిగుమతి చేయబడ్డాయి}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {ఫీడ్ అక్కడ # పోస్ట్‌ను ప్రచురించింది. మీరు దాన్ని తొలగించే వరకు అది అలాగే ఉంటుంది.} other {ఫీడ్ అక్కడ # పోస్ట్‌లను ప్రచురించింది. మీరు వాటిని తొలగించే వరకు అవి అలాగే ఉంటాయి.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#ని} other {#ని}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#వా} other {#వా}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# కొత్త పోస్ట్ తీసుకురాబడింది} other {# కొత్త పోస్ట్‌లు తీసుకురాబడ్డాయి}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {సోర్స్ జోడించబడింది (# పోస్ట్ ఇంపోర్ట్ చేయబడింది)} other {సోర్స్ జోడించబడింది (# పోస్ట్‌లు ఇంపోర్ట్ చేయబడ్డాయి)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# రోజు} other {# రోజులు}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel} పేరు"
 msgid "{from} to {to}"
 msgstr "{from} నుండి {to} వరకు"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# గంట} other {# గంటలు}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# నిమిషం} other {# నిమిషాలు}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} డ్రా అందించారు"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ఈ పోస్ట్‌పై మరో # వ్యాఖ్యను చూపించు} other {ఈ పోస్ట్‌పై మరో # వ్యాఖ్యలను చూపించు}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {మరో # వ్యాఖ్యను చూడండి} other {మరో # వ్యాఖ్యలను చూడండి}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# సెకను} other {# సెకన్లు}}"
 
@@ -422,13 +447,6 @@ msgstr "ప్రస్తుత నోటిఫికేషన్‌లకు �
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "వీక్షణను జోడించండి"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ఇప్పటివరకు {0} మూలాలు జోడించబడ్డాయి; మిగిలినవి తర్వాత వస్తాయి"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "పాత సర్వర్‌లో మీ ఖాతాను తొ�
 msgid "Deleted"
 msgstr "తొలగించబడింది"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} కాపీలు తొలగించబడ్డాయి"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} తొలగించబడింది"
@@ -1604,8 +1617,8 @@ msgstr "ఖాతాను జోడించడంలో విఫలమైం�
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "వ్యాఖ్యను జోడించడంలో విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి."
+msgid "Failed to add comment"
+msgstr "వ్యాఖ్యను జోడించడంలో విఫలమైంది"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "మెమొరీస్ మూలాన్ని జోడించడ�
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "ప్రత్యుత్తరాన్ని జోడించడంలో విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి."
+msgid "Failed to add reply"
+msgstr "ప్రత్యుత్తరాన్ని జోడించడంలో విఫలమైంది"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "పోస్ట్‌ను సేవ్ చేయడం విఫలమ
 msgid "Failed to save prompt"
 msgstr "ప్రాంప్ట్‌ను సేవ్ చేయడంలో విఫలమైంది"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "ప్రతిస్పందనను సేవ్ చేయడంలో విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "వ్యాఖ్యను నవీకరించడంలో వి�
 msgid "Failed to update credibility"
 msgstr "విశ్వసనీయతను నవీకరించడంలో విఫలమైంది"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "ప్రతిస్పందనను నవీకరించడంలో విఫలమైంది"
@@ -1933,10 +1942,8 @@ msgstr "జోడింపును అప్‌లోడ్ చేయడంల�
 msgid "feed"
 msgstr "ఫీడ్"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "ఫీడ్ అందుబాటులో లేదు"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "ఫీడ్‌లు"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} కొత్త పోస్ట్‌లు తీసుకురాబడ్డాయి"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "ఫైల్ నుండి అనుసరిస్తున్న ఖ
 msgid "Import posts"
 msgstr "పోస్ట్‌లను దిగుమతి చేయండి"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} దిగుమతి చేయబడ్డాయి"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ఇప్పటివరకు {0} దిగుమతి చేయబడ్డాయి; మిగిలినవి తర్వాత వస్తాయి"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "అనుసరిస్తున్న {0} ఖాతాలను దిగుమతి చేస్తోంది; ఇప్పటివరకు {1} జోడించబడ్డాయి"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "అనుసరిస్తున్న {0, plural, one {# ఖాతాను} other {# ఖాతాలను}} దిగుమతి చేస్తోంది; ఇప్పటివరకు {1, plural, one {# జోడించబడింది} other {# జోడించబడ్డాయి}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "సంఖ్య"
 msgid "On"
 msgstr "ఆన్"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ఈ రోజున, {0} {1, plural, one {సంవత్సరం} other {సంవత్సరాల}} క్రితం · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ఈ చిత్రంపై"
@@ -3272,6 +3259,10 @@ msgstr "గేమ్‌ను రిజైన్ చేయాలా?"
 msgid "Retry"
 msgstr "మళ్లీ ప్రయత్నించండి"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "ఫీడ్‌లను లోడ్ చేయడానికి మళ్లీ ప్రయత్నించండి"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "ఉపసంహరించండి"
@@ -3661,24 +3652,11 @@ msgstr "ప్రత్యుత్తరాన్ని సమర్పిం�
 msgid "Subscribe"
 msgstr "చందా చేరండి"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "నవీకరణలను పొందడానికి సబ్‌స్క్రైబ్ చేయండి"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "ఈ ఫీడ్ నుండి నవీకరణలను పొందడానికి సబ్‌స్క్రైబ్ చేయండి"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "చందా చేరారు"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "సబ్‌స్క్రైబ్ చేసిన ఫీడ్"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "కెమెరా ఇప్పటికే వాడుకలో ఉం
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "కెమెరా అభ్యర్థనకు స్పందన లేదు"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "ఫీడ్ అక్కడ {0} పోస్ట్‌లను ప్రచురించింది. మీరు వాటిని తొలగించే వరకు అవి అలాగే ఉంటాయి."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "లాగిన్‌కు రీడైరెక్ట్ చేయలేకపోయింది. దయచేసి మళ్ళీ ప్రయత్నించండి."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "ఫీడ్‌ల సేవతో సమకాలీకరించడం సాధ్యం కాదు. క్యాష్ చేసిన డేటాను చూపుతోంది."
+msgid "Unable to sync with the feeds service"
+msgstr "ఫీడ్‌ల సేవతో సమకాలీకరించడం సాధ్యం కాదు"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "వీడియో థంబ్‌నెయిల్"
 msgid "Video viewer: {0}"
 msgstr "వీడియో వీక్షకం: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "మరో {remaining} వ్యాఖ్యలను చూడండి"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "సంవత్సరం"
 msgid "Yes"
 msgstr "అవును"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

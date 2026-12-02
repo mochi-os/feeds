@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# натиҷа} other {# натиҷа}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# интихобшуда} other {# интихобшуда}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {имрӯз # сол пеш} other {имрӯз # сол пеш}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# дохилӣ} other {+# дохилӣ}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {То ҳол # манбаъ илова шуд; боқимонда баъдтар илова мешавад} other {То ҳол # манбаъ илова шуд; боқимонда баъдтар илова мешавад}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# манбаъ илова шуд} other {# манбаъ илова шуд}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} рӯз"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# нусха нест карда шуд} other {# нусха нест карда шуд}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} соат"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {То ҳол # паём ворид карда шуд; боқимонда баъдтар ворид мешавад} other {То ҳол # паём ворид карда шуд; боқимонда баъдтар ворид мешавад}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} дақиқа"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# паём ворид карда шуд} other {# паём ворид карда шуд}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Фид дар он ҷо # пост нашр кард. Он то он даме ки нест накунед, боқӣ мемонад.} other {Фид дар он ҷо # пост нашр кард. Онҳо то он даме ки нест накунед, боқӣ мемонанд.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#дақ} other {#дақ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ҳаф} other {#ҳаф}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# паёми нав гирифта шуд} other {# паёми нав гирифта шуд}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Манбаъ илова карда шуд (# паём ворид карда шуд)} other {Манбаъ илова карда шуд (# паём ворид карда шуд)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# рӯз} other {# рӯз}}"
 
@@ -182,11 +203,11 @@ msgstr "Номи {entityLabel}"
 msgid "{from} to {to}"
 msgstr "аз {from} то {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# соат} other {# соат}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# дақиқа} other {# дақиқа}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} баробариро пешниҳод кард"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Боз # шарҳи дигарро ба ин навишта нишон додан} other {Боз # шарҳи дигарро ба ин навишта нишон додан}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Дидани # шарҳи дигар} other {Дидани # шарҳи дигар}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# сония} other {# сония}}"
 
@@ -422,13 +447,6 @@ msgstr "Илова ба огоҳиномаҳои мавҷуда"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Иловаи намуд"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "То ҳол {0} манбаъ илова шуд; боқимонда баъдтар илова мешавад"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Ҳисоби худро дар сервери кӯҳна нест кун
 msgid "Deleted"
 msgstr "Нест карда шуд"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} нусха нест карда шуд"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} нест карда шуд"
@@ -1604,8 +1617,8 @@ msgstr "Илова кардани ҳисоб ба анҷом нарасид"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Илова кардани шарҳ ба анҷом нарасид. Лутфан боз кӯшиш кунед."
+msgid "Failed to add comment"
+msgstr "Илова кардани шарҳ ба анҷом нарасид"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Илова кардани манбаи хотираҳо ба анҷом 
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Илова кардани ҷавоб ба анҷом нарасид. Лутфан боз кӯшиш кунед."
+msgid "Failed to add reply"
+msgstr "Илова кардани ҷавоб ба анҷом нарасид"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Нигоҳ доштани паём ноком шуд"
 msgid "Failed to save prompt"
 msgstr "Захира кардани дархост ба анҷом нарасид"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Захира кардани реаксия ба анҷом нарасид. Лутфан боз кӯшиш кунед."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Навсозии шарҳ ба анҷом нарасид"
 msgid "Failed to update credibility"
 msgstr "Навсозии эътимоднокӣ ба анҷом нарасид"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Навсозии реаксия ба анҷом нарасид"
@@ -1933,10 +1942,8 @@ msgstr "Боркунии замима ба анҷом нарасид"
 msgid "feed"
 msgstr "лента"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Фид дастнорас"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Фидҳо"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} паёмҳои нав гирифта шуданд"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Ворид кардани обунаҳо аз файл"
 msgid "Import posts"
 msgstr "Воридоти постҳо"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} ворид карда шуд"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "То ҳол {0} ворид карда шуд; боқимонда баъдтар ворид мешавад"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "{0} обуна ворид карда мешавад; то ҳол {1} илова шуд"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {# обуна ворид карда мешавад} other {# обуна ворид карда мешавад}}; то ҳол {1, plural, one {# илова шуд} other {# илова шуд}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Рақам"
 msgid "On"
 msgstr "Фаъол"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Дар ин рӯз, {0} {1, plural, one {сол} other {сол}} пеш · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Ба ин тасвир"
@@ -3272,6 +3259,10 @@ msgstr "Аз бозӣ таслим шудан?"
 msgid "Retry"
 msgstr "Аз нав кӯшиш кунед"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Аз нав кӯшиш кардани боркунии фидҳо"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Бозхонд кардан"
@@ -3661,24 +3652,11 @@ msgstr "Ҷавоб пешниҳод кардан"
 msgid "Subscribe"
 msgstr "Обуна шудан"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Обуна шавед, то навсозиҳо гиред"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Обуна шавед, то навсозиҳои ин навори навро гиред"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Обуна шуд"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Навори обунашуда"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Камера аллакай истифода мешавад"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Ба дархости камера ҷавоб дода нашуд"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Фид дар он ҷо {0} пост нашр кард. Онҳо то он даме ки нест накунед, боқӣ мемонанд."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Ба воридшавӣ равона кардан имконнопазир аст. Лутфан дубора кӯшиш кунед."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Бо хадамоти навор ҳамоҳанг шудан имконнопазир аст. Маълумоти кэшшуда нишон дода мешавад."
+msgid "Unable to sync with the feeds service"
+msgstr "Бо хадамоти навор ҳамоҳанг шудан имконнопазир аст"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Эскизи видео"
 msgid "Video viewer: {0}"
 msgstr "Тамошои видео: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Дидани {remaining} шарҳҳои дигар"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Сол"
 msgid "Yes"
 msgstr "Бале"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

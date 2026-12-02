@@ -100,6 +100,11 @@ msgstr "{0, plural, zero {# canlyniad} one {# canlyniad} two {# ganlyniad} few {
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, zero {# wedi'i ddewis} one {# wedi'i ddewis} two {# wedi'u dewis} few {# wedi'u dewis} many {# wedi'u dewis} other {# wedi'u dewis}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, zero {# blynedd yn ôl heddiw} one {# flwyddyn yn ôl heddiw} two {# flynedd yn ôl heddiw} few {# blynedd yn ôl heddiw} many {# blynedd yn ôl heddiw} other {# blynedd yn ôl heddiw}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, zero {+# nythog} one {+# nythog} two {+# nythog} few {+# nyt
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, zero {Ychwanegwyd # ffynhonnell hyd yma; bydd y gweddill yn dilyn} one {Ychwanegwyd # ffynhonnell hyd yma; bydd y gweddill yn dilyn} two {Ychwanegwyd # ffynhonnell hyd yma; bydd y gweddill yn dilyn} few {Ychwanegwyd # ffynhonnell hyd yma; bydd y gweddill yn dilyn} many {Ychwanegwyd # ffynhonnell hyd yma; bydd y gweddill yn dilyn} other {Ychwanegwyd # ffynhonnell hyd yma; bydd y gweddill yn dilyn}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, zero {Ychwanegwyd # ffynhonnell} one {Ychwanegwyd # ffynhonnell} two {Ychwanegwyd # ffynhonnell} few {Ychwanegwyd # ffynhonnell} many {Ychwanegwyd # ffynhonnell} other {Ychwanegwyd # ffynhonnell}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} diwrnod"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, zero {Dilëwyd # copi} one {Dilëwyd # copi} two {Dilëwyd # gopi} few {Dilëwyd # chopi} many {Dilëwyd # chopi} other {Dilëwyd # copi}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} awr"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, zero {Mewnforiwyd # postiad hyd yma; bydd y gweddill yn dilyn} one {Mewnforiwyd # postiad hyd yma; bydd y gweddill yn dilyn} two {Mewnforiwyd # bostiad hyd yma; bydd y gweddill yn dilyn} few {Mewnforiwyd # phostiad hyd yma; bydd y gweddill yn dilyn} many {Mewnforiwyd # phostiad hyd yma; bydd y gweddill yn dilyn} other {Mewnforiwyd # postiad hyd yma; bydd y gweddill yn dilyn}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} munud"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, zero {Mewnforiwyd # postiad} one {Mewnforiwyd # postiad} two {Mewnforiwyd # bostiad} few {Mewnforiwyd # phostiad} many {Mewnforiwyd # phostiad} other {Mewnforiwyd # postiad}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, zero {Cyhoeddodd y ffrwd # postiad yno. Byddant yn aros oni bai eich bod yn eu dileu.} one {Cyhoeddodd y ffrwd # postiad yno. Bydd yn aros oni bai eich bod yn ei ddileu.} two {Cyhoeddodd y ffrwd # bostiad yno. Byddant yn aros oni bai eich bod yn eu dileu.} few {Cyhoeddodd y ffrwd # phostiad yno. Byddant yn aros oni bai eich bod yn eu dileu.} many {Cyhoeddodd y ffrwd # phostiad yno. Byddant yn aros oni bai eich bod yn eu dileu.} other {Cyhoeddodd y ffrwd # postiad yno. Byddant yn aros oni bai eich bod yn eu dileu.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#mun} other {#mun}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#wyth} other {#wyth}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, zero {Nôlwyd # postiad newydd} one {Nôlwyd # postiad newydd} two {Nôlwyd # bostiad newydd} few {Nôlwyd # phostiad newydd} many {Nôlwyd # phostiad newydd} other {Nôlwyd # postiad newydd}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, zero {Ffynhonnell wedi'i hychwanegu (# postiad wedi'i fewnforio)} one {Ffynhonnell wedi'i hychwanegu (# postiad wedi'i fewnforio)} two {Ffynhonnell wedi'i hychwanegu (# bostiad wedi'u mewnforio)} few {Ffynhonnell wedi'i hychwanegu (# phostiad wedi'u mewnforio)} many {Ffynhonnell wedi'i hychwanegu (# phostiad wedi'u mewnforio)} other {Ffynhonnell wedi'i hychwanegu (# postiad wedi'u mewnforio)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, zero {# diwrnod} one {# diwrnod} two {# ddiwrnod} few {# diwrnod} many {# diwrnod} other {# diwrnod}}"
 
@@ -182,11 +203,11 @@ msgstr "Enw {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} i {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, zero {# awr} one {# awr} two {# awr} few {# awr} many {# awr} other {# awr}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, zero {# munud} one {# munud} two {# funud} few {# munud} many {# munud} other {# munud}}"
 
@@ -198,7 +219,11 @@ msgstr "Cynigiodd {opponentName} gêm gyfartal"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, zero {Dangos # sylwadau eraill ar y post hwn} one {Dangos # sylw arall ar y post hwn} two {Dangos # sylw arall ar y post hwn} few {Dangos # sylw arall ar y post hwn} many {Dangos # sylw arall ar y post hwn} other {Dangos # sylw arall ar y post hwn}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, zero {Gweld # sylw arall} one {Gweld # sylw arall} two {Gweld # sylw arall} few {Gweld # sylw arall} many {Gweld # sylw arall} other {Gweld # sylw arall}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, zero {# eiliad} one {# eiliad} two {# eiliad} few {# eiliad} many {# eiliad} other {# eiliad}}"
 
@@ -422,13 +447,6 @@ msgstr "Ychwanegu at hysbysiadau presennol"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Ychwanegu golwg"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Ychwanegwyd {0} ffynhonnell hyd yma; bydd y gweddill yn dilyn"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Dilëwch eich cyfrif ar yr hen weinydd"
 msgid "Deleted"
 msgstr "Dilëwyd"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Dilëwyd {0} copi"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Dilëwyd {field}"
@@ -1604,8 +1617,8 @@ msgstr "Methwyd ychwanegu cyfrif"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Methwyd ychwanegu sylw. Rhowch gynnig arall arni."
+msgid "Failed to add comment"
+msgstr "Methwyd ychwanegu sylw"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Methwyd ychwanegu ffynhonnell cofion"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Methwyd ychwanegu ymateb. Rhowch gynnig arall arni."
+msgid "Failed to add reply"
+msgstr "Methwyd ychwanegu ymateb"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Methwyd cadw'r postiad"
 msgid "Failed to save prompt"
 msgstr "Methwyd cadw'r anogiad"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Methwyd cadw'r ymateb. Rhowch gynnig arall arni."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Methwyd diweddaru'r sylw"
 msgid "Failed to update credibility"
 msgstr "Methwyd diweddaru'r hygrededd"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Methwyd diweddaru'r ymateb"
@@ -1933,10 +1942,8 @@ msgstr "Methwyd llwytho'r atodiad"
 msgid "feed"
 msgstr "ffrwd"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Ffrwd ddim ar gael"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Llifoedd"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Adferwyd {count} o bostiadau newydd"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Mewnforio dilyniadau o ffeil"
 msgid "Import posts"
 msgstr "Mewnforio postiadau"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Mewnforiwyd {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Mewnforiwyd {0} hyd yma; bydd y gweddill yn dilyn"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Yn mewnforio {0} dilyniad; {1} wedi'u hychwanegu hyd yma"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Yn mewnforio {0, plural, zero {# dilyniad} one {# dilyniad} two {# ddilyniad} few {# dilyniad} many {# dilyniad} other {# dilyniad}}; {1, plural, zero {# wedi’u hychwanegu hyd yma} one {# wedi’i ychwanegu hyd yma} two {# wedi’u hychwanegu hyd yma} few {# wedi’u hychwanegu hyd yma} many {# wedi’u hychwanegu hyd yma} other {# wedi’u hychwanegu hyd yma}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Rhif"
 msgid "On"
 msgstr "Ymlaen"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Ar y dydd hwn, {0} {1, plural, zero {blwyddyn} one {flwyddyn} two {flynedd} few {blynedd} many {blynedd} other {blynedd}} yn ôl · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Ar y ddelwedd hon"
@@ -3272,6 +3259,10 @@ msgstr "Ymddiswyddo o'r gêm?"
 msgid "Retry"
 msgstr "Ail-geisio"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Ailgynnig llwytho ffrydiau"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Dirymu"
@@ -3661,24 +3652,11 @@ msgstr "Cyflwyno ateb"
 msgid "Subscribe"
 msgstr "Tanysgrifio"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Tanysgrifiwch i gael diweddariadau"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Tanysgrifiwch i gael diweddariadau o'r porthiant hwn"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Wedi tanysgrifio"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Porthiant wedi'i danysgrifio"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Mae'r camera eisoes yn cael ei ddefnyddio"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Ni chafodd y cais camera ei ateb"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Cyhoeddodd y llif {0} postiad yno. Byddant yn aros oni bai eich bod yn eu dileu."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Methu ailgyfeirio i fewngofnodi. Rhowch gynnig arall arni."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Methu cysoni â'r gwasanaeth porthiannau. Yn dangos data wedi'i gadw."
+msgid "Unable to sync with the feeds service"
+msgstr "Methu cysoni â’r gwasanaeth ffrydiau"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Bawd fideo"
 msgid "Video viewer: {0}"
 msgstr "Gwyliwr fideo: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Gweld {remaining} sylw arall"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Blwyddyn"
 msgid "Yes"
 msgstr "Iawn"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

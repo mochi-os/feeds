@@ -12,8 +12,10 @@ import {
   type NavItem,
   onShellMessage,
   naturalCompare,
+  isDomainEntityRouting,
+  useAuthStore,
 } from '@mochi/web'
-import { Bookmark, Plus, Rss, Search } from 'lucide-react'
+import { Bookmark, Plus, RefreshCw, Rss, Search } from 'lucide-react'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { loadSaved } from '@/lib/saved'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
@@ -27,8 +29,10 @@ function FeedsLayoutInner() {
   const feeds = useFeedsStore((state) => state.feeds)
   const tiles = useFeedsStore((state) => state.tiles)
   const isLoading = useFeedsStore((state) => state.isLoading)
+  const error = useFeedsStore((state) => state.error)
   const refresh = useFeedsStore((state) => state.refresh)
   const load = useFeedsStore((state) => state.load)
+  const isLoggedIn = useAuthStore((state) => state.isAuthenticated)
   const {
     newPostDialogOpen,
     newPostFeedId,
@@ -42,9 +46,6 @@ function FeedsLayoutInner() {
     // Load the feeds list for the sidebar, unless the route loader already
     // has; a load already under way is shared rather than repeated.
     if (!useFeedsStore.getState().loaded) void load()
-
-    // Hydrate the saved-posts mirror so bookmarks reflect server state
-    void loadSaved()
 
     // Refresh sidebar unread counts when tab regains focus
     const onVisible = () => {
@@ -70,13 +71,15 @@ function FeedsLayoutInner() {
     }
   }, [refresh, load])
 
-  // Find target feed(s) for NewPostDialog based on which feed's "New post" was clicked
-  // Empty string means "All feeds" - show all owned feeds
+  // Hydrate the saved-posts mirror so bookmarks reflect server state. Saved
+  // posts are a signed-in reader's own, and the list is an action of the
+  // app's, which a domain routed to one feed does not answer.
+  useEffect(() => {
+    if (isLoggedIn && !isDomainEntityRouting()) void loadSaved()
+  }, [isLoggedIn])
+
+  // The feed whose "New post" was clicked, for NewPostDialog
   const dialogFeeds = useMemo(() => {
-    if (newPostFeedId === '') {
-      // "All feeds" new post - show all owned feeds
-      return feeds.filter((f) => f.isOwner)
-    }
     if (!newPostFeedId) return []
     // Match on id, fingerprint, or stripped id (URL params might use fingerprint)
     const feed = feeds.find(
@@ -129,11 +132,26 @@ function FeedsLayoutInner() {
       { title: t`Create feed`, icon: Plus, onClick: openCreateFeedDialog },
     ]
 
+    // A roster that failed to load says so with a way to ask again, rather
+    // than leaving an empty sidebar.
+    const retryItems: NavItem[] = error
+      ? [
+          {
+            title: t`Retry feeds load`,
+            icon: RefreshCw,
+            onClick: () => {
+              void refresh()
+            },
+            className: 'text-destructive',
+          },
+        ]
+      : []
+
     const groups: SidebarData['navGroups'] = [
       {
         title: t`Feeds`,
         animateList: true,
-        items: [allFeedsItem, ...feedItems],
+        items: [allFeedsItem, ...feedItems, ...retryItems],
       },
       {
         title: '',
@@ -143,7 +161,7 @@ function FeedsLayoutInner() {
     ]
 
     return { navGroups: groups }
-  }, [feeds, openCreateFeedDialog, t])
+  }, [feeds, error, refresh, openCreateFeedDialog, t])
 
   return (
     <MapTilesProvider tiles={tiles}>
@@ -164,7 +182,6 @@ function FeedsLayoutInner() {
             if (!open) closeNewPostDialog()
           }}
           hideTrigger
-          showFeedSelector={newPostFeedId === ''}
         />
       )}
       {/* CreateFeedDialog at layout level so it's always available */}

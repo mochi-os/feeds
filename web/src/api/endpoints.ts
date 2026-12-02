@@ -30,13 +30,14 @@ const endpoints = {
     add: '-/saved/add',
     remove: '-/saved/remove',
     clear: '-/saved/clear',
+    refresh: '-/saved/refresh',
   },
 
   feeds: {
     // Class-level endpoints (no entity context)
     info: '-/info',
     // "All feeds" aggregate: posts merged across every subscribed feed,
-    // paginated server-side (before/offset cursor) like a single feed.
+    // paginated server-side by the server's cursor like a single feed.
     allPosts: '-/posts',
     create: '-/create',
     search: '-/directory/search',

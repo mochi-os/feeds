@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { PublishAccount } from '@/types/feeds'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { parseFeedParams } from '@/config/routes'
-import { useFeeds } from '@/hooks'
-import type { Feed, FeedSummary, Source } from '@/types'
+import { useRoutedFeed } from '@/hooks/use-routed-feed'
+import type { Source } from '@/types'
 import { plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
@@ -66,14 +66,9 @@ import {
   UserPlus,
   UserRound,
 } from 'lucide-react'
-import { mapFeedsToSummaries } from '@/api/adapters'
 import { feedsApi } from '@/api/feeds'
-import { useFeedsStore } from '@/stores/feeds-store'
+import { formatInterval, toError } from '@/features/feeds/utils'
 import { useSidebarContext } from '@/context/sidebar-context'
-
-function toError(error: unknown, fallback: string): Error {
-  return new Error(getErrorMessage(error, fallback))
-}
 
 type SourcesSearch = {
   addUrl?: string
@@ -97,31 +92,15 @@ function FeedSourcesPage() {
   const { feedId } = Route.useParams()
   const navigate = useNavigate()
   const { addUrl, addType } = Route.useSearch()
-  const getCachedFeed = useFeedsStore((state) => state.getCachedFeed)
-  const cachedFeed = getCachedFeed(feedId)
 
   const goBackToFeed = () => navigate({ to: '/$feedId', params: { feedId } })
-  const [remoteFeed, setRemoteFeed] = useState<FeedSummary | null>(
-    cachedFeed ?? null
-  )
-  const [isLoadingRemote, setIsLoadingRemote] = useState(false)
-  const [remoteFeedError, setRemoteFeedError] = useState<Error | null>(null)
-  const [remoteFeedNotFound, setRemoteFeedNotFound] = useState(false)
-  const fetchedRemoteRef = useRef<string | null>(null)
-  const [remoteRetryCount, setRemoteRetryCount] = useState(0)
-
-  const { feeds, isLoadingFeeds, refreshFeedsFromApi, mountedRef } = useFeeds(
-    {}
-  )
-
-  const localFeed = useMemo(
-    () =>
-      feeds.find((feed) => feed.id === feedId || feed.fingerprint === feedId) ??
-      null,
-    [feeds, feedId]
-  )
-
-  const selectedFeed = localFeed ?? remoteFeed
+  const {
+    feed: selectedFeed,
+    isLoading: isLoadingFeed,
+    error: remoteFeedError,
+    notFound: remoteFeedNotFound,
+    retry: retryRemoteFeedLookup,
+  } = useRoutedFeed(feedId, t`Failed to load feed sources`)
 
   usePageTitle(
     selectedFeed?.name ? t`${selectedFeed.name} sources` : t`Sources`
@@ -133,79 +112,7 @@ function FeedSourcesPage() {
     return () => setFeedId(null)
   }, [feedId, setFeedId])
 
-  useEffect(() => {
-    if (localFeed) {
-      setRemoteFeedError(null)
-      setRemoteFeedNotFound(false)
-      return
-    }
-    if (isLoadingFeeds || fetchedRemoteRef.current === feedId) {
-      return
-    }
-
-    fetchedRemoteRef.current = feedId
-    setIsLoadingRemote(true)
-    setRemoteFeedError(null)
-    setRemoteFeedNotFound(false)
-
-    feedsApi
-      .get(feedId, { server: cachedFeed?.server })
-      .then((response) => {
-        if (!mountedRef.current) return
-        const feed = response.data?.feed
-        if (feed && 'id' in feed && feed.id) {
-          const mapped = mapFeedsToSummaries([feed as Feed], new Set())
-          if (mapped[0]) {
-            setRemoteFeed({ ...mapped[0], server: cachedFeed?.server })
-            return
-          }
-        }
-        setRemoteFeed(null)
-        setRemoteFeedNotFound(true)
-      })
-      .catch((error: unknown) => {
-        if (!mountedRef.current) return
-        const status = (error as { response?: { status?: number } })?.response
-          ?.status
-        if (status === 400 && cachedFeed) {
-          setRemoteFeed(cachedFeed)
-          return
-        }
-        if (status === 403 || status === 404) {
-          setRemoteFeed(null)
-          setRemoteFeedNotFound(true)
-          return
-        }
-        setRemoteFeedError(toError(error, t`Failed to load feed sources`))
-      })
-      .finally(() => {
-        if (mountedRef.current) {
-          setIsLoadingRemote(false)
-        }
-      })
-  }, [
-    feedId,
-    localFeed,
-    cachedFeed,
-    isLoadingFeeds,
-    mountedRef,
-    remoteRetryCount,
-    t,
-  ])
-
-  const retryRemoteFeedLookup = useCallback(() => {
-    fetchedRemoteRef.current = null
-    setRemoteFeed(cachedFeed ?? null)
-    setRemoteFeedError(null)
-    setRemoteFeedNotFound(false)
-    setRemoteRetryCount((c) => c + 1)
-  }, [cachedFeed])
-
-  useEffect(() => {
-    void refreshFeedsFromApi()
-  }, [refreshFeedsFromApi])
-
-  if ((isLoadingFeeds || isLoadingRemote) && !selectedFeed) {
+  if (isLoadingFeed) {
     return (
       <>
         <PageHeader
@@ -296,21 +203,6 @@ const BLUESKY_FEED_EXAMPLE = 'https://bsky.app/profile/name.bsky.social/feed/'
 
 function credibilityHue(credibility: number): number {
   return (credibility / 100) * 120
-}
-
-function formatInterval(seconds: number): string {
-  if (seconds < 60)
-    return plural(seconds, { one: '# second', other: '# seconds' })
-  if (seconds < 3600) {
-    const m = Math.round(seconds / 60)
-    return plural(m, { one: '# minute', other: '# minutes' })
-  }
-  if (seconds < 86400) {
-    const h = Math.round(seconds / 3600)
-    return plural(h, { one: '# hour', other: '# hours' })
-  }
-  const d = Math.round(seconds / 86400)
-  return plural(d, { one: '# day', other: '# days' })
 }
 
 // The kinds of source a feed takes from the dialog: an RSS feed, another Mochi
@@ -419,7 +311,7 @@ export function SourcesPanel({ feedId, addUrl, addType }: SourcesPanelProps) {
         more: answer.more || allowed.more,
       }
       const imported = result.more
-        ? t`Importing ${answer.total} follows; ${result.added} added so far`
+        ? t`Importing ${plural(answer.total, { one: '# follow', other: '# follows' })}; ${plural(result.added, { one: '# added so far', other: '# added so far' })}`
         : plural(result.added, {
             one: '# follow imported',
             other: '# follows imported',
@@ -451,7 +343,10 @@ export function SourcesPanel({ feedId, addUrl, addType }: SourcesPanelProps) {
       if (answer) {
         toast.success(
           answer.more
-            ? t`Added ${answer.imported} sources so far; the rest follow`
+            ? plural(answer.imported, {
+                one: 'Added # source so far; the rest follow',
+                other: 'Added # sources so far; the rest follow',
+              })
             : plural(answer.imported, {
                 one: 'Added # source',
                 other: 'Added # sources',
@@ -470,7 +365,14 @@ export function SourcesPanel({ feedId, addUrl, addType }: SourcesPanelProps) {
     try {
       const response = await feedsApi.pollSource(feedId, sourceId)
       const count = response.data?.fetched ?? 0
-      toast.success(count > 0 ? t`Fetched ${count} new posts` : t`No new posts`)
+      toast.success(
+        count > 0
+          ? plural(count, {
+              one: 'Fetched # new post',
+              other: 'Fetched # new posts',
+            })
+          : t`No new posts`
+      )
       await refetchSources()
     } catch (err) {
       toast.error(getErrorMessage(err, t`Failed to poll source`))

@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# ئەنجام} other {# ئەنجام}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# هەڵبژێردراو} other {# هەڵبژێردراو}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {ئەمڕۆ # ساڵ پێش ئێستا} other {ئەمڕۆ # ساڵ پێش ئێستا}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# ناوەکی} other {+# ناوەکی}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {تا ئێستا # سەرچاوە زیادکرا؛ ئەوانی تر بەدوایدا دێن} other {تا ئێستا # سەرچاوە زیادکران؛ ئەوانی تر بەدوایدا دێن}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# سەرچاوە زیادکرا} other {# سەرچاوە زیادکران}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ڕۆژ"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# کۆپی سڕایەوە} other {# کۆپی سڕانەوە}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} کاتژمێر"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {تا ئێستا # پۆست هاوردەکرا؛ ئەوانی تر بەدوایدا دێن} other {تا ئێستا # پۆست هاوردەکران؛ ئەوانی تر بەدوایدا دێن}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} خولەک"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# پۆست هاوردەکرا} other {# پۆست هاوردەکران}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {فیدەکە # پۆستی لەوێ بڵاو کردەوە. دەمێنێتەوە مەگەر بیسڕیتەوە.} other {فیدەکە # پۆستی لەوێ بڵاو کردەوە. دەمێننەوە مەگەر بیانسڕیتەوە.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#خ} other {#خ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ه} other {#ه}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# پۆستی نوێ هێنرا} other {# پۆستی نوێ هێنران}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {سەرچاوە زیادکرا (# پۆست هاوردەکرا)} other {سەرچاوە زیادکرا (# پۆست هاوردەکران)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# ڕۆژ} other {# ڕۆژ}}"
 
@@ -182,11 +203,11 @@ msgstr "ناوی {entityLabel}"
 msgid "{from} to {to}"
 msgstr "لە {from} بۆ {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# کاتژمێر} other {# کاتژمێر}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# خولەک} other {# خولەک}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} پێشنیاری یەکسانی کرد"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {# سەرنجی دیکە لەسەر ئەم بڵاوکراوەیە پیشان بدە} other {# سەرنجی دیکە لەسەر ئەم بڵاوکراوەیە پیشان بدە}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {# لێدوانی زیاتر ببینە} other {# لێدوانی زیاتر ببینە}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# چرکە} other {# چرکە}}"
 
@@ -422,13 +447,6 @@ msgstr "زیادکردن بۆ ئاگادارکردنەوە هەبووەکان"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "زیادکردنی ڕوانگە"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "تا ئێستا {0} سەرچاوە زیادکران؛ ئەوانی تر بەدوایدا دێن"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "هەژمارەکەت لە سێرڤەری کۆنەکەوە بسڕەوە"
 msgid "Deleted"
 msgstr "سڕایەوە"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} کۆپی سڕانەوە"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} سڕایەوە"
@@ -1604,8 +1617,8 @@ msgstr "زیادکردنی هەژمار سەرکەوتوو نەبوو"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "زیادکردنی بۆچوون سەرکەوتوو نەبوو. تکایە دووبارە هەوڵبدەوە."
+msgid "Failed to add comment"
+msgstr "زیادکردنی لێدوان سەرکەوتوو نەبوو"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "زیادکردنی سەرچاوەی یادەوەری سەرکەوتوو 
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "زیادکردنی وەڵام سەرکەوتوو نەبوو. تکایە دووبارە هەوڵبدەوە."
+msgid "Failed to add reply"
+msgstr "زیادکردنی وەڵام سەرکەوتوو نەبوو"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "پاشەکەوتکردنی پۆست سەرکەوتوو نەبوو"
 msgid "Failed to save prompt"
 msgstr "پاشەکەوتکردنی پرۆمپت سەرکەوتوو نەبوو"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "پاشەکەوتکردنی کاردانەوە سەرکەوتوو نەبوو. تکایە دووبارە هەوڵبدەوە."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "نوێکردنەوەی بۆچوون سەرکەوتوو نەبوو"
 msgid "Failed to update credibility"
 msgstr "نوێکردنەوەی متمانەداری سەرکەوتوو نەبوو"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "نوێکردنەوەی کاردانەوە سەرکەوتوو نەبوو"
@@ -1933,10 +1942,8 @@ msgstr "بارکردنی هاوپێچ سەرکەوتوو نەبوو"
 msgid "feed"
 msgstr "فید"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "فید بەردەست نییە"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "فیدەکان"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} پۆستی نوێ هێنرا"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "هاوردەکردنی هەژمارە شوێنکەوتراوەکان ل�
 msgid "Import posts"
 msgstr "هاوردەکردنی پۆستەکان"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} هاوردەکرا"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "تا ئێستا {0} هاوردەکرا؛ ئەوانی تر بەدوایدا دێن"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "هاوردەکردنی {0} شوێنکەوتن؛ تا ئێستا {1} زیاد کراوە"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "هاوردەکردنی {0, plural, one {# شوێنکەوتن} other {# شوێنکەوتن}}؛ تا ئێستا {1, plural, one {# زیاد کراوە} other {# زیاد کراون}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "ژمارە"
 msgid "On"
 msgstr "کارا"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "لەم ڕۆژەدا، {0} {1, plural, one {ساڵ} other {ساڵ}} لەمەوبەر · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "لەسەر ئەم وێنەیە"
@@ -3272,6 +3259,10 @@ msgstr "دەست لە یاری بکێشیتەوە؟"
 msgid "Retry"
 msgstr "دووبارە هەوڵبدەرەوە"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "هەوڵدانەوەی بارکردنی فیدەکان"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "ڕاگرتن"
@@ -3661,24 +3652,11 @@ msgstr "وەڵام بنێرە"
 msgid "Subscribe"
 msgstr "بەشداربە"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "بەشداربە بۆ وەرگرتنی نوێکارییەکان"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "بەشداربە بۆ وەرگرتنی نوێکارییەکان لە ئەم فیدە"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "بەشداربوو"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "فیدی بەشداربوو"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "کامێرا پێشتر لە بەکارهێناندایە"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "داواکاری کامێرا وەڵام نەدرایەوە"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "فیدەکە {0} پۆستی لەوێ بڵاو کردەوە. دەمێننەوە مەگەر بیانسڕیتەوە."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "ناتوانرێت ڕووبکات بۆ چوونەژوورەوە. تکایە دیسان هەوڵبدەرەوە."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "ناتوانرێت هاوکاتبکرێت لەگەڵ خزمەتگوزاری فیدەکان. داتای کاش پیشاندەدرێت."
+msgid "Unable to sync with the feeds service"
+msgstr "ناتوانرێت هاوکاتبکرێت لەگەڵ خزمەتگوزاری فیدەکان"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "وێنۆکەی ڤیدیۆ"
 msgid "Video viewer: {0}"
 msgstr "بینەری ڤیدیۆ: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "{remaining} لێدوانی زیاتر ببینە"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "ساڵ"
 msgid "Yes"
 msgstr "بەڵێ"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

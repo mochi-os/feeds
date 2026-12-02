@@ -108,13 +108,9 @@ import {
 import {
   sanitizeHtml,
   linkifyText,
-  embedVideos,
-  stripImages,
-  stripEllipsis,
   extractImgAttrs,
   stripHtml,
   safeHref,
-  replaceEmoji,
 } from '../utils'
 import { AttachmentComments } from './attachment-comments'
 import { CommentThread } from './comment-thread'
@@ -438,7 +434,11 @@ export function PostCommentsList({
             onExpand()
           }}
         >
-          <Trans>View {remaining} more comments</Trans>
+          <Plural
+            value={remaining}
+            one='View # more comment'
+            other='View # more comments'
+          />
         </button>
       )}
     </CommentThreadProvider>
@@ -1495,7 +1495,10 @@ export function FeedPosts({
                       </div>
                     </div>
                   </div>
-                ) : post.body.trim() || hasRssTitle ? (
+                ) : (
+                  // Everything a post says of itself shows whether or not it
+                  // has text: a photo posted behind a warning and with no
+                  // caption is opened from the warning strip alone.
                   <>
                     <PostHeadline post={post} />
                     {post.warning && (
@@ -1599,35 +1602,30 @@ export function FeedPosts({
                       />
                     )}
                     {(() => {
-                      const rawHtml =
-                        !singlePost && post.data?.rss
-                          ? stripEllipsis(
-                              stripImages(
-                                post.bodyHtml
-                                  ? sanitizeHtml(post.bodyHtml)
-                                  : sanitizeHtml(linkifyText(post.body))
-                              )
-                            )
-                          : post.bodyHtml
-                            ? sanitizeHtml(post.bodyHtml)
-                            : sanitizeHtml(linkifyText(post.body))
+                      // A list shows an article's excerpt: no images, which
+                      // the lead image stands for, and no ellipses once long.
+                      // Its links and images resolve against the article.
+                      const html = sanitizeHtml(
+                        post.bodyHtml || linkifyText(post.body),
+                        {
+                          link: post.data?.rss?.link,
+                          emoji: post.data?.emoji,
+                          excerpt: !singlePost && !!post.data?.rss,
+                          videos: true,
+                        }
+                      )
                       const hasText =
-                        rawHtml.replace(/<[^>]+>/g, '').trim().length > 0
-                      const hasImages = /<img/i.test(rawHtml)
+                        html.replace(/<[^>]+>/g, '').trim().length > 0
+                      const hasMedia = /<(img|iframe)\b/i.test(html)
                       // Alt text is not rendered as a caption: the feed's AI
                       // transform moves an image-only item's title/alt into the
                       // body (ingest_rss_items), and a caption duplicated it.
                       return (
                         <>
-                          {(hasText || hasImages) && (
+                          {(hasText || hasMedia) && (
                             <div
                               className={`prose prose-sm dark:prose-invert text-foreground prose-a:text-primary prose-p:my-3 prose-p:leading-relaxed prose-ul:my-3 prose-ul:list-disc prose-ul:ps-6 prose-ul:marker:text-foreground prose-ol:my-3 prose-ol:list-decimal prose-ol:ps-6 prose-ol:marker:text-foreground prose-li:my-1 [&_th]:border-border [&_td]:border-border max-w-none [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-semibold [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 ${!post.bodyHtml && !post.data?.rss ? 'whitespace-pre-wrap' : ''} ${!singlePost && post.data?.rss ? 'line-clamp-6' : ''}`}
-                              dangerouslySetInnerHTML={{
-                                __html: replaceEmoji(
-                                  embedVideos(rawHtml),
-                                  post.data?.emoji
-                                ),
-                              }}
+                              dangerouslySetInnerHTML={{ __html: html }}
                             />
                           )}
                         </>
@@ -1655,13 +1653,21 @@ export function FeedPosts({
                               !post.permissions
                             : !!canReact)
                         }
-                        onVoted={() => void reloadPosts(post.feedId)}
+                        // The answer is the poll as it now stands and the
+                        // reader's vote, shown wherever the post is: All
+                        // feeds and the post's own page included.
+                        onVoted={(poll, voted) =>
+                          changePost(queryClient, post.id, {
+                            voted,
+                            data: { ...post.data, poll },
+                          })
+                        }
                       />
                     )}
                     </>
                     )}
                   </>
-                ) : null}
+                )}
 
                 {/* Location labels row */}
                 {editingPost?.id !== post.id &&

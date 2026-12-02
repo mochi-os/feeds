@@ -100,6 +100,11 @@ msgstr "{0, plural, one {Èsì #} other {Èsì #}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# yan} other {# yan}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, other {ọdún # sẹ́yìn lónìí}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, other {+# nínú}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, other {A ti fi orísun # kún báyìí; àwọn yòókù ń bọ̀}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {A ti fi orísun # kún} other {A ti fi orísun # kún}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "ọjọ́ {0}"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, other {A ti pa ẹ̀dà # rẹ́}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "wákàtí {0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, other {A ti kó ìfìránṣẹ́ # wọlé báyìí; àwọn yòókù ń bọ̀}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "ìṣẹ́jú {0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, other {A ti kó ìfìránṣẹ́ # wọlé}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, other {Fíìdì náà tẹ ìfìránṣẹ́ # jáde níbẹ̀. Wọn yóò wà níbẹ̀ àyàfi tí o bá pa wọ́n rẹ́.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#ìṣ} other {#ìṣ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ọs} other {#ọs}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, other {A ti gba ìfìránṣẹ́ tuntun #}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Orísun ti fikún (ìfìránṣẹ́ # ti gbé wọlé)} other {Orísun ti fikún (ìfìránṣẹ́ # ti gbé wọlé)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {ọjọ́ #} other {ọjọ́ #}}"
 
@@ -182,11 +203,11 @@ msgstr "Orúkọ {entityLabel}"
 msgid "{from} to {to}"
 msgstr "láti {from} sí {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {wákàtí #} other {wákàtí #}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {ìṣẹ́jú #} other {ìṣẹ́jú #}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} fún ní ìdábọ̀"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Fi ọ̀rọ̀ # mìíràn lórí ìfiránṣẹ́ yìí hàn} other {Fi àwọn ọ̀rọ̀ # mìíràn lórí ìfiránṣẹ́ yìí hàn}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, other {Wo ọ̀rọ̀-ìṣàlàyé # sí i}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {ìṣẹ́jú-ààyá #} other {ìṣẹ́jú-ààyá #}}"
 
@@ -422,13 +447,6 @@ msgstr "Fi sí àwọn ìfitónilétí tó wà"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Fi ìran kún"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "A ti fi orísun {0} kún báyìí; àwọn yòókù ń bọ̀"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Pa akonti rẹ rẹ lori olupin atijọ"
 msgid "Deleted"
 msgstr "A parẹ́"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "A ti pa ẹ̀dà {0} rẹ́"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "A parẹ́ {field}"
@@ -1604,8 +1617,8 @@ msgstr "Kò lè fi àkántì kún"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Kò lè fi ọ̀rọ̀-ìṣàlàyé kún. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i."
+msgid "Failed to add comment"
+msgstr "Kò lè fi ọ̀rọ̀-ìṣàlàyé kún"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Kò lè fi orísun ìrántí kún"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Kò lè fi ìdáhùn kún. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i."
+msgid "Failed to add reply"
+msgstr "Kò lè fi ìdáhùn kún"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Kò ṣàṣeyọrí láti fipamọ́ ìfìwéránṣẹ́"
 msgid "Failed to save prompt"
 msgstr "Kò lè fi prompt pamọ́"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Kò lè fi ìfèsì pamọ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Kò lè mú ọ̀rọ̀-ìṣàlàyé dòde"
 msgid "Failed to update credibility"
 msgstr "Kò lè mú ìgbẹ́kẹ̀lé dòde"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Kò lè mú ìfèsì dòde"
@@ -1933,10 +1942,8 @@ msgstr "Kò lè gbé àfikún sókè"
 msgid "feed"
 msgstr "fídì"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Feed kò sí"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Àwọn fíìdì"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "A ti gba ìfìránṣẹ́ tuntun {count}"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Kó àwọn tí o ń tẹ̀lé wọlé láti fáìlì"
 msgid "Import posts"
 msgstr "Kó àwọn ìfìránṣẹ́ wọlé"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "A ti kó {0} wọlé"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "A ti kó {0} wọlé báyìí; àwọn yòókù ń bọ̀"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "A ń kó ìtẹ̀lé {0} wọlé; a ti fi {1} kún báyìí"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "A ń kó ìtẹ̀lé {0, plural, other {#}} wọlé; a ti fi {1, plural, other {#}} kún báyìí"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Nọ́mbà"
 msgid "On"
 msgstr "Ṣíṣí"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Ní ọjọ́ yíì, {0} {1, plural, one {ọdún} other {ọdún}} sẹ́yìn · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Lórí àwòrán yìí"
@@ -3272,6 +3259,10 @@ msgstr "Fi eré sílẹ̀?"
 msgid "Retry"
 msgstr "Gbìyànjú lẹ́ẹ̀kan sí i"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Gbìyànjú láti ṣílọ̀ àwọn fíìdì lẹ́ẹ̀kan sí i"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Gbà padà"
@@ -3661,24 +3652,11 @@ msgstr "Fi ìdáhùn sí ilẹ̀"
 msgid "Subscribe"
 msgstr "Forúkọsílẹ̀"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Forukọsilẹ lati gba awọn imudojuiwọn"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Forukọsilẹ lati gba awọn imudojuiwọn lati fidi yii"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Ti forúkọsílẹ̀"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Fidi ti a forukọsilẹ"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Kámẹ́rà ti wà ní lílò"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "A kò dáhùn ìbéèrè kámẹ́rà náà"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Fíìdì náà tẹ ìfìránṣẹ́ {0} jáde níbẹ̀. Wọn yóò wà níbẹ̀ àyàfi tí o bá pa wọ́n rẹ́."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "A kò lè darí sí ojú-ìwé wíwọlé. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Ko le ṣe ibamu pẹlu iṣẹ awọn fidi. N ṣe afihan data caṣe."
+msgid "Unable to sync with the feeds service"
+msgstr "Kò lè ṣe ìbámu pẹ̀lú iṣẹ́ àwọn fíìdì"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Àwòrán kékeré fídíò"
 msgid "Video viewer: {0}"
 msgstr "Ẹ̀rọ ìwo fídíò: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Wo awọn asọye {remaining} diẹ sii"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Ọdún"
 msgid "Yes"
 msgstr "Bẹ́ẹ̀ ni"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

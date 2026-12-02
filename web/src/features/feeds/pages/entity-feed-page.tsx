@@ -66,6 +66,7 @@ import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { useSidebarContext } from '@/context/sidebar-context'
 import { patchCachedPost } from '@/hooks/posts-cache'
+import { setLastFeed } from '@/hooks/use-feeds-storage'
 import type { PostsPrefetch } from '@/hooks/use-infinite-posts'
 import { useReadFilter } from '@/hooks/use-read-filter'
 import type { FeedGoneReason } from '@/hooks/useFeedWebsocket'
@@ -128,7 +129,6 @@ export function EntityFeedPage({
   )
 
   // Local state needed for hooks
-  const [_feeds, setFeeds] = useState<FeedSummary[]>([])
   const [postsByFeed, setPostsByFeed] = useState<Record<string, FeedPost[]>>({})
 
   // Fetch posts and permissions using the infinite query
@@ -164,26 +164,16 @@ export function EntityFeedPage({
   const { observePost } = useReadOnScroll(markRead, seen)
 
   // Map feed to summary format
-  const feedSummary: FeedSummary = useMemo(() => {
-    const mapped = mapFeedsToSummaries([feed], new Set())
-    return (
-      mapped[0] || {
-        id: feed.id,
-        name: feed.name || feed.fingerprint || t`Feed`,
-        description: '',
-        tags: [],
-        owner: feed.owner ? t`You` : t`Subscribed feed`,
-        subscribers: feed.subscribers ?? 0,
-        unreadPosts: 0,
-        lastActive: 0,
-        isSubscribed: true,
-        isOwner: !!feed.owner,
-        fingerprint: feed.fingerprint,
-        privacy: feed.privacy,
-        permissions: permissions || _initialPermissions,
-      }
-    )
-  }, [feed, permissions, _initialPermissions, t])
+  const feedSummary: FeedSummary = useMemo(
+    () => mapFeedsToSummaries([feed], new Set())[0],
+    [feed]
+  )
+
+  // Remember the feed a signed-in reader opens, so the app opens on it next
+  // time; a dead link never gets this far, so it is not remembered.
+  useEffect(() => {
+    if (isLoggedIn) setLastFeed(feed.fingerprint ?? feed.id)
+  }, [isLoggedIn, feed.fingerprint, feed.id])
 
   // Sync infinite posts to local state for hooks
   useEffect(() => {
@@ -214,8 +204,8 @@ export function EntityFeedPage({
     }
   }, [feed.id, feed.fingerprint, isLoggedIn])
 
-  // Queue real-time new posts behind a "new posts available" pill instead of
-  // injecting them while the user is reading.
+  // Count real-time new posts in the page header instead of injecting them
+  // while the user is reading.
   const newPosts = usePendingItems()
   const scrollRef = useRef<HTMLDivElement>(null)
   const handleShowNewPosts = useCallback(() => {
@@ -244,7 +234,7 @@ export function EntityFeedPage({
       // A post/create can arrive for a post the list already shows — RSS
       // ingestion inserts the row immediately but defers the event until AI
       // tagging completes, so a load in between sees the post before its
-      // event. Counting it would raise a phantom "1 new post" pill.
+      // event. Counting it would show a phantom "1 new post" in the header.
       if (postId && infinitePosts.some((post) => post.id === postId)) return
       newPosts.add(postId)
     },
@@ -260,7 +250,7 @@ export function EntityFeedPage({
   usePoll(feed.populated === 0, () => void router.invalidate(), feed.id)
 
   // Standardized actions
-  const { handlePostReaction } = usePostActions({ setPostsByFeed })
+  const { handlePostReaction } = usePostActions()
 
   const {
     handleAddComment,
@@ -268,7 +258,6 @@ export function EntityFeedPage({
     handleCommentReaction,
     commentProgress,
   } = useCommentActions({
-    setFeeds,
     setPostsByFeed,
     currentUserId,
     currentUserName,

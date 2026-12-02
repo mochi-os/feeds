@@ -42,7 +42,7 @@ import {
 } from 'lucide-react'
 import { attachmentAddress } from '../attachment-url'
 import { commentAssets } from '../author-assets'
-import { sanitizeHtml } from '../utils'
+import { safeHref, sanitizeHtml } from '../utils'
 import { CommentAttachments } from './comment-attachments'
 import { ReactionBar } from './reaction-bar'
 
@@ -185,9 +185,11 @@ export function CommentThread({
   const author = comment.author
   const outsider = comment.subscriberId.includes(':')
   const canModerate = outsider && canManageComments && !!onModerate
-  const authorName = comment.page ? (
+  // The page is a peer's value: only a web address is linked to.
+  const page = safeHref(comment.page)
+  const authorName = page ? (
     <a
-      href={comment.page}
+      href={page}
       target='_blank'
       rel='noopener noreferrer'
       className='text-foreground font-medium hover:underline'

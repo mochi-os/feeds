@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# ಫಲಿತಾಂಶ} other {# ಫಲಿತಾಂಶ
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ} other {# ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {ಇಂದು # ವರ್ಷದ ಹಿಂದೆ} other {ಇಂದು # ವರ್ಷಗಳ ಹಿಂದೆ}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# ನೆಸ್ಟೆಡ್} other {+# ನೆಸ್ಟ�
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {ಇದುವರೆಗೆ # ಮೂಲ ಸೇರಿಸಲಾಗಿದೆ; ಉಳಿದವು ನಂತರ ಬರುತ್ತವೆ} other {ಇದುವರೆಗೆ # ಮೂಲಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ; ಉಳಿದವು ನಂತರ ಬರುತ್ತವೆ}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# ಮೂಲ ಸೇರಿಸಲಾಗಿದೆ} other {# ಮೂಲಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ದಿನಗಳು"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# ಪ್ರತಿಯನ್ನು ಅಳಿಸಲಾಗಿದೆ} other {# ಪ್ರತಿಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} ಗಂಟೆಗಳು"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {ಇದುವರೆಗೆ # ಪೋಸ್ಟ್ ಆಮದು ಮಾಡಲಾಗಿದೆ; ಉಳಿದವು ನಂತರ ಬರುತ್ತವೆ} other {ಇದುವರೆಗೆ # ಪೋಸ್ಟ್‌ಗಳನ್ನು ಆಮದು ಮಾಡಲಾಗಿದೆ; ಉಳಿದವು ನಂತರ ಬರುತ್ತವೆ}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} ನಿಮಿಷಗಳು"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# ಪೋಸ್ಟ್ ಆಮದು ಮಾಡಲಾಗಿದೆ} other {# ಪೋಸ್ಟ್‌ಗಳನ್ನು ಆಮದು ಮಾಡಲಾಗಿದೆ}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {ಫೀಡ್ ಅಲ್ಲಿ # ಪೋಸ್ಟ್ ಅನ್ನು ಪ್ರಕಟಿಸಿದೆ. ನೀವು ಅಳಿಸದ ಹೊರತು ಅದು ಉಳಿಯುತ್ತದೆ.} other {ಫೀಡ್ ಅಲ್ಲಿ # ಪೋಸ್ಟ್‌ಗಳನ್ನು ಪ್ರಕಟಿಸಿದೆ. ನೀವು ಅಳಿಸದ ಹೊರತು ಅವು ಉಳಿಯುತ್ತವೆ.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#ನಿ} other {#ನಿ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ವಾ} other {#ವಾ}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# ಹೊಸ ಪೋಸ್ಟ್ ಪಡೆಯಲಾಗಿದೆ} other {# ಹೊಸ ಪೋಸ್ಟ್‌ಗಳನ್ನು ಪಡೆಯಲಾಗಿದೆ}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {ಮೂಲ ಸೇರಿಸಲಾಗಿದೆ (# ಪೋಸ್ಟ್ ಆಮದು ಮಾಡಲಾಗಿದೆ)} other {ಮೂಲ ಸೇರಿಸಲಾಗಿದೆ (# ಪೋಸ್ಟ್‌ಗಳು ಆಮದು ಮಾಡಲಾಗಿದೆ)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# ದಿನ} other {# ದಿನಗಳು}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel} ಹೆಸರು"
 msgid "{from} to {to}"
 msgstr "{from} ರಿಂದ {to} ವರೆಗೆ"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# ಗಂಟೆ} other {# ಗಂಟೆಗಳು}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# ನಿಮಿಷ} other {# ನಿಮಿಷಗಳು}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} ಡ್ರಾ ನೀಡಿದರು"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ಈ ಪೋಸ್ಟ್‌ನಲ್ಲಿ ಇನ್ನೂ # ಕಾಮೆಂಟ್ ತೋರಿಸಿ} other {ಈ ಪೋಸ್ಟ್‌ನಲ್ಲಿ ಇನ್ನೂ # ಕಾಮೆಂಟ್‌ಗಳನ್ನು ತೋರಿಸಿ}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {ಇನ್ನೂ # ಕಾಮೆಂಟ್ ವೀಕ್ಷಿಸಿ} other {ಇನ್ನೂ # ಕಾಮೆಂಟ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಿ}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# ಸೆಕೆಂಡ್} other {# ಸೆಕೆಂಡುಗಳು}}"
 
@@ -422,13 +447,6 @@ msgstr "ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಅಧಿಸೂಚನ�
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "ವೀಕ್ಷಣೆ ಸೇರಿಸಿ"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ಇದುವರೆಗೆ {0} ಮೂಲಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ; ಉಳಿದವು ನಂತರ ಬರುತ್ತವೆ"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "ಹಳೆಯ ಸರ್ವರ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಖಾ
 msgid "Deleted"
 msgstr "ಅಳಿಸಲಾಗಿದೆ"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} ಪ್ರತಿಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} ಅಳಿಸಲಾಗಿದೆ"
@@ -1604,8 +1617,8 @@ msgstr "ಖಾತೆ ಸೇರಿಸಲು ವಿಫಲವಾಗಿದೆ"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "ಕಾಮೆಂಟ್ ಸೇರಿಸಲು ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+msgid "Failed to add comment"
+msgstr "ಕಾಮೆಂಟ್ ಸೇರಿಸಲು ವಿಫಲವಾಗಿದೆ"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "ಮೆಮೊರಿ ಮೂಲ ಸೇರಿಸಲು ವಿಫಲವಾಗ
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "ಪ್ರತ್ಯುತ್ತರ ಸೇರಿಸಲು ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+msgid "Failed to add reply"
+msgstr "ಪ್ರತ್ಯುತ್ತರ ಸೇರಿಸಲು ವಿಫಲವಾಗಿದೆ"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "ಪೋಸ್ಟ್ ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ"
 msgid "Failed to save prompt"
 msgstr "ಪ್ರಾಂಪ್ಟ್ ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "ಪ್ರತಿಕ್ರಿಯೆ ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "ಕಾಮೆಂಟ್ ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ವಿಫ
 msgid "Failed to update credibility"
 msgstr "ವಿಶ್ವಾಸಾರ್ಹತೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "ಪ್ರತಿಕ್ರಿಯೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ"
@@ -1933,10 +1942,8 @@ msgstr "ಲಗತ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ವಿಫಲ
 msgid "feed"
 msgstr "ಫೀಡ್"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "ಫೀಡ್ ಲಭ್ಯವಿಲ್ಲ"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "ಫೀಡ್‌ಗಳು"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} ಹೊಸ ಪೋಸ್ಟ್‌ಗಳನ್ನು ಪಡೆಯಲಾಗಿದೆ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "ಫೈಲ್‌ನಿಂದ ಅನುಸರಿಸುವ ಖಾತೆಗ�
 msgid "Import posts"
 msgstr "ಪೋಸ್ಟ್‌ಗಳನ್ನು ಆಮದು ಮಾಡಿ"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} ಆಮದು ಮಾಡಲಾಗಿದೆ"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ಇದುವರೆಗೆ {0} ಆಮದು ಮಾಡಲಾಗಿದೆ; ಉಳಿದವು ನಂತರ ಬರುತ್ತವೆ"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "{0} ಅನುಸರಿಸುವ ಖಾತೆಗಳನ್ನು ಆಮದು ಮಾಡಲಾಗುತ್ತಿದೆ; ಇಲ್ಲಿಯವರೆಗೆ {1} ಸೇರಿಸಲಾಗಿದೆ"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {# ಅನುಸರಿಸುವ ಖಾತೆಯನ್ನು} other {# ಅನುಸರಿಸುವ ಖಾತೆಗಳನ್ನು}} ಆಮದು ಮಾಡಲಾಗುತ್ತಿದೆ; {1, plural, one {ಇಲ್ಲಿಯವರೆಗೆ # ಸೇರಿಸಲಾಗಿದೆ} other {ಇಲ್ಲಿಯವರೆಗೆ # ಸೇರಿಸಲಾಗಿದೆ}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "ಸಂಖ್ಯೆ"
 msgid "On"
 msgstr "ಆನ್"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ಈ ದಿನ, {0} {1, plural, one {ವರ್ಷ} other {ವರ್ಷಗಳ}} ಹಿಂದೆ · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ಈ ಚಿತ್ರದ ಮೇಲೆ"
@@ -3272,6 +3259,10 @@ msgstr "ಆಟಕ್ಕೆ ರಾಜೀನಾಮೆ ನೀಡಬೇಕೆ?"
 msgid "Retry"
 msgstr "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "ಫೀಡ್ ಲೋಡ್ ಮರುಪ್ರಯತ್ನಿಸಿ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "ಹಿಂಪಡೆಯಿರಿ"
@@ -3661,24 +3652,11 @@ msgstr "ಉತ್ತರ ಸಲ್ಲಿಸಿ"
 msgid "Subscribe"
 msgstr "ಚಂದಾದಾರರಾಗಿ"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "ನವೀಕರಣಗಳನ್ನು ಪಡೆಯಲು ಚಂದಾದಾರರಾಗಿ"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "ಈ ಫೀಡ್‌ನಿಂದ ನವೀಕರಣಗಳನ್ನು ಪಡೆಯಲು ಚಂದಾದಾರರಾಗಿ"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "ಚಂದಾದಾರರಾಗಿದ್ದೀರಿ"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "ಚಂದಾದಾರಿಕೆಯ ಫೀಡ್"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "ಕ್ಯಾಮೆರಾ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿ�
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "ಕ್ಯಾಮೆರಾ ವಿನಂತಿಗೆ ಉತ್ತರ ಸಿಗಲಿಲ್ಲ"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "ಫೀಡ್ ಅಲ್ಲಿ {0} ಪೋಸ್ಟ್‌ಗಳನ್ನು ಪ್ರಕಟಿಸಿದೆ. ನೀವು ಅಳಿಸದ ಹೊರತು ಅವು ಉಳಿಯುತ್ತವೆ."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "ಲಾಗಿನ್‌ಗೆ ಮರುನಿರ್ದೇಶಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "ಫೀಡ್‌ಗಳ ಸೇವೆಯೊಂದಿಗೆ ಸಿಂಕ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ಕ್ಯಾಶ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ತೋರಿಸುತ್ತಿದೆ."
+msgid "Unable to sync with the feeds service"
+msgstr "ಫೀಡ್‌ಗಳ ಸೇವೆಯೊಂದಿಗೆ ಸಿಂಕ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "ವಿಡಿಯೋ ಥಂಬ್‌ನೇಲ್"
 msgid "Video viewer: {0}"
 msgstr "ವೀಡಿಯೊ ವೀಕ್ಷಕ: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "{remaining} ಹೆಚ್ಚಿನ ಕಾಮೆಂಟ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಿ"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "ವರ್ಷ"
 msgid "Yes"
 msgstr "ಹೌದು"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

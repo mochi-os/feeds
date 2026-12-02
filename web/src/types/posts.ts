@@ -123,8 +123,6 @@ export interface FeedPost {
   feedId: string
   feedName?: string
   author: string
-  role: string
-  avatar?: string
   created: number
   body: string
   bodyHtml?: string
@@ -189,6 +187,12 @@ export interface SavedPostSnapshot {
   tags?: Tag[]
   attachments?: Attachment[]
   reactions?: ReactionCounts
+  // The post's features, so a saved post keeps its content warning, its
+  // blurred media and its badge (missing from snapshots saved before).
+  warning?: string
+  sensitive?: boolean
+  visibility?: PostVisibility
+  language?: string
 }
 
 // One entry from the saved/list response: the stored snapshot plus the

@@ -47,7 +47,6 @@ export interface FeedComment {
   id: string
   subscriberId: string
   author: string
-  avatar?: string
   created: number
   body: string
   // 'html' for a comment from another network, shown as cleaned HTML; the

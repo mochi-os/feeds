@@ -6,12 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { parsePostParams } from '@/config/routes'
-import type {
-  FeedPermissions,
-  FeedPost,
-  PostFeatures,
-  ReactionId,
-} from '@/types'
+import type { FeedPermissions, FeedPost, PostFeatures } from '@/types'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Button,
@@ -34,15 +29,15 @@ import { FileQuestion, ArrowLeft } from 'lucide-react'
 import { mapPosts } from '@/api/adapters'
 import { feedsApi } from '@/api/feeds'
 import { useSidebarContext } from '@/context/sidebar-context'
+import { useCommentActions } from '@/hooks/use-comment-actions'
+import { usePostActions } from '@/hooks/use-post-actions'
 import { useFeedWebsocket, type FeedGoneReason } from '@/hooks/useFeedWebsocket'
-import { startCommentReaction } from '@/features/feeds/comment-reaction'
 import { FeedGone } from '@/features/feeds/components/feed-gone'
 import { FeedPosts } from '@/features/feeds/components/feed-posts'
 import {
   isFeedPostEditUnchanged,
   type FeedPostEditOriginal,
 } from '@/features/feeds/edit-compare'
-import { patchPostReaction } from '@/features/feeds/utils'
 
 export const Route = createFileRoute('/_authenticated/$feedId_/$postId')({
   params: { parse: parsePostParams },
@@ -159,178 +154,29 @@ function SinglePostPage() {
     [queryClient, feedId, postId, t]
   )
 
-  const handlePostReaction = useCallback(
-    (postFeedId: string, pId: string, reaction: ReactionId | '') => {
-      if (!post) return
-
-      const previousSinglePost = queryClient.getQueryData<typeof postData>([
-        'feeds',
-        'single-post',
-        feedId,
-        postId,
-      ])
-      const previousPostQueries = queryClient.getQueriesData<{
-        pages: Array<{ posts: FeedPost[] }>
-      }>({
-        queryKey: ['posts', postFeedId],
-      })
-
-      const nextPost = patchPostReaction(post, reaction)
-      setPost(nextPost)
-
-      queryClient.setQueryData(
-        ['feeds', 'single-post', feedId, postId],
-        (data: typeof postData | undefined) =>
-          data?.post
-            ? { ...data, post: patchPostReaction(data.post, reaction) }
-            : data
-      )
-
-      queryClient.setQueriesData<{ pages: Array<{ posts: FeedPost[] }> }>(
-        { queryKey: ['posts', postFeedId] },
-        (data) => {
-          if (!data?.pages) return data
-          return {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              posts: page.posts.map((pagePost) =>
-                pagePost.id === pId
-                  ? patchPostReaction(pagePost, reaction)
-                  : pagePost
-              ),
-            })),
-          }
-        }
-      )
-
-      void feedsApi.reactToPost(postFeedId, pId, reaction).catch((error) => {
-        setPost(post)
-        queryClient.setQueryData(
-          ['feeds', 'single-post', feedId, postId],
-          previousSinglePost
-        )
-        previousPostQueries.forEach(([key, data]) => {
-          queryClient.setQueryData(key, data)
-        })
-        toast.error(getErrorMessage(error, t`Failed to update reaction`))
-      })
-    },
-    [feedId, post, postId, queryClient, t]
-  )
+  // The same reaction handling as the lists: shown at once on the post here
+  // and in every list that holds it, and put back field by field if refused.
+  // The page's post follows the single-post query.
+  const { handlePostReaction } = usePostActions()
 
   const attachmentError = useAttachmentError()
 
-  // Comment handlers
-  const { progress: commentProgress, upload: uploadComment } =
-    useUploadProgress()
-  const handleAddComment = useCallback(
-    async (
-      postFeedId: string,
-      pId: string,
-      body?: string,
-      files?: File[],
-      attachment?: string
-    ) => {
-      if (!body) return
-      try {
-        const payload = {
-          feed: postFeedId,
-          post: pId,
-          body,
-          files,
-          attachment,
-        }
-        if (files?.length) {
-          await uploadComment(
-            (onProgress) => feedsApi.createComment(payload, onProgress),
-            { sizes: files.map((file) => file.size) }
-          )
-        } else {
-          await feedsApi.createComment(payload)
-        }
-      } catch (error) {
-        // Rethrow so the composer stays open with its attachments for a retry.
-        toast.error(
-          attachmentError(error, t`Failed to add comment. Please try again.`)
-        )
-        throw error
-      }
-      await refreshPost()
-      setCommentDrafts((prev) => ({ ...prev, [pId]: '' }))
-    },
-    [refreshPost, uploadComment, t, attachmentError]
-  )
-
-  const handleReplyToComment = useCallback(
-    async (
-      postFeedId: string,
-      pId: string,
-      parentId: string,
-      body: string,
-      files?: File[]
-    ) => {
-      try {
-        const payload = {
-          feed: postFeedId,
-          post: pId,
-          body,
-          parent: parentId,
-          files,
-        }
-        if (files?.length) {
-          await uploadComment(
-            (onProgress) => feedsApi.createComment(payload, onProgress),
-            { sizes: files.map((file) => file.size) }
-          )
-        } else {
-          await feedsApi.createComment(payload)
-        }
-      } catch (error) {
-        toast.error(
-          attachmentError(error, t`Failed to add reply. Please try again.`)
-        )
-        throw error
-      }
-      await refreshPost()
-    },
-    [refreshPost, uploadComment, t, attachmentError]
-  )
-
-  // The reaction shows at once, then the post is fetched again on success as
-  // before, which replaces the guess with the server's counts.
-  const handleCommentReaction = useCallback(
-    async (
-      postFeedId: string,
-      pId: string,
-      commentId: string,
-      reaction: ReactionId | ''
-    ) => {
-      const change = startCommentReaction(commentId, reaction)
-      const write = (
-        patch: <T extends Pick<FeedPost, 'comments'>>(post: T) => T
-      ) => {
-        setPost((current) => (current ? patch(current) : current))
-        queryClient.setQueryData(
-          ['feeds', 'single-post', feedId, postId],
-          (data: typeof postData | undefined) =>
-            data?.post ? { ...data, post: patch(data.post) } : data
-        )
-      }
-      write(change.apply)
-      try {
-        await feedsApi.reactToComment(postFeedId, pId, commentId, reaction)
-      } catch (error) {
-        const undo = change.refused()
-        if (undo) write(undo)
-        toast.error(getErrorMessage(error, t`Failed to update reaction`))
-        return
-      }
-      change.accepted()
-      await refreshPost()
-    },
-    [feedId, postId, queryClient, refreshPost, t]
-  )
+  // The lists' comment handling: the comment shows at once, here and in every
+  // list holding the post, goes back with the server's reason if refused, and
+  // the post is read again once the server has it.
+  const currentUserName = useAuthStore((state) => state.name)
+  const {
+    handleAddComment,
+    handleReplyToComment,
+    handleCommentReaction,
+    commentProgress,
+  } = useCommentActions({
+    currentUserId,
+    currentUserName,
+    commentDrafts,
+    setCommentDrafts,
+    refresh: refreshPost,
+  })
 
   const { progress: editProgress, upload: uploadEdit } = useUploadProgress()
   const handleEditPost = useCallback(

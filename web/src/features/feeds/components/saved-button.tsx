@@ -7,7 +7,7 @@ import type { FeedPost } from '@/types'
 import { useLingui } from '@lingui/react/macro'
 import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@mochi/web'
 import { Bookmark } from 'lucide-react'
-import { isSaved, onSavedChange, toggleSaved } from '@/lib/saved'
+import { isSaved, onSavedChange, refreshSaved, toggleSaved } from '@/lib/saved'
 
 interface SavedButtonProps {
   post: FeedPost
@@ -22,6 +22,11 @@ export function SavedButton({ post, className }: SavedButtonProps) {
     setActive(isSaved(post.id))
     return onSavedChange(() => setActive(isSaved(post.id)))
   }, [post.id])
+
+  // A saved post shown here brings its stored copy up to date.
+  useEffect(() => {
+    if (active) refreshSaved(post)
+  }, [active, post])
 
   return (
     <Tooltip>

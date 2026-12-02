@@ -125,3 +125,20 @@ describe('mapPosts per-post permissions (aggregate)', () => {
     expect(mapped.permissions).toBeUndefined()
   })
 })
+
+describe('mapPosts memories', () => {
+  it("keeps a memory's text as the server sent it, which the editor and a saved copy take", () => {
+    const [mapped] = mapPosts(
+      [
+        post({
+          body: 'Three years on',
+          data: { memory: { year: 2023, years_ago: 3 } },
+        }),
+      ],
+      'me'
+    )
+
+    expect(mapped.body).toBe('Three years on')
+    expect(mapped.data?.memory?.years_ago).toBe(3)
+  })
+})

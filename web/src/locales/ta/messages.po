@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# முடிவு} other {# முடிவுகள
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# தேர்ந்தெடுக்கப்பட்டது} other {# தேர்ந்தெடுக்கப்பட்டது}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {இன்று # ஆண்டுக்கு முன்பு} other {இன்று # ஆண்டுகளுக்கு முன்பு}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# உள்ளமை} other {+# உள்ளமை}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {இதுவரை # மூலம் சேர்க்கப்பட்டது; மீதமுள்ளவை தொடரும்} other {இதுவரை # மூலங்கள் சேர்க்கப்பட்டன; மீதமுள்ளவை தொடரும்}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# மூலம் சேர்க்கப்பட்டது} other {# மூலங்கள் சேர்க்கப்பட்டன}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} நாட்கள்"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# நகல் நீக்கப்பட்டது} other {# நகல்கள் நீக்கப்பட்டன}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} மணி நேரம்"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {இதுவரை # பதிவு இறக்குமதி செய்யப்பட்டது; மீதமுள்ளவை தொடரும்} other {இதுவரை # பதிவுகள் இறக்குமதி செய்யப்பட்டன; மீதமுள்ளவை தொடரும்}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} நிமிடங்கள்"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# பதிவு இறக்குமதி செய்யப்பட்டது} other {# பதிவுகள் இறக்குமதி செய்யப்பட்டன}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {ஊட்டம் அங்கு # பதிவை வெளியிட்டது. நீங்கள் நீக்கும் வரை அது அங்கேயே இருக்கும்.} other {ஊட்டம் அங்கு # பதிவுகளை வெளியிட்டது. நீங்கள் நீக்கும் வரை அவை அங்கேயே இருக்கும்.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#நி} other {#நி}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#வா} other {#வா}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# புதிய பதிவு பெறப்பட்டது} other {# புதிய பதிவுகள் பெறப்பட்டன}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {மூலம் சேர்க்கப்பட்டது (# பதிவு இறக்குமதி செய்யப்பட்டது)} other {மூலம் சேர்க்கப்பட்டது (# பதிவுகள் இறக்குமதி செய்யப்பட்டன)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# நாள்} other {# நாட்கள்}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel} பெயர்"
 msgid "{from} to {to}"
 msgstr "{from} முதல் {to} வரை"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# மணி நேரம்} other {# மணி நேரம்}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# நிமிடம்} other {# நிமிடங்கள்}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} சமநிலை வழங்கினார்"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {இந்தப் பதிவில் மேலும் # கருத்தைக் காட்டு} other {இந்தப் பதிவில் மேலும் # கருத்துகளைக் காட்டு}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {மேலும் # கருத்தைப் பார்க்கவும்} other {மேலும் # கருத்துகளைப் பார்க்கவும்}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# வினாடி} other {# வினாடிகள்}}"
 
@@ -422,13 +447,6 @@ msgstr "உள்ள அறிவிப்புகளுக்குச் ச�
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "காட்சி சேர்"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "இதுவரை {0} மூலங்கள் சேர்க்கப்பட்டன; மீதமுள்ளவை தொடரும்"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "பழைய சேவையகத்தில் உங்கள் க
 msgid "Deleted"
 msgstr "நீக்கப்பட்டது"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} நகல்கள் நீக்கப்பட்டன"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} நீக்கப்பட்டது"
@@ -1604,8 +1617,8 @@ msgstr "கணக்கைச் சேர்க்க முடியவில�
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "கருத்தைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+msgid "Failed to add comment"
+msgstr "கருத்தைச் சேர்க்க முடியவில்லை"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "நினைவு மூலத்தைச் சேர்க்க ம
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "பதிலைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+msgid "Failed to add reply"
+msgstr "பதிலைச் சேர்க்க முடியவில்லை"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "இடுகையைச் சேமிக்க முடியவி�
 msgid "Failed to save prompt"
 msgstr "ப்ராம்ப்டை சேமிக்க முடியவில்லை"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "எதிர்வினையை சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "கருத்தைப் புதுப்பிக்க முட�
 msgid "Failed to update credibility"
 msgstr "நம்பகத்தன்மையைப் புதுப்பிக்க முடியவில்லை"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "எதிர்வினையைப் புதுப்பிக்க முடியவில்லை"
@@ -1933,10 +1942,8 @@ msgstr "இணைப்பைப் பதிவேற்ற முடியவ�
 msgid "feed"
 msgstr "ஊட்டம்"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "ஃபீட் கிடைக்கவில்லை"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "ஃபீட்கள்"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} புதிய பதிவுகள் பெறப்பட்டன"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "கோப்பிலிருந்து பின்தொடரு�
 msgid "Import posts"
 msgstr "பதிவுகளை இறக்குமதி செய்"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} இறக்குமதி செய்யப்பட்டன"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "இதுவரை {0} இறக்குமதி செய்யப்பட்டன; மீதமுள்ளவை தொடரும்"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "{0} பின்தொடரல்கள் இறக்குமதி செய்யப்படுகின்றன; இதுவரை {1} சேர்க்கப்பட்டன"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {# பின்தொடரல் இறக்குமதி செய்யப்படுகிறது} other {# பின்தொடரல்கள் இறக்குமதி செய்யப்படுகின்றன}}; இதுவரை {1, plural, one {# சேர்க்கப்பட்டது} other {# சேர்க்கப்பட்டன}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "எண்"
 msgid "On"
 msgstr "இயக்கத்தில்"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "இந்த நாளில், {0} {1, plural, one {வருடம்} other {வருடங்கள்}} முன்பு · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "இந்தப் படத்தில்"
@@ -3272,6 +3259,10 @@ msgstr "விளையாட்டிலிருந்து விலகவ�
 msgid "Retry"
 msgstr "மீண்டும் முயற்சிக்கவும்"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "ஃபீட்களை மீண்டும் ஏற்று"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "திரும்பப் பெறு"
@@ -3661,24 +3652,11 @@ msgstr "பதிலை சமர்ப்பி"
 msgid "Subscribe"
 msgstr "சந்தாதாராக"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "புதுப்பிப்புகளைப் பெற சந்தா செய்யவும்"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "இந்த ஃபீட் இலிருந்து புதுப்பிப்புகளைப் பெற சந்தா செய்யவும்"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "சந்தாதாரர் ஆனார்"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "சந்தா செய்த ஃபீட்"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "கேமரா ஏற்கனவே பயன்பாட்டில�
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "கேமரா கோரிக்கைக்கு பதில் இல்லை"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "ஊட்டம் அங்கு {0} பதிவுகளை வெளியிட்டது. நீங்கள் நீக்கும் வரை அவை அங்கேயே இருக்கும்."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "உள்நுழைவுக்கு திருப்பி விட முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சி செய்யுங்கள்."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "ஃபீட் சேவையுடன் ஒத்திசைக்க முடியவில்லை. தற்காலிக சேமிப்பில் உள்ள தரவைக் காட்டுகிறது."
+msgid "Unable to sync with the feeds service"
+msgstr "ஃபீட் சேவையுடன் ஒத்திசைக்க முடியவில்லை"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "வீடியோ சிறுபடம்"
 msgid "Video viewer: {0}"
 msgstr "வீடியோ காட்சி: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "மேலும் {remaining} கருத்துகளைப் பார்க்கவும்"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "ஆண்டு"
 msgid "Yes"
 msgstr "ஆம்"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

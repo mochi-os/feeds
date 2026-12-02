@@ -100,6 +100,11 @@ msgstr "{0, plural, one {bu'aa #} other {bu'aalee #}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# filatame} other {# filataman}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {waggaa # dura har’a} other {waggaa # dura har’a}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# keessa} other {+# keessa}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Hanga ammaatti maddi # dabalameera; kanneen hafan ni dhufu} other {Hanga ammaatti maddoonni # dabalamaniiru; kanneen hafan ni dhufu}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Maddi # dabalameera} other {Maddoonni # dabalamaniiru}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "guyyaa {0}"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Garagalchi # haqameera} other {Garagalchoonni # haqamaniiru}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "sa'aatii {0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Hanga ammaatti maxxansi # alaa galfameera; kanneen hafan ni dhufu} other {Hanga ammaatti maxxansoonni # alaa galfamaniiru; kanneen hafan ni dhufu}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "daqiiqaa {0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Maxxansi # alaa galfameera} other {Maxxansoonni # alaa galfamaniiru}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Feed-ichi achitti maxxansa # maxxanseera. Yoo ati hin haqiin achuma tura.} other {Feed-ichi achitti maxxansoota # maxxanseera. Yoo ati hin haqiin achuma turu.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#daq} other {#daq}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#tor} other {#tor}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Maxxansa haaraa # fudhate} other {Maxxansoota haaraa # fudhate}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Maddii dabalameera (postii # fe'ameera)} other {Maddii dabalameera (postiwwan # fe'ameera)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {guyyaa #} other {guyyoota #}}"
 
@@ -182,11 +203,11 @@ msgstr "Maqaa {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} hanga {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {sa'aatii #} other {sa'aatii #}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {daqiiqaa #} other {daqiiqaa #}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} qixxee dhiyeesse"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Yaada biraa # maxxansa kana irratti agarsiisi} other {Yaadota biraa # maxxansa kana irratti agarsiisi}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Yaada dabalataa # daawwadhu} other {Yaadota dabalataa # daawwadhu}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {sekoondii #} other {sekoondii #}}"
 
@@ -422,13 +447,6 @@ msgstr "Beeksisaalee jiranitti dabali"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Mul'ata dabali"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Hanga ammaatti maddoonni {0} dabalamaniiru; kanneen hafan ni dhufu"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Akkaawuntii kee sarvaraa durii irraa haqi"
 msgid "Deleted"
 msgstr "Haqameera"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Garagalchoonni {0} haqamaniiru"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} haqameera"
@@ -1604,8 +1617,8 @@ msgstr "Akkaawuntii dabaluu hin dandeenye"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Yaada dabaluu hin dandeenye. Maaloo deebi'ii yaali."
+msgid "Failed to add comment"
+msgstr "Yaada dabaluu hin dandeenye"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Madda yaadannoo dabaluu hin dandeenye"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Deebii dabaluu hin dandeenye. Maaloo deebi'ii yaali."
+msgid "Failed to add reply"
+msgstr "Deebii dabaluu hin dandeenye"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Maxxansaa olkaa'uun hin milkoofne"
 msgid "Failed to save prompt"
 msgstr "Boorsa olkaa'uu hin dandeenye"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Deebii miiraa olkaa'uu hin dandeenye. Maaloo deebi'ii yaali."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Yaada haaromsuu hin dandeenye"
 msgid "Failed to update credibility"
 msgstr "Amanamummaa haaromsuu hin dandeenye"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Deebii miiraa haaromsuu hin dandeenye"
@@ -1933,10 +1942,8 @@ msgstr "Mallattoo olkaa'uu hin dandeenye"
 msgid "feed"
 msgstr "feed"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Feed hin argamne"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Feed-iiwwan"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Maxxansota haaraa {count} fudhate"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Akkaawuntiiwwan hordofaman faayilii irraa alaa galchi"
 msgid "Import posts"
 msgstr "Maxxansoota alaa galchi"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} alaa galfameera"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Hanga ammaatti {0} alaa galfameera; kanneen hafan ni dhufu"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Hordoffiiwwan {0} alaa galchaa jira; hanga ammaatti {1} dabalameera"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {Hordoffii # alaa galchaa jira} other {Hordoffiiwwan # alaa galchaa jira}}; {1, plural, one {hanga ammaatti # dabalameera} other {hanga ammaatti # dabalamaniiru}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Lakkoofsa"
 msgid "On"
 msgstr "Banaa"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Guyyaa kana, waggaa {0} {1, plural, one {dura} other {dura}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Suuraa kana irratti"
@@ -3272,6 +3259,10 @@ msgstr "Taphaa keessaa ba'uuf?"
 msgid "Retry"
 msgstr "Irra deebi'ii yaali"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Feed-iiwwan fe’uu deebi’ii yaali"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Deebifadhu"
@@ -3661,24 +3652,11 @@ msgstr "Deebii galchaa"
 msgid "Subscribe"
 msgstr "Galaa'i"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Haaromsa argachuuf galaa'i"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Feed kana irraa haaromsa argachuuf galaa'i"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Galaa'eera"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Feed galaa'ame"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Kaameraan duraanuu fayyadamaa jira"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Gaaffiin kaameraa deebii hin arganne"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Feed-ichi achitti maxxansoota {0} maxxanseera. Yoo ati hin haqiin achuma turu."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Galaa'uutti deebi'uu hin dandeenye. Mee deebi'iitii yaali."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Tajaajila feed-iiwwanii waliin walsimsiisuu hin dandeenye. Ragaa kuufame agarsiisaa jira."
+msgid "Unable to sync with the feeds service"
+msgstr "Tajaajila feed-iiwwanii waliin walsimsiisuu hin dandeenye"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Suuraa duraa viidiyoo"
 msgid "Video viewer: {0}"
 msgstr "Ilaaltuu viidiyoo: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Yaadota dabalataa {remaining} daawwadhu"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Waggaa"
 msgid "Yes"
 msgstr "Eeyyee"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

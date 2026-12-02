@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# შედეგი} other {# შედეგი}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# მონიშნული} other {# მონიშნული}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {დღეს # წლის წინ} other {დღეს # წლის წინ}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# ჩადგმული} other {+# ჩადგმ�
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {ჯერჯერობით დაემატა # წყარო; დანარჩენი მოგვიანებით} other {ჯერჯერობით დაემატა # წყარო; დანარჩენი მოგვიანებით}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {დაემატა # წყარო} other {დაემატა # წყარო}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} დღე"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {წაიშალა # ასლი} other {წაიშალა # ასლი}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} საათი"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {ჯერჯერობით იმპორტირებულია # პოსტი; დანარჩენი მოგვიანებით} other {ჯერჯერობით იმპორტირებულია # პოსტი; დანარჩენი მოგვიანებით}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} წუთი"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {იმპორტირებულია # პოსტი} other {იმპორტირებულია # პოსტი}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {არხმა იქ # პოსტი გამოაქვეყნა. ის დარჩება, თუ არ წაშლით.} other {არხმა იქ # პოსტი გამოაქვეყნა. ისინი დარჩება, თუ არ წაშლით.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#წთ} other {#წთ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#კვ} other {#კვ}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {მიღებულია # ახალი პოსტი} other {მიღებულია # ახალი პოსტი}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {წყარო დაემატა (იმპორტირებულია # პოსტი)} other {წყარო დაემატა (იმპორტირებულია # პოსტი)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, other {# დღე}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel}-ის სახელი"
 msgid "{from} to {to}"
 msgstr "{from}-დან {to}-მდე"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {# საათი}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {# წუთი}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName}-მა ფრე შემოგთავაზათ"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ამ პოსტის კიდევ # კომენტარის ჩვენება} other {ამ პოსტის კიდევ # კომენტარის ჩვენება}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {კიდევ # კომენტარის ნახვა} other {კიდევ # კომენტარის ნახვა}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, other {# წამი}}"
 
@@ -422,13 +447,6 @@ msgstr "არსებულ შეტყობინებებში და�
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "ხედის დამატება"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ჯერჯერობით დაემატა {0} წყარო; დანარჩენი მოგვიანებით დაემატება"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "წაშალეთ თქვენი ანგარიში ძვ
 msgid "Deleted"
 msgstr "წაიშალა"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "წაიშალა {0} ასლი"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "წაიშალა {field}"
@@ -1604,8 +1617,8 @@ msgstr "ანგარიშის დამატება ვერ მოხ
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "კომენტარის დამატება ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა."
+msgid "Failed to add comment"
+msgstr "კომენტარის დამატება ვერ მოხერხდა"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "მეხსიერების წყაროს დამატე�
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "პასუხის დამატება ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა."
+msgid "Failed to add reply"
+msgstr "პასუხის დამატება ვერ მოხერხდა"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "პოსტის შენახვა ვერ მოხერხდ
 msgid "Failed to save prompt"
 msgstr "მოთხოვნის შენახვა ვერ მოხერხდა"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "რეაქციის შენახვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "კომენტარის განახლება ვერ მ
 msgid "Failed to update credibility"
 msgstr "სანდოობის განახლება ვერ მოხერხდა"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "რეაქციის განახლება ვერ მოხერხდა"
@@ -1933,10 +1942,8 @@ msgstr "დანართის ატვირთვა ვერ მოხე
 msgid "feed"
 msgstr "არხი"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "არხი მიუწვდომელია"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "არხები"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "მიღებულია {count} ახალი პოსტი"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "გამოწერების იმპორტი ფაილი�
 msgid "Import posts"
 msgstr "პოსტების იმპორტი"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "იმპორტირებულია {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ჯერჯერობით იმპორტირებულია {0}; დანარჩენი მოგვიანებით"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "მიმდინარეობს {0} გამოწერის იმპორტი; ჯერჯერობით დაემატა {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "მიმდინარეობს {0, plural, one {# გამოწერის} other {# გამოწერის}} იმპორტი; {1, plural, one {ჯერჯერობით დაემატა #} other {ჯერჯერობით დაემატა #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "ნომერი"
 msgid "On"
 msgstr "ჩართული"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ამ დღეს, {0} {1, plural, other {წლის}} წინ · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ამ სურათზე"
@@ -3272,6 +3259,10 @@ msgstr "თამაშის ჩაბარება?"
 msgid "Retry"
 msgstr "ხელახლა ცდა"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "არხების ჩატვირთვის ხელახლა ცდა"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "გაწვევა"
@@ -3661,24 +3652,11 @@ msgstr "პასუხის გაგზავნა"
 msgid "Subscribe"
 msgstr "გამოწერა"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "განახლებების მისაღებად გამოიწერე"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "ამ ფიდიდან განახლებების მისაღებად გამოიწერე"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "გამოწერილი"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "გამოწერილი ფიდი"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "კამერა უკვე გამოიყენება"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "კამერის მოთხოვნას პასუხი არ მოჰყვა"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "არხმა იქ {0} პოსტი გამოაქვეყნა. ისინი დარჩება, თუ არ წაშლით."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "შესვლის გვერდზე გადამისამართება ვერ ხერხდება. გთხოვთ, სცადოთ ხელახლა."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "არხების სერვისთან სინქრონიზაცია ვერ ხერხდება. ნაჩვენებია ქეშირებული მონაცემები."
+msgid "Unable to sync with the feeds service"
+msgstr "არხების სერვისთან სინქრონიზაცია ვერ ხერხდება"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "ვიდეოს მინიატურა"
 msgid "Video viewer: {0}"
 msgstr "ვიდეოს მნახველი: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "კიდევ {remaining} კომენტარის ნახვა"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "წელი"
 msgid "Yes"
 msgstr "დიახ"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

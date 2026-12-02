@@ -8,7 +8,7 @@
 import type { FeedPost, SavedItem } from '@/types'
 import { msg } from '@lingui/core/macro'
 import { createSavedStore } from '@mochi/web'
-import { savedApi, toSnapshot } from '@/api/saved'
+import { refreshSnapshot, savedApi, toSnapshot } from '@/api/saved'
 
 const store = createSavedStore<SavedItem, FeedPost>({
   eventName: 'feeds:saved:changed',
@@ -45,3 +45,40 @@ export const {
   clearSaved,
   onSavedChange,
 } = store
+
+// A snapshot as JSON with every object's keys in order, so two copies of one
+// post compare equal whatever order the server wrote their keys in.
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) =>
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(
+          Object.keys(item)
+            .sort()
+            .map((key) => [key, (item as Record<string, unknown>)[key]])
+        )
+      : item
+  )
+}
+
+// The snapshot last sent for each post, so a post shown on several pages is
+// sent once for each version of it.
+const sent = new Map<string, string>()
+
+/** Brings the stored snapshot of a saved post up to date with the post as
+ * shown, so the Saved page shows what the post carries now: a copy saved before
+ * snapshots kept a content warning shows the post open. Does nothing for a
+ * post that is not saved, or whose snapshot is already current. */
+export function refreshSaved(post: FeedPost): void {
+  const item = getSaved().find((saved) => saved.post.id === post.id)
+  if (!item) return
+  const snapshot = canonical(toSnapshot(post))
+  if (snapshot === canonical(item.post) || sent.get(post.id) === snapshot) {
+    return
+  }
+  sent.set(post.id, snapshot)
+  // The reader asked for nothing here, so a failure is not shown: the old
+  // snapshot stays, and the post is sent again the next time it is shown.
+  refreshSnapshot(post).catch(() => {
+    if (sent.get(post.id) === snapshot) sent.delete(post.id)
+  })
+}

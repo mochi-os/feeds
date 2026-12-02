@@ -100,6 +100,11 @@ msgstr "{0, plural, zero {# rezultātu} one {# rezultāts} other {# rezultāti}}
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, zero {# atlasīti} one {# atlasīts} other {# atlasīti}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, zero {pirms # gadiem šodien} one {pirms # gada šodien} other {pirms # gadiem šodien}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, zero {+# ligzdoti} one {+# ligzdots} other {+# ligzdoti}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, zero {Pagaidām pievienoti # avoti; pārējie sekos} one {Pagaidām pievienots # avots; pārējie sekos} other {Pagaidām pievienoti # avoti; pārējie sekos}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, zero {Pievienoti # avoti} one {Pievienots # avots} other {Pievienoti # avoti}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} dienas"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, zero {Dzēstas # kopijas} one {Dzēsta # kopija} other {Dzēstas # kopijas}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} stundas"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, zero {Pagaidām importēti # ieraksti; pārējie sekos} one {Pagaidām importēts # ieraksts; pārējie sekos} other {Pagaidām importēti # ieraksti; pārējie sekos}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} minūtes"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, zero {Importēti # ieraksti} one {Importēts # ieraksts} other {Importēti # ieraksti}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, zero {Plūsma tur publicēja # ierakstus. Tie paliks, ja vien jūs tos neizdzēsīsiet.} one {Plūsma tur publicēja # ierakstu. Tas paliks, ja vien jūs to neizdzēsīsiet.} other {Plūsma tur publicēja # ierakstus. Tie paliks, ja vien jūs tos neizdzēsīsiet.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ned} other {#ned}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, zero {Iegūti # jauni ieraksti} one {Iegūts # jauns ieraksts} other {Iegūti # jauni ieraksti}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, zero {Avots pievienots (importētas # ziņas)} one {Avots pievienots (importēta # ziņa)} other {Avots pievienots (importētas # ziņas)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, zero {# dienu} one {# diena} other {# dienas}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel} nosaukums"
 msgid "{from} to {to}"
 msgstr "no {from} līdz {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, zero {# stundu} one {# stunda} other {# stundas}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, zero {# minūšu} one {# minūte} other {# minūtes}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} piedāvāja neizšķirtu"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, zero {Rādīt vēl # šī ieraksta komentāru} one {Rādīt vēl # šī ieraksta komentāru} other {Rādīt vēl # šī ieraksta komentārus}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, zero {Skatīt vēl # komentārus} one {Skatīt vēl # komentāru} other {Skatīt vēl # komentārus}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, zero {# sekunžu} one {# sekunde} other {# sekundes}}"
 
@@ -422,13 +447,6 @@ msgstr "Pievienot esošajiem paziņojumiem"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Pievienot skatu"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Pagaidām pievienoti avoti: {0}; pārējie sekos"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Dzēsiet savu kontu vecajā serverī"
 msgid "Deleted"
 msgstr "Dzēsts"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Dzēstas kopijas: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Dzēsts {field}"
@@ -1604,8 +1617,8 @@ msgstr "Neizdevās pievienot kontu"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Neizdevās pievienot komentāru. Mēģiniet vēlreiz."
+msgid "Failed to add comment"
+msgstr "Neizdevās pievienot komentāru"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Neizdevās pievienot atmiņu avotu"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Neizdevās pievienot atbildi. Mēģiniet vēlreiz."
+msgid "Failed to add reply"
+msgstr "Neizdevās pievienot atbildi"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Neizdevās saglabāt ierakstu"
 msgid "Failed to save prompt"
 msgstr "Neizdevās saglabāt uzvedni"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Neizdevās saglabāt reakciju. Mēģiniet vēlreiz."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Neizdevās atjaunināt komentāru"
 msgid "Failed to update credibility"
 msgstr "Neizdevās atjaunināt uzticamību"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Neizdevās atjaunināt reakciju"
@@ -1933,10 +1942,8 @@ msgstr "Neizdevās augšupielādēt pielikumu"
 msgid "feed"
 msgstr "plūsma"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Plūsma nav pieejama"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Plūsmas"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Iegūti {count} jauni ieraksti"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Importēt sekojumus no faila"
 msgid "Import posts"
 msgstr "Importēt ierakstus"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Importēti: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Pagaidām importēti: {0}; pārējie sekos"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Importē {0} sekojumus; līdz šim pievienoti {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Importē {0, plural, zero {# sekojumus} one {# sekojumu} other {# sekojumus}}; {1, plural, zero {līdz šim pievienoti #} one {līdz šim pievienots #} other {līdz šim pievienoti #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Numurs"
 msgid "On"
 msgstr "Ieslēgts"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Šajā dienā, pirms {0} {1, plural, zero {gadiem} one {gada} other {gadiem}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Pie šī attēla"
@@ -3272,6 +3259,10 @@ msgstr "Padoties spēlē?"
 msgid "Retry"
 msgstr "Mēģināt vēlreiz"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Mēģināt vēlreiz ielādēt plūsmas"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Atsaukt"
@@ -3661,24 +3652,11 @@ msgstr "Iesniegt atbildi"
 msgid "Subscribe"
 msgstr "Abonēt"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Abonējiet, lai saņemtu atjauninājumus"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Abonējiet, lai saņemtu atjauninājumus no šīs plūsmas"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Abonēts"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Abonēta plūsma"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Kamera jau tiek izmantota"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Uz kameras pieprasījumu netika atbildēts"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Plūsma tur publicēja ierakstus: {0}. Tie paliks, ja vien jūs tos neizdzēsīsiet."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Nevar pāradresēt uz pieteikšanos. Lūdzu, mēģiniet vēlreiz."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Nevar sinhronizēties ar plūsmu pakalpojumu. Tiek rādīti kešatmiņā saglabātie dati."
+msgid "Unable to sync with the feeds service"
+msgstr "Nevar sinhronizēties ar plūsmu pakalpojumu"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Video sīktēls"
 msgid "Video viewer: {0}"
 msgstr "Video skatītājs: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Skatīt vēl {remaining} komentārus"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Gads"
 msgid "Yes"
 msgstr "Jā"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

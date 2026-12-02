@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# výsledek} few {# výsledky} other {# výsledků}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# vybráno} few {# vybráno} other {# vybráno}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {před # rokem dnes} few {před # roky dnes} many {před # roku dnes} other {před # lety dnes}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# vnořená} few {+# vnořené} many {+# vnořené} ot
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Zatím přidán # zdroj; zbytek bude následovat} few {Zatím přidány # zdroje; zbytek bude následovat} many {Zatím přidáno # zdroje; zbytek bude následovat} other {Zatím přidáno # zdrojů; zbytek bude následovat}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Přidán # zdroj} few {Přidány # zdroje} many {Přidáno # zdroje} other {Přidáno # zdrojů}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} dní"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Smazána # kopie} few {Smazány # kopie} many {Smazáno # kopie} other {Smazáno # kopií}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} h"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Zatím importován # příspěvek; zbytek bude následovat} few {Zatím importovány # příspěvky; zbytek bude následovat} many {Zatím importováno # příspěvku; zbytek bude následovat} other {Zatím importováno # příspěvků; zbytek bude následovat}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} min"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Importován # příspěvek} few {Importovány # příspěvky} many {Importováno # příspěvku} other {Importováno # příspěvků}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Kanál tam zveřejnil # příspěvek. Zůstane tam, dokud ho nesmažete.} few {Kanál tam zveřejnil # příspěvky. Zůstanou tam, dokud je nesmažete.} many {Kanál tam zveřejnil # příspěvku. Zůstanou tam, dokud je nesmažete.} other {Kanál tam zveřejnil # příspěvků. Zůstanou tam, dokud je nesmažete.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#týd} other {#týd}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Stažen # nový příspěvek} few {Staženy # nové příspěvky} many {Staženo # nového příspěvku} other {Staženo # nových příspěvků}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Zdroj přidán (importován # příspěvek)} few {Zdroj přidán (importovány # příspěvky)} many {Zdroj přidán (importovány # příspěvky)} other {Zdroj přidán (importováno # příspěvků)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# den} few {# dny} many {# dne} other {# dní}}"
 
@@ -182,11 +203,11 @@ msgstr "Název {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} až {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# hodina} few {# hodiny} many {# hodiny} other {# hodin}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minuta} few {# minuty} many {# minuty} other {# minut}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} nabídl remízu"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Zobrazit # další komentář k tomuto příspěvku} few {Zobrazit # další komentáře k tomuto příspěvku} many {Zobrazit # dalšího komentáře k tomuto příspěvku} other {Zobrazit # dalších komentářů k tomuto příspěvku}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Zobrazit # další komentář} few {Zobrazit # další komentáře} many {Zobrazit # dalšího komentáře} other {Zobrazit # dalších komentářů}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekunda} few {# sekundy} many {# sekundy} other {# sekund}}"
 
@@ -422,13 +447,6 @@ msgstr "Přidat ke stávajícím oznámením"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Přidat zobrazení"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Zatím přidáno zdrojů: {0}; zbytek bude následovat"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Smazat účet na starém serveru"
 msgid "Deleted"
 msgstr "Smazáno"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Smazané kopie: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Smazáno {field}"
@@ -1604,8 +1617,8 @@ msgstr "Nepodařilo se přidat účet"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Nepodařilo se přidat komentář. Zkuste to prosím znovu."
+msgid "Failed to add comment"
+msgstr "Nepodařilo se přidat komentář"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Nepodařilo se přidat zdroj vzpomínek"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Nepodařilo se přidat odpověď. Zkuste to prosím znovu."
+msgid "Failed to add reply"
+msgstr "Nepodařilo se přidat odpověď"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Příspěvek se nepodařilo uložit"
 msgid "Failed to save prompt"
 msgstr "Nepodařilo se uložit prompt"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Nepodařilo se uložit reakci. Zkuste to prosím znovu."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Nepodařilo se aktualizovat komentář"
 msgid "Failed to update credibility"
 msgstr "Nepodařilo se aktualizovat důvěryhodnost"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Nepodařilo se aktualizovat reakci"
@@ -1933,10 +1942,8 @@ msgstr "Nepodařilo se nahrát přílohu"
 msgid "feed"
 msgstr "kanál"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Kanál není dostupný"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Kanály"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Staženo {count, plural, one {# nový příspěvek} few {# nové příspěvky} many {# nových příspěvků} other {# nových příspěvků}}"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Importovat sledované účty ze souboru"
 msgid "Import posts"
 msgstr "Importovat příspěvky"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Importováno: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Zatím importováno: {0}; zbytek bude následovat"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Import sledovaných účtů: {0}; zatím přidáno: {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {Importuje se # sledovaný účet} few {Importují se # sledované účty} many {Importuje se # sledovaného účtu} other {Importuje se # sledovaných účtů}}; {1, plural, one {zatím přidán #} few {zatím přidány #} many {zatím přidáno #} other {zatím přidáno #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Číslo"
 msgid "On"
 msgstr "Zapnuto"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "V tento den před {0} {1, plural, one {rokem} few {lety} other {lety}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "K tomuto obrázku"
@@ -3272,6 +3259,10 @@ msgstr "Vzdát hru?"
 msgid "Retry"
 msgstr "Zkusit znovu"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Zkusit znovu načíst kanály"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Odvolat"
@@ -3661,24 +3652,11 @@ msgstr "Odeslat odpověď"
 msgid "Subscribe"
 msgstr "Odebírat"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Přihlaste se k odběru aktualizací"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Přihlaste se k odběru aktualizací z tohoto feedu"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Odebíráno"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Odebíraný feed"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Kamera se již používá"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Požadavek na kameru zůstal bez odpovědi"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Počet příspěvků, které tam kanál zveřejnil: {0}. Zůstanou tam, dokud je nesmažete."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Nelze přesměrovat na přihlášení. Zkuste to prosím znovu."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Synchronizace se službou feedů se nezdařila. Zobrazují se data z mezipaměti."
+msgid "Unable to sync with the feeds service"
+msgstr "Synchronizace se službou kanálů se nezdařila"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Náhled videa"
 msgid "Video viewer: {0}"
 msgstr "Přehrávač videa: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Zobrazit dalších {remaining} komentářů"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Rok"
 msgid "Yes"
 msgstr "Ano"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

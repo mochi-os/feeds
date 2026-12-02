@@ -1083,9 +1083,18 @@ def get_post_order(sort, prefix="", now=None):
 # time and id, since many posts share a second; resuming at the second alone
 # skipped the rest of it. A scored order resumes at a position, its scores and
 # unread set reckoned as they stood when the list began: the last post's time
-# is no place in a list sorted by score. Relevance sorts page by offset.
+# is no place in a list sorted by score. The relevance sorts resume the same
+# way (page_positioned): paged by a bare offset, an Unread list lost a page of
+# unread posts for every page read, as each was marked read while it was
+# scrolled through and the next offset stepped over that many more.
 def page_scored(sort):
 	return sort in ("top", "hot")
+
+# page_positioned(sort, relevance) -> whether a list resumes at a position
+# rather than after its last post: a scored order, and a relevance sort, which
+# only a signed-in reader gets.
+def page_positioned(sort, relevance):
+	return page_scored(sort) or bool(relevance)
 
 # page_cursor(cursor, before, scored) -> where a list of posts resumes: None for
 # its first page, {created, id} for a time order or {position, started} for a
@@ -2409,6 +2418,24 @@ def action_saved_add(a):
 	saved_set(a.user.identity.id, post, data)
 	return {"data": {"saved": True}}
 
+# Replace the stored snapshot of a post the user has already saved, so a copy
+# saved before the snapshot carried a field shows it. Never saves a post: one
+# removed on another page stays removed.
+def action_saved_refresh(a):
+	if not a.user:
+		a.error.label(401, "errors.not_logged_in")
+		return
+	post = a.input("post")
+	if not post:
+		a.error.label(400, "errors.post_id_required")
+		return
+	data = a.input("data")
+	if not data or json.decode(data, None) == None:
+		a.error.label(400, "errors.invalid_data")
+		return
+	mochi.db.execute("update saved set data=? where user=? and post=?", data, a.user.identity.id, post)
+	return {"data": {"saved": mochi.db.exists("select 1 from saved where user=? and post=?", a.user.identity.id, post)}}
+
 # saved_set saves a post for the user with the data its saved view shows,
 # or changes that data where it is saved.
 def saved_set(user, post, data):
@@ -3182,31 +3209,36 @@ def action_view(a):
 		offset = int(offset_str)
 	relevance_sort = sort in ("relevant", "ai", "interests") and user_id
 
-	# Where this page resumes, and the order it resumes in.
+	# Where this page resumes, and the order it resumes in. A relevance sort
+	# resumes at a position as a scored one does; a client that predates its
+	# cursor sends the offset, with no moment the list began.
 	scored = page_scored(sort)
-	cursor = page_cursor(a.input("cursor"), a.input("before"), scored)
+	positioned = page_positioned(sort, relevance_sort)
+	cursor = page_cursor(a.input("cursor"), a.input("before"), positioned)
 	if cursor == False:
 		a.error.label(400, "errors.invalid_data")
 		return
+	if relevance_sort and not cursor and offset > 0:
+		cursor = {"position": offset, "started": 0}
 
 	# The first page of All feeds does for every feed it lists what opening
 	# that feed does, so a reader who only reads All feeds misses nothing.
 	if not feed_data and user_id and not post_id and not cursor and offset == 0:
 		aggregate_upkeep(a, user_id)
 
-	position = cursor["position"] if scored and cursor else 0
-	started = cursor["started"] if scored and cursor and cursor["started"] > 0 else mochi.time.now()
+	position = cursor["position"] if positioned and cursor else 0
+	started = cursor["started"] if positioned and cursor and cursor["started"] > 0 else mochi.time.now()
 	page_filter, page_args = page_where(cursor)
 	page_filter_p, _ = page_where(cursor, "p.")
 	order_by = get_post_order(sort, "", started)
 	order_p = get_post_order(sort, "p.", started)
 
-	# Build unread filter snippets. A later page of a scored list keeps the
-	# posts read since it began: they count toward its position.
+	# Build unread filter snippets. A later page of a scored or relevance list
+	# keeps the posts read since it began: they count toward its position.
 	unread_filter = ""
 	unread_filter_p = ""
 	if unread:
-		since = scored and cursor
+		since = positioned and cursor
 		unread_filter = " and (read = 0" + (" or read>=" + str(started) if since else "") + ") and created > coalesce((select f2.read from feeds f2 where f2.id=feed), 0)"
 		unread_filter_p = " and (p.read = 0" + (" or p.read>=" + str(started) if since else "") + ") and p.created > coalesce((select read from feeds f2 where f2.id = p.feed), 0)"
 
@@ -3217,8 +3249,10 @@ def action_view(a):
 	hidden_filter = (visibility_sql("", user_id, subscribed) if feed_data else "") + filters_sql("", "feed")
 	hidden_filter_p = (visibility_sql("p.", user_id, subscribed) if feed_data else "") + filters_sql("p.", "p.feed")
 
-	# SQL expression for effective relevance score (pre-computed interest score × novelty × time decay)
-	now_ts = mochi.time.now()
+	# SQL expression for effective relevance score (pre-computed interest score × novelty × time decay).
+	# The decay is reckoned at the moment the list began, so its order holds
+	# from page to page.
+	now_ts = started
 	score_expr = "coalesce(ps.score, 0) * (p.novelty / 100.0) * (24.0 / ((" + str(now_ts) + " - p.created) / 3600.0 + 24.0))"
 
 	# The tags a list is filtered by: a post carries every one of them. Asked
@@ -3251,13 +3285,13 @@ def action_view(a):
 	elif relevance_sort and feed_data:
 		# Relevance sort for a single feed, tagged or not
 		posts = mochi.db.rows(
-			"select p.*, " + score_expr + " as effective_score from posts p left join post_scores ps on p.id = ps.post and ps.viewer = ? where p.feed = ?" + tag_filter + unread_filter_p + hidden_filter_p + " order by effective_score desc, p.created desc limit ? offset ?",
-			user_id, feed_data["id"], valid_tags, limit + 1, offset)
+			"select p.*, " + score_expr + " as effective_score from posts p left join post_scores ps on p.id = ps.post and ps.viewer = ? where p.feed = ?" + tag_filter + unread_filter_p + hidden_filter_p + " order by effective_score desc, p.created desc, p.id desc limit ? offset ?",
+			user_id, feed_data["id"], valid_tags, limit + 1, position)
 	elif relevance_sort and not feed_data:
 		# Relevance sort across all subscribed feeds, tagged or not
 		posts = mochi.db.rows(
-			"select p.*, " + score_expr + " as effective_score from posts p inner join subscribers s on p.feed = s.feed left join post_scores ps on p.id = ps.post and ps.viewer = ? where s.id = ?" + tag_filter + unread_filter_p + hidden_filter_p + " order by effective_score desc, p.created desc limit ? offset ?",
-			user_id, user_id, valid_tags, limit + 1, offset)
+			"select p.*, " + score_expr + " as effective_score from posts p inner join subscribers s on p.feed = s.feed left join post_scores ps on p.id = ps.post and ps.viewer = ? where s.id = ?" + tag_filter + unread_filter_p + hidden_filter_p + " order by effective_score desc, p.created desc, p.id desc limit ? offset ?",
+			user_id, user_id, valid_tags, limit + 1, position)
 	elif feed_data and tag_filter:
 		# Tag filter without relevance sort
 		posts = mochi.db.rows("select p.* from posts p where p.feed=?" + tag_filter + unread_filter_p + hidden_filter_p + page_filter_p + " order by " + order_p + " limit ? offset ?", feed_data["id"], valid_tags, page_args, limit + 1, position)
@@ -3290,11 +3324,8 @@ def action_view(a):
 	# cursor sends back as before; cursor is the page's exact place.
 	next_cursor = None
 	page = None
-	if has_more:
-		if relevance_sort:
-			next_cursor = offset + limit
-		elif len(posts) > 0:
-			next_cursor, page = page_next(posts, scored, position, started, limit)
+	if has_more and len(posts) > 0:
+		next_cursor, page = page_next(posts, positioned, position, started, limit)
 
 	# For relevance sorts, compute match info and apply AI rerank if needed.
 	# Also check if pre-computed scores are stale (interests changed since last scoring).
@@ -4210,7 +4241,10 @@ def sanitize_emoji(emoji):
             continue
         name = str(raw.get("name", "") or "").strip(":")
         url = safe_link(str(raw.get("url", "") or ""))
-        if not name or len(name) > 100 or not url or not mochi.text.valid(name, "line"):
+        # The address is written into an image tag in the post's text, so
+        # nothing that can end an attribute or a tag passes: no quote, angle
+        # bracket, space or control character.
+        if not name or len(name) > 100 or not url or len(url) > 2000 or not mochi.text.valid(url, "(?i)^https?://[^\\s\\pZ\\pC\"'<>]+$") or not mochi.text.valid(name, "line"):
             continue
         out.append({"name": name, "url": url})
     return out or None

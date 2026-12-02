@@ -44,8 +44,8 @@ export type FeedGoneReason = 'removed' | 'deleted'
 
 /**
  * Subscribe to one feed's WebSocket events. `feedKey` is the fingerprint, not
- * the entity id. With `onNewPost`, `post/create` events go to the caller (for a
- * "new posts" pill) instead of invalidating the posts list. `onGone` fires when
+ * the entity id. With `onNewPost`, `post/create` events go to the caller (for
+ * the count in the page header) instead of invalidating the posts list. `onGone` fires when
  * the owner removes this user from the feed or deletes it.
  */
 export function useFeedWebsocket(
@@ -114,7 +114,7 @@ export function useFeedWebsocket(
       if (eventType === 'post/create') {
         useFeedsStore.getState().adjustUnread(data.feed, 1)
 
-        // If the page is queueing new posts behind a pill, hand the event off
+        // If the page counts new posts in its header, hand the event off
         // and skip the list invalidation so the visible list doesn't shift
         // under the reader. Edits/deletes/reactions/comments still flow through
         // (they mutate already-visible items, so live updates are expected).

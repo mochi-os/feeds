@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyni
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# wybrany} few {# wybrane} many {# wybranych} other {# wybranych}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {# rok temu, dziś} few {# lata temu, dziś} many {# lat temu, dziś} other {# roku temu, dziś}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# zagnieżdżony} few {+# zagnieżdżone} many {+# zag
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Dotąd dodano # źródło; reszta wkrótce} few {Dotąd dodano # źródła; reszta wkrótce} many {Dotąd dodano # źródeł; reszta wkrótce} other {Dotąd dodano # źródła; reszta wkrótce}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Dodano # źródło} few {Dodano # źródła} many {Dodano # źródeł} other {Dodano # źródła}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} dni"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Usunięto # kopię} few {Usunięto # kopie} many {Usunięto # kopii} other {Usunięto # kopii}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} godz."
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Dotąd zaimportowano # wpis; reszta wkrótce} few {Dotąd zaimportowano # wpisy; reszta wkrótce} many {Dotąd zaimportowano # wpisów; reszta wkrótce} other {Dotąd zaimportowano # wpisu; reszta wkrótce}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} min"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Zaimportowano # wpis} few {Zaimportowano # wpisy} many {Zaimportowano # wpisów} other {Zaimportowano # wpisu}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Kanał opublikował tam # wpis. Pozostanie, dopóki go nie usuniesz.} few {Kanał opublikował tam # wpisy. Pozostaną, dopóki ich nie usuniesz.} many {Kanał opublikował tam # wpisów. Pozostaną, dopóki ich nie usuniesz.} other {Kanał opublikował tam # wpisu. Pozostaną, dopóki ich nie usuniesz.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#tyg} other {#tyg}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Pobrano # nowy wpis} few {Pobrano # nowe wpisy} many {Pobrano # nowych wpisów} other {Pobrano # nowego wpisu}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Źródło dodane (zaimportowano # wpis)} few {Źródło dodane (zaimportowano # wpisy)} many {Źródło dodane (zaimportowano # wpisów)} other {Źródło dodane (zaimportowano # wpisów)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}"
 
@@ -182,11 +203,11 @@ msgstr "Nazwa {entityLabel}"
 msgid "{from} to {to}"
 msgstr "od {from} do {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# godzina} few {# godziny} many {# godzin} other {# godzin}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minuta} few {# minuty} many {# minut} other {# minut}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} zaproponował remis"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Pokaż # inny komentarz do tego wpisu} few {Pokaż # inne komentarze do tego wpisu} many {Pokaż # innych komentarzy do tego wpisu} other {Pokaż # innych komentarzy do tego wpisu}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Wyświetl # kolejny komentarz} few {Wyświetl # kolejne komentarze} many {Wyświetl # kolejnych komentarzy} other {Wyświetl # kolejnego komentarza}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekunda} few {# sekundy} many {# sekund} other {# sekund}}"
 
@@ -422,13 +447,6 @@ msgstr "Dodaj do istniejących powiadomień"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Dodaj widok"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Dotąd dodano źródła: {0}; reszta wkrótce"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Usuń swoje konto na starym serwerze"
 msgid "Deleted"
 msgstr "Usunięto"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Usunięte kopie: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Usunięto {field}"
@@ -1604,8 +1617,8 @@ msgstr "Nie udało się dodać konta"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Nie udało się dodać komentarza. Spróbuj ponownie."
+msgid "Failed to add comment"
+msgstr "Nie udało się dodać komentarza"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Nie udało się dodać źródła wspomnień"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Nie udało się dodać odpowiedzi. Spróbuj ponownie."
+msgid "Failed to add reply"
+msgstr "Nie udało się dodać odpowiedzi"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Nie udało się zapisać posta"
 msgid "Failed to save prompt"
 msgstr "Nie udało się zapisać polecenia"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Nie udało się zapisać reakcji. Spróbuj ponownie."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Nie udało się zaktualizować komentarza"
 msgid "Failed to update credibility"
 msgstr "Nie udało się zaktualizować wiarygodności"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Nie udało się zaktualizować reakcji"
@@ -1933,10 +1942,8 @@ msgstr "Nie udało się przesłać załącznika"
 msgid "feed"
 msgstr "kanał"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Kanał niedostępny"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Kanały"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Pobrano {count} nowych wpisów"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Importuj obserwowane konta z pliku"
 msgid "Import posts"
 msgstr "Importuj posty"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Zaimportowano: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Dotąd zaimportowano: {0}; reszta wkrótce"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Importowanie obserwowanych kont: {0}; dotąd dodano {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Importowanie {0, plural, one {# obserwowanego konta} few {# obserwowanych kont} many {# obserwowanych kont} other {# obserwowanego konta}}; {1, plural, one {dotąd dodano #} few {dotąd dodano #} many {dotąd dodano #} other {dotąd dodano #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Numer"
 msgid "On"
 msgstr "Wł."
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Tego dnia, {0} {1, plural, one {rok} few {lata} many {lat} other {roku}} temu · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Do tego obrazu"
@@ -3272,6 +3259,10 @@ msgstr "Poddać grę?"
 msgid "Retry"
 msgstr "Ponów próbę"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Ponów ładowanie kanałów"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Odwołaj"
@@ -3661,24 +3652,11 @@ msgstr "Wyślij odpowiedź"
 msgid "Subscribe"
 msgstr "Subskrybuj"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Subskrybuj, aby otrzymywać aktualizacje"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Subskrybuj, aby otrzymywać aktualizacje z tego kanału"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Zasubskrybowano"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Subskrybowany kanał"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Kamera jest już używana"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Żądanie kamery pozostało bez odpowiedzi"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Kanał opublikował tam posty: {0}. Pozostaną, dopóki ich nie usuniesz."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Nie można przekierować do logowania. Spróbuj ponownie."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Nie można zsynchronizować z usługą kanałów. Wyświetlam buforowane dane."
+msgid "Unable to sync with the feeds service"
+msgstr "Nie można zsynchronizować z usługą kanałów"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Miniatura wideo"
 msgid "Video viewer: {0}"
 msgstr "Odtwarzacz wideo: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Wyświetl {remaining} więcej komentarzy"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Rok"
 msgid "Yes"
 msgstr "Tak"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

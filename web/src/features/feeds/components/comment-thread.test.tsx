@@ -70,6 +70,14 @@ describe('CommentThread with a person from another network', () => {
     expect(document.querySelector('script')).toBeNull()
   })
 
+  it('names, but does not link to, a page that is not a web address', () => {
+    show({ ...outsider, page: 'javascript:alert(1)' })
+    // THE POINT: a peer's page goes through safeHref like every other link
+    // a peer supplies, not only the framework's refusal of javascript:.
+    expect(screen.queryByRole('link', { name: 'Bob' })).toBeNull()
+    expect(screen.getByText('Bob')).toBeTruthy()
+  })
+
   it('offers the owner mute, block and report, each confirmed', async () => {
     const onModerate = vi.fn()
     show(outsider, { canManageComments: true, onModerate })

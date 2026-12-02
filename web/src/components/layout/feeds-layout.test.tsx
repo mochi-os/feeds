@@ -6,14 +6,17 @@ import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
+import { useAuthStore } from '@mochi/web'
 import { act, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
+import { loadSaved } from '@/lib/saved'
 import { FeedsLayout } from './feeds-layout'
 
 const state = vi.hoisted(() => ({
   listeners: [] as Array<(message: Record<string, unknown>) => void>,
+  routed: false,
 }))
 
 vi.mock('@/api/feeds', () => ({ feedsApi: { view: vi.fn() } }))
@@ -27,7 +30,27 @@ vi.mock('@/features/feeds/components/new-post-dialog', () => ({
 
 vi.mock('@mochi/web', async (original) => ({
   ...(await original<typeof import('@mochi/web')>()),
-  AuthenticatedLayout: () => null,
+  // The sidebar's entries, each a button.
+  AuthenticatedLayout: ({
+    sidebarData,
+  }: {
+    sidebarData: {
+      navGroups: { items: { title: string; onClick?: () => void }[] }[]
+    }
+  }) => (
+    <ul>
+      {sidebarData.navGroups
+        .flatMap((group) => group.items)
+        .map((item) => (
+          <li key={item.title}>
+            <button type='button' onClick={item.onClick}>
+              {item.title}
+            </button>
+          </li>
+        ))}
+    </ul>
+  ),
+  isDomainEntityRouting: () => state.routed,
   CommandMenu: () => <div data-testid='command-menu' />,
   MapTilesProvider: ({ children }: { children: ReactNode }) => children,
   onShellMessage: (listener: (message: Record<string, unknown>) => void) => {
@@ -67,8 +90,61 @@ function notify(event: string) {
 beforeEach(() => {
   vi.clearAllMocks()
   state.listeners = []
+  state.routed = false
   i18n.loadAndActivate({ locale: 'en', messages: {} })
-  useFeedsStore.setState({ feeds: [], loaded: false })
+  useFeedsStore.setState({ feeds: [], loaded: false, error: null })
+  useAuthStore.setState({ isAuthenticated: true })
+})
+
+describe('feeds layout saved posts', () => {
+  it('loads a signed-in reader’s saved posts', async () => {
+    useFeedsStore.setState({ loaded: true })
+    show()
+    await act(async () => {})
+    expect(loadSaved).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks nothing on a domain routed to one feed, which cannot answer it', async () => {
+    state.routed = true
+    useFeedsStore.setState({ loaded: true })
+    show()
+    await act(async () => {})
+    // THE POINT: the saved list is the app's own action, which such a domain
+    // resolves only as the feed's, and refuses.
+    expect(loadSaved).not.toHaveBeenCalled()
+  })
+
+  it('asks nothing for a visitor who is not signed in', async () => {
+    useAuthStore.setState({ isAuthenticated: false })
+    useFeedsStore.setState({ loaded: true })
+    show()
+    await act(async () => {})
+    expect(loadSaved).not.toHaveBeenCalled()
+  })
+})
+
+describe('feeds layout failed roster', () => {
+  it('says the roster failed with a way to ask again', async () => {
+    vi.mocked(feedsApi.view)
+      .mockRejectedValueOnce({
+        response: { status: 500, data: { error: 'Database busy' } },
+      })
+      .mockResolvedValue({ data: { feeds: [] } })
+    show()
+
+    const retry = await screen.findByRole('button', {
+      name: 'Retry feeds load',
+    })
+    expect(useFeedsStore.getState().error).toBe('Database busy')
+
+    await act(async () => retry.click())
+    await vi.waitFor(() => expect(feedsApi.view).toHaveBeenCalledTimes(2))
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Retry feeds load' })
+      ).toBeNull()
+    )
+  })
 })
 
 describe('feeds layout', () => {

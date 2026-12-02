@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# רעזולטאַט} other {# רעזולטאַטן}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# אויסגעקליבן} other {# אויסגעקליבן}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {הײַנט מיט # יאָר צוריק} other {הײַנט מיט # יאָר צוריק}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# אײַנגענעסטיקט} other {+# אײַנגענ
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {ביז איצט # מקור צוגעלייגט; די איבעריקע קומען שפּעטער} other {ביז איצט # מקורים צוגעלייגט; די איבעריקע קומען שפּעטער}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# מקור צוגעלייגט} other {# מקורים צוגעלייגט}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} טעג"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# קאָפּיע אויסגעמעקט} other {# קאָפּיעס אויסגעמעקט}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} שעות"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {ביז איצט # פּאָסט אימפּאָרטירט; די איבעריקע קומען שפּעטער} other {ביז איצט # פּאָסטן אימפּאָרטירט; די איבעריקע קומען שפּעטער}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} מינוטן"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# פּאָסט אימפּאָרטירט} other {# פּאָסטן אימפּאָרטירט}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {דער פֿיד האָט דאָרט פּובליקירט # פּאָסט. ער בלײַבט סײַדן איר מעקט אים אויס.} other {דער פֿיד האָט דאָרט פּובליקירט # פּאָסטן. זיי בלײַבן סײַדן איר מעקט זיי אויס.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#מינ} other {#מינ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#וואָך} other {#וואָך}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {באַקומען # נײַעם בײַטראָג} other {באַקומען # נײַע בײַטראָגן}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {מקור צוגעלייגט (# פּאָסט אימפּאָרטירט)} other {מקור צוגעלייגט (# פּאָסטס אימפּאָרטירט)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# טאָג} other {# טעג}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel} נאָמען"
 msgid "{from} to {to}"
 msgstr "{from} ביז {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# שעה} other {# שעות}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# מינוט} other {# מינוטן}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} האָט פֿאָרגעלייגט אַ תּיקו"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ווײַזן נאָך # קאָמענטאַר אויף דעם פּאָסט} other {ווײַזן נאָך # קאָמענטאַרן אויף דעם פּאָסט}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {זע # מער קאָמענטאַר} other {זע # מער קאָמענטאַרן}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# סעקונדע} other {# סעקונדעס}}"
 
@@ -422,13 +447,6 @@ msgstr "צולייגן צו עקזיסטירנדיקע נאָטיפֿיקאַצ�
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "צולייגן ווי"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ביז איצט {0} מקורים צוגעלייגט; די איבעריקע קומען שפּעטער"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "לעש אויס דיין קאנטע אויפן אלטן סערווער"
 msgid "Deleted"
 msgstr "אויסגעמעקט"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} קאָפּיעס אויסגעמעקט"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "אויסגעמעקט {field}"
@@ -1604,8 +1617,8 @@ msgstr "ניט געלונגען צוצוגעבן קאָנטע"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "ניט געלונגען צוצוגעבן קאָמענטאַר. פּרוּווט נאָך אַ מאָל."
+msgid "Failed to add comment"
+msgstr "ניט געלונגען צוצוגעבן קאָמענטאַר"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "ניט געלונגען צוצוגעבן זכרונות־מקור"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "ניט געלונגען צוצוגעבן ענטפֿער. פּרוּווט נאָך אַ מאָל."
+msgid "Failed to add reply"
+msgstr "ניט געלונגען צוצוגעבן ענטפֿער"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "ניט געלונגען צו היטן דעם אַרײַנשרײַב"
 msgid "Failed to save prompt"
 msgstr "ניט געלונגען אויפֿצוהיטן פּראָמפּט"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "ניט געלונגען אויפֿצוהיטן רעאַקציע. פּרוּווט נאָך אַ מאָל."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "ניט געלונגען צו דערהײַנטיקן קאָמענטאַר
 msgid "Failed to update credibility"
 msgstr "ניט געלונגען צו דערהײַנטיקן גלייבווערדיקייט"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "ניט געלונגען צו דערהײַנטיקן רעאַקציע"
@@ -1933,10 +1942,8 @@ msgstr "ניט געלונגען אַרויפֿצולאָדן בײַלאַגע"
 msgid "feed"
 msgstr "פֿיד"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "פֿיד ניט פֿאַראַנען"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "פֿידן"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "באַקומען {count} נײַע בײַטראָגן"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "אימפּאָרטירן נאָכגעפֿאָלגטע קאָנטעס פ�
 msgid "Import posts"
 msgstr "אימפּאָרטירן פּאָסטן"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} אימפּאָרטירט"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ביז איצט {0} אימפּאָרטירט; די איבעריקע קומען שפּעטער"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "אימפּאָרטירט {0} נאָכגעפֿאָלגטע; ביז איצט צוגעלייגט {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "אימפּאָרטירט {0, plural, one {# נאָכגעפֿאָלגטע} other {# נאָכגעפֿאָלגטע}}; ביז איצט צוגעלייגט {1, plural, one {#} other {#}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "נומער"
 msgid "On"
 msgstr "אָן"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "אויף דעם טאָג, {0} {1, plural, one {יאָר} other {יאָרן}} צוריק · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "אויף דעם בילד"
@@ -3272,6 +3259,10 @@ msgstr "רעזיגנירן שפּיל?"
 msgid "Retry"
 msgstr "פּרוּווט נאָך אַ מאָל"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "פּרוּוו ווידער פֿידן לאָדן"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "צוריקנעמען"
@@ -3661,24 +3652,11 @@ msgstr "געב אונטער ענטפֿער"
 msgid "Subscribe"
 msgstr "אַבאָנירן"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "אַבאָנירט צו באַקומען באַנײַונגען"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "אַבאָנירט צו באַקומען באַנײַונגען פֿון דעם פֿיד"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "אַבאָנירט"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "אַבאָנירטער פֿיד"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "די קאַמערע ווערט שוין גענוצט"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "די קאַמערע־בקשה איז נישט געענטפֿערט געוואָרן"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "דער פֿיד האָט דאָרט פּובליקירט {0} פּאָסטן. זיי בלײַבן סײַדן איר מעקט זיי אויס."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "קאָן נישט רעדירעקטירן צו אַרײַנמעלדונג. פּרוּווט נאָך אַ מאָל."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "קאָן נישט סינכראָניזירן מיטן פֿידס־סערוויס. ווײַזן געקעשטע דאַטן."
+msgid "Unable to sync with the feeds service"
+msgstr "קאָן נישט סינכראָניזירן מיטן פֿידס־סערוויס"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "ווידעאָ־טאַמבניל"
 msgid "Video viewer: {0}"
 msgstr "ווידעאָ־ווײַזער: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "זע {remaining} מער קאָמענטאַרן"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "יאָר"
 msgid "Yes"
 msgstr "יאָ"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

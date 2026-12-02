@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# riżultat} two {# riżultati} few {# riżultati} many
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# magħżul} few {# magħżula} many {# magħżula} other {# magħżula}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {# sena ilu llum} two {# snin ilu llum} few {# snin ilu llum} many {# sena ilu llum} other {# sena ilu llum}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# innestjat} few {+# innestjati} many {+# innestjati} 
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {S’issa miżjud # sors; il-bqija ġejjin} two {S’issa miżjuda # sorsi; il-bqija ġejjin} few {S’issa miżjuda # sorsi; il-bqija ġejjin} many {S’issa miżjud # sors; il-bqija ġejjin} other {S’issa miżjud # sors; il-bqija ġejjin}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# sors miżjud} two {# sorsi miżjuda} few {# sorsi miżjuda} many {# sors miżjud} other {# sors miżjud}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ijiem"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Imħassra # kopja} two {Imħassra # kopji} few {Imħassra # kopji} many {Imħassra # kopja} other {Imħassra # kopja}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} sigħat"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {S’issa importat # post; il-bqija ġejjin} two {S’issa importati # posts; il-bqija ġejjin} few {S’issa importati # posts; il-bqija ġejjin} many {S’issa importat # post; il-bqija ġejjin} other {S’issa importat # post; il-bqija ġejjin}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} minuti"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Importat # post} two {Importati # posts} few {Importati # posts} many {Importat # post} other {Importat # post}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Il-feed ippubblika # post hemmhekk. Jibqa’ sakemm ma tħassrux.} two {Il-feed ippubblika # posts hemmhekk. Jibqgħu sakemm ma tħassarhomx.} few {Il-feed ippubblika # posts hemmhekk. Jibqgħu sakemm ma tħassarhomx.} many {Il-feed ippubblika # post hemmhekk. Jibqgħu sakemm ma tħassarhomx.} other {Il-feed ippubblika # post hemmhekk. Jibqgħu sakemm ma tħassarhomx.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ġim} other {#ġim}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Inġabar # post ġdid} two {Inġabru # posts ġodda} few {Inġabru # posts ġodda} many {Inġabru # post ġdid} other {Inġabru # post ġdid}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Sors miżjud (# post impurtat)} two {Sors miżjud (# posts impurtati)} few {Sors miżjud (# posts impurtati)} many {Sors miżjud (# post impurtati)} other {Sors miżjud (# post impurtati)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# jum} two {jumejn} few {# jiem} many {# jum} other {# jum}}"
 
@@ -182,11 +203,11 @@ msgstr "Isem ta' {entityLabel}"
 msgid "{from} to {to}"
 msgstr "minn {from} sa {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# siegħa} two {sagħtejn} few {# sigħat} many {# siegħa} other {# siegħa}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minuta} two {# minuti} few {# minuti} many {# minuta} other {# minuta}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} offra draw"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Uri kumment ieħor fuq dan il-post} two {Uri # kummenti oħra fuq dan il-post} few {Uri # kummenti oħra fuq dan il-post} many {Uri # kumment ieħor fuq dan il-post} other {Uri # kumment ieħor fuq dan il-post}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Ara # kumment ieħor} two {Ara # kummenti oħra} few {Ara # kummenti oħra} many {Ara # kumment ieħor} other {Ara # kumment ieħor}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekonda} two {# sekondi} few {# sekondi} many {# sekonda} other {# sekonda}}"
 
@@ -422,13 +447,6 @@ msgstr "Żid man-notifiki eżistenti"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Żid view"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "S'issa żdiedu {0} sorsi; il-bqija ġejjin"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Ħassar il-kont tiegħek fuq is-server il-qadim"
 msgid "Deleted"
 msgstr "Tħassar"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Kopji mħassra: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Tħassar {field}"
@@ -1604,8 +1617,8 @@ msgstr "Ma rnexxiex jiżdied il-kont"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Ma rnexxiex jiżdied il-kumment. Erġa' pprova."
+msgid "Failed to add comment"
+msgstr "Ma rnexxiex jiżdied il-kumment"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Ma rnexxiex jiżdied is-sors tal-memorji"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Ma rnexxiex jiżdied ir-risposta. Erġa' pprova."
+msgid "Failed to add reply"
+msgstr "Ma rnexxiex tiżdied ir-risposta"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Ma rnexxiex jissejvja l-post"
 msgid "Failed to save prompt"
 msgstr "Ma rnexxiex jiġi ssejvjat il-prompt"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Ma rnexxiex tiġi ssejvjata r-reazzjoni. Erġa' pprova."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Ma rnexxiex jiġi aġġornat il-kumment"
 msgid "Failed to update credibility"
 msgstr "Ma rnexxiex tiġi aġġornata l-kredibbiltà"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Ma rnexxiex tiġi aġġornata r-reazzjoni"
@@ -1933,10 +1942,8 @@ msgstr "Ma rnexxiex jittella' l-attachment"
 msgid "feed"
 msgstr "feed"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Il-feed mhix disponibbli"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Feeds"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Inġabru {count} posts ġodda"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Importa l-kontijiet segwiti minn fajl"
 msgid "Import posts"
 msgstr "Importa l-posts"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Importati: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "S'issa importati: {0}; il-bqija ġejjin"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Qed jiġu importati {0} kontijiet segwiti; {1} miżjuda s'issa"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {Qed jiġi importat # kont segwit} two {Qed jiġu importati # kontijiet segwiti} few {Qed jiġu importati # kontijiet segwiti} many {Qed jiġu importati # kont segwit} other {Qed jiġu importati # kont segwit}}; {1, plural, one {# miżjud s’issa} two {# miżjuda s’issa} few {# miżjuda s’issa} many {# miżjuda s’issa} other {# miżjuda s’issa}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Numru"
 msgid "On"
 msgstr "Mixgħul"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "F'din il-ġurnata, {0} {1, plural, one {sena} two {snin} few {snin} many {sena} other {sena}} ilu · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Fuq din l-immaġni"
@@ -3272,6 +3259,10 @@ msgstr "Tirriżenja l-logħba?"
 msgid "Retry"
 msgstr "Erġa' pprova"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Erġa’ pprova ttella’ l-feeds"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Irrevoka"
@@ -3661,24 +3652,11 @@ msgstr "Issottometti tweġiba"
 msgid "Subscribe"
 msgstr "Abbona"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Abbona biex tirċievi aġġornamenti"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Abbona biex tirċievi aġġornamenti minn dan il-feed"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Abbonat"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Feed abbonat"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Il-kamera diġà qed tintuża"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "It-talba għall-kamera ma twiġbitx"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Il-feed ippubblika {0} posts hemmhekk. Jibqgħu sakemm ma tħassarhomx."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Ma rnexxiex jirridrettja għal-login. Jekk jogħġbok erġa' pprova."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Ma rnexxiex jissinkronizza mas-servizz tal-feeds. Qed turi data cached."
+msgid "Unable to sync with the feeds service"
+msgstr "Ma rnexxiex jissinkronizza mas-servizz tal-feeds"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Thumbnail tal-vidjo"
 msgid "Video viewer: {0}"
 msgstr "Viewer tal-vidjo: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Ara {remaining} kummenti aktar"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Sena"
 msgid "Yes"
 msgstr "Iva"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

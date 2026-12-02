@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# αποτέλεσμα} other {# αποτελέσματ
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# επιλεγμένο} other {# επιλεγμένα}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {πριν από # χρόνο σήμερα} other {πριν από # χρόνια σήμερα}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# ένθετο} other {+# ένθετα}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Προστέθηκε # πηγή μέχρι στιγμής· οι υπόλοιπες ακολουθούν} other {Προστέθηκαν # πηγές μέχρι στιγμής· οι υπόλοιπες ακολουθούν}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Προστέθηκε # πηγή} other {Προστέθηκαν # πηγές}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ημέρες"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Διαγράφηκε # αντίγραφο} other {Διαγράφηκαν # αντίγραφα}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} ώρες"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Εισήχθη # ανάρτηση μέχρι στιγμής· οι υπόλοιπες ακολουθούν} other {Εισήχθησαν # αναρτήσεις μέχρι στιγμής· οι υπόλοιπες ακολουθούν}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} λεπτά"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Εισήχθη # ανάρτηση} other {Εισήχθησαν # αναρτήσεις}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Η ροή δημοσίευσε εκεί # ανάρτηση. Παραμένει εκτός αν τη διαγράψετε.} other {Η ροή δημοσίευσε εκεί # αναρτήσεις. Παραμένουν εκτός αν τις διαγράψετε.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#λ} other {#λ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#εβδ} other {#εβδ}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Ανακτήθηκε # νέα ανάρτηση} other {Ανακτήθηκαν # νέες αναρτήσεις}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Η πηγή προστέθηκε (εισήχθη # δημοσίευση)} other {Η πηγή προστέθηκε (εισήχθησαν # δημοσιεύσεις)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# ημέρα} other {# ημέρες}}"
 
@@ -182,11 +203,11 @@ msgstr "Όνομα {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} έως {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# ώρα} other {# ώρες}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# λεπτό} other {# λεπτά}}"
 
@@ -198,7 +219,11 @@ msgstr "Ο/Η {opponentName} πρότεινε ισοπαλία"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Εμφάνιση # ακόμη σχολίου σε αυτή την ανάρτηση} other {Εμφάνιση # ακόμη σχολίων σε αυτή την ανάρτηση}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Προβολή # ακόμη σχολίου} other {Προβολή # ακόμη σχολίων}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# δευτερόλεπτο} other {# δευτερόλεπτα}}"
 
@@ -422,13 +447,6 @@ msgstr "Προσθήκη σε υπάρχουσες ειδοποιήσεις"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Προσθήκη προβολής"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Προστέθηκαν {0} πηγές μέχρι στιγμής· οι υπόλοιπες ακολουθούν"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Διαγράψτε τον λογαριασμό σας στον παλι�
 msgid "Deleted"
 msgstr "Διαγράφηκε"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Διαγράφηκαν {0} αντίγραφα"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Διαγράφηκε {field}"
@@ -1604,8 +1617,8 @@ msgstr "Αποτυχία προσθήκης λογαριασμού"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Αποτυχία προσθήκης σχολίου. Δοκιμάστε ξανά."
+msgid "Failed to add comment"
+msgstr "Αποτυχία προσθήκης σχολίου"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Αποτυχία προσθήκης πηγής αναμνήσεων"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Αποτυχία προσθήκης απάντησης. Δοκιμάστε ξανά."
+msgid "Failed to add reply"
+msgstr "Αποτυχία προσθήκης απάντησης"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Η αποθήκευση της δημοσίευσης απέτυχε"
 msgid "Failed to save prompt"
 msgstr "Αποτυχία αποθήκευσης προτροπής"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Αποτυχία αποθήκευσης αντίδρασης. Δοκιμάστε ξανά."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Αποτυχία ενημέρωσης σχολίου"
 msgid "Failed to update credibility"
 msgstr "Αποτυχία ενημέρωσης αξιοπιστίας"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Αποτυχία ενημέρωσης αντίδρασης"
@@ -1933,10 +1942,8 @@ msgstr "Αποτυχία μεταφόρτωσης συνημμένου"
 msgid "feed"
 msgstr "ροή"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Η ροή δεν είναι διαθέσιμη"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Ροές"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Ανακτήθηκαν {count} νέες αναρτήσεις"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Εισαγωγή ακολουθούμενων από αρχείο"
 msgid "Import posts"
 msgstr "Εισαγωγή αναρτήσεων"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Εισήχθησαν {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Εισήχθησαν {0} μέχρι στιγμής· τα υπόλοιπα ακολουθούν"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Εισαγωγή {0} ακολουθούμενων, {1} προστέθηκαν μέχρι στιγμής"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Εισαγωγή {0, plural, one {# ακολουθούμενου} other {# ακολουθούμενων}}· {1, plural, one {# προστέθηκε μέχρι στιγμής} other {# προστέθηκαν μέχρι στιγμής}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Αριθμός"
 msgid "On"
 msgstr "Ενεργό"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Αυτή τη μέρα πριν από {0} {1, plural, one {χρόνο} other {χρόνια}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Σε αυτή την εικόνα"
@@ -3272,6 +3259,10 @@ msgstr "Παραίτηση από το παιχνίδι;"
 msgid "Retry"
 msgstr "Δοκιμή ξανά"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Επανάληψη φόρτωσης ροών"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Ανάκληση"
@@ -3661,24 +3652,11 @@ msgstr "Υποβολή απάντησης"
 msgid "Subscribe"
 msgstr "Εγγραφή"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Εγγραφείτε για να λαμβάνετε ενημερώσεις"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Εγγραφείτε για να λαμβάνετε ενημερώσεις από αυτή τη ροή"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Εγγεγραμμένος"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Εγγεγραμμένη ροή"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Η κάμερα χρησιμοποιείται ήδη"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Το αίτημα κάμερας δεν απαντήθηκε"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Η ροή δημοσίευσε εκεί {0} αναρτήσεις. Παραμένουν εκτός αν τις διαγράψετε."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Δεν ήταν δυνατή η ανακατεύθυνση στη σύνδεση. Δοκιμάστε ξανά."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Αδύνατος ο συγχρονισμός με την υπηρεσία ροών. Εμφάνιση δεδομένων από προσωρινή μνήμη."
+msgid "Unable to sync with the feeds service"
+msgstr "Αδύνατος ο συγχρονισμός με την υπηρεσία ροών"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Μικρογραφία βίντεο"
 msgid "Video viewer: {0}"
 msgstr "Προβολή βίντεο: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Προβολή {remaining} περισσότερων σχολίων"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Έτος"
 msgid "Yes"
 msgstr "Ναι"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

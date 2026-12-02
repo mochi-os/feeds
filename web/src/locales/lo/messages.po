@@ -100,6 +100,11 @@ msgstr "{0, plural, other {# ຜົນ}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, other {# ເລືອກແລ້ວ}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, other {# ປີກ່ອນ ໃນວັນນີ້}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, other {+# ຊັ້ນຍ່ອຍ}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, other {ເພີ່ມແລ້ວ # ແຫຼ່ງ; ສ່ວນທີ່ເຫຼືອຈະຕາມມາ}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {ເພີ່ມແລ້ວ # ແຫຼ່ງ} other {ເພີ່ມແລ້ວ # ແຫຼ່ງ}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ມື້"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, other {ລົບ # ສຳເນົາແລ້ວ}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} ຊົ່ວໂມງ"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, other {ນຳເຂົ້າແລ້ວ # ໂພສ; ສ່ວນທີ່ເຫຼືອຈະຕາມມາ}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} ນາທີ"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, other {ນຳເຂົ້າ # ໂພສແລ້ວ}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, other {ຟີດນີ້ໄດ້ເຜີຍແຜ່ # ໂພສຢູ່ທີ່ນັ້ນ. ພວກມັນຈະຍັງຢູ່ ເວັ້ນເສຍແຕ່ທ່ານຈະລົບອອກ.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#ນທ} other {#ນທ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ອທ} other {#ອທ}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, other {ດຶງ # ໂພສໃໝ່ມາແລ້ວ}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, other {ແຫຼ່ງຖືກເພີ່ມ (# ໂພສນຳເຂົ້າ)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, other {# ມື້}}"
 
@@ -182,11 +203,11 @@ msgstr "ຊື່ {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} ຫາ {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {# ຊົ່ວໂມງ}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {# ນາທີ}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} ສະເໜີສະເໝີ"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ສະແດງອີກ # ຄວາມເຫັນຕໍ່ໂພສນີ້} other {ສະແດງອີກ # ຄວາມເຫັນຕໍ່ໂພສນີ້}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, other {ເບິ່ງອີກ # ຄຳເຫັນ}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, other {# ວິນາທີ}}"
 
@@ -422,13 +447,6 @@ msgstr "ເພີ່ມໃສ່ການແຈ້ງເຕືອນທີ່ມ
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "ເພີ່ມມຸມມອງ"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ເພີ່ມແລ້ວ {0} ແຫຼ່ງ; ສ່ວນທີ່ເຫຼືອຈະຕາມມາ"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "ລຶບບັນຊີຂອງທ່ານໃນເຊີຟເວີ
 msgid "Deleted"
 msgstr "ລຶບແລ້ວ"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "ລົບ {0} ສຳເນົາແລ້ວ"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "ລຶບ {field} ແລ້ວ"
@@ -1604,8 +1617,8 @@ msgstr "ເພີ່ມບັນຊີລົ້ມເຫຼວ"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "ເພີ່ມຄຳເຫັນລົ້ມເຫຼວ. ກະລຸນາລອງໃໝ່."
+msgid "Failed to add comment"
+msgstr "ເພີ່ມຄຳເຫັນລົ້ມເຫຼວ"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "ເພີ່ມແຫຼ່ງຄວາມຊົງຈຳລົ້ມເ
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "ເພີ່ມຄຳຕອບລົ້ມເຫຼວ. ກະລຸນາລອງໃໝ່."
+msgid "Failed to add reply"
+msgstr "ເພີ່ມຄຳຕອບລົ້ມເຫຼວ"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "ບັນທຶກໂພສບໍ່ສຳເລັດ"
 msgid "Failed to save prompt"
 msgstr "ບັນທຶກພຣອມທ໌ລົ້ມເຫຼວ"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "ບັນທຶກປະຕິກິລິຍາລົ້ມເຫຼວ. ກະລຸນາລອງໃໝ່."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "ອັບເດດຄຳເຫັນລົ້ມເຫຼວ"
 msgid "Failed to update credibility"
 msgstr "ອັບເດດຄວາມໜ້າເຊື່ອຖືລົ້ມເຫຼວ"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "ອັບເດດປະຕິກິລິຍາລົ້ມເຫຼວ"
@@ -1933,10 +1942,8 @@ msgstr "ອັບໂຫຼດໄຟລ໌ແນບລົ້ມເຫຼວ"
 msgid "feed"
 msgstr "ຟີດ"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "ບໍ່ມີຟີດ"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "ຟີດ"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "ດຶງ {count} ໂພສໃໝ່ມາ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "ນຳເຂົ້າບັນຊີທີ່ຕິດຕາມຈາກ
 msgid "Import posts"
 msgstr "ນຳເຂົ້າໂພສ"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "ນຳເຂົ້າ {0} ແລ້ວ"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ນຳເຂົ້າແລ້ວ {0}; ສ່ວນທີ່ເຫຼືອຈະຕາມມາ"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "ກຳລັງນຳເຂົ້າ {0} ບັນຊີທີ່ຕິດຕາມ; ເພີ່ມແລ້ວ {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "ກຳລັງນຳເຂົ້າ {0, plural, other {# ບັນຊີທີ່ຕິດຕາມ}}; {1, plural, other {ເພີ່ມແລ້ວ #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "ໝາຍເລກ"
 msgid "On"
 msgstr "ເປີດ"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ໃນວັນນີ້, {0} {1, plural, other {ປີ}} ຜ່ານມາ · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ຕໍ່ຮູບນີ້"
@@ -3272,6 +3259,10 @@ msgstr "ຍອມແພ້ເກມ?"
 msgid "Retry"
 msgstr "ລອງໃໝ່"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "ລອງໂຫຼດຟີດໃໝ່"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "ຖອນ"
@@ -3661,24 +3652,11 @@ msgstr "ສົ່ງການຕອບກັບ"
 msgid "Subscribe"
 msgstr "ສະໝັກສະມາຊິກ"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "ສະໝັກສະມາຊິກເພື່ອຮັບການອັບເດດ"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "ສະໝັກສະມາຊິກເພື່ອຮັບການອັບເດດຈາກຟີດນີ້"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "ສະໝັກສະມາຊິກແລ້ວ"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "ຟີດທີ່ສະໝັກສະມາຊິກແລ້ວ"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "ກ້ອງກຳລັງຖືກໃຊ້ຢູ່ແລ້ວ"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "ຄຳຮ້ອງຂໍກ້ອງບໍ່ໄດ້ຮັບການຕອບ"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "ຟີດນີ້ໄດ້ເຜີຍແຜ່ {0} ໂພສຢູ່ທີ່ນັ້ນ. ພວກມັນຈະຍັງຢູ່ ເວັ້ນເສຍແຕ່ທ່ານຈະລົບອອກ."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "ບໍ່ສາມາດປ່ຽນເສັ້ນທາງໄປຫາການເຂົ້າສູ່ລະບົບ. ກະລຸນາລອງອີກຄັ້ງ."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "ບໍ່ສາມາດຊິງຄ໌ກັບບໍລິການ feeds. ກຳລັງສະແດງຂໍ້ມູນທີ່ cache ໄວ້."
+msgid "Unable to sync with the feeds service"
+msgstr "ບໍ່ສາມາດຊິງຄ໌ກັບບໍລິການຟີດໄດ້"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "ຮູບຫຍໍ້ວິດີໂອ"
 msgid "Video viewer: {0}"
 msgstr "ຕົວເບິ່ງວິດີໂອ: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "ເບິ່ງ {remaining} ຄຳເຫັນເພີ່ມເຕີມ"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "ປີ"
 msgid "Yes"
 msgstr "ແມ່ນ"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

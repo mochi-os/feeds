@@ -149,13 +149,11 @@ interface GetFeedParams {
   limit?: number
   before?: number
   cursor?: string // Where the page resumes, as the server's last page gave it
-  offset?: number // For relevance-sorted pagination
   server?: string // For remote feeds not stored locally
   sort?: string
   tag?: string
   unread?: string
   local?: string // '1': only a feed held here; one held elsewhere is not found
-  _t?: number // Cache buster
 }
 
 const getFeed = async (
@@ -169,13 +167,11 @@ const getFeed = async (
       limit: params?.limit?.toString(),
       before: params?.before?.toString(),
       cursor: params?.cursor,
-      offset: params?.offset?.toString(),
       server: params?.server,
       sort: params?.sort,
       tag: params?.tag,
       unread: params?.unread,
       local: params?.local,
-      _t: params?._t?.toString(),
     }),
   })
 
@@ -183,7 +179,7 @@ const getFeed = async (
 }
 
 // "All feeds" aggregate — posts merged across every subscribed feed in one
-// server query, paginated by the same before/offset cursors as a single feed.
+// server query, paginated by the same cursors as a single feed.
 const getAllFeeds = async (
   params?: GetFeedParams
 ): Promise<ViewFeedResponse> => {
@@ -194,11 +190,9 @@ const getAllFeeds = async (
       limit: params?.limit?.toString(),
       before: params?.before?.toString(),
       cursor: params?.cursor,
-      offset: params?.offset?.toString(),
       sort: params?.sort,
       tag: params?.tag,
       unread: params?.unread,
-      _t: params?._t?.toString(),
     }),
   })
 
@@ -850,8 +844,7 @@ interface GroupListResponse {
   groups: Group[]
 }
 
-// Search local users (via People app)
-// Uses requestHelpers for cross-app API call with absolute URL
+// Search local users: the feeds app's own action, which asks people.
 const searchUsers = async (query: string): Promise<UserSearchResponse> => {
   const formData = new URLSearchParams()
   formData.append('search', query)
@@ -882,8 +875,7 @@ const searchMembers = async (
   return result.data.members
 }
 
-// List groups (via People app)
-// Uses requestHelpers for cross-app API call with absolute URL
+// List groups: the feeds app's own action, which asks people.
 const listGroups = async (): Promise<GroupListResponse> => {
   return requestHelpers.get<GroupListResponse>(
     getAppRootEndpoint(endpoints.groups.list)

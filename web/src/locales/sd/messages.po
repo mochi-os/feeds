@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# نتيجو} other {# نتيجا}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# چونڊيل} other {# چونڊيل}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {اڄ کان # سال اڳ} other {اڄ کان # سال اڳ}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# ذيلي} other {+# ذيلي}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {اڃا تائين # ماخذ شامل ڪيو ويو؛ باقي پوءِ ايندا} other {اڃا تائين # ماخذ شامل ڪيا ويا؛ باقي پوءِ ايندا}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# ماخذ شامل ڪيو ويو} other {# ماخذ شامل ڪيا ويا}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ڏينهن"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# ڪاپي ختم ڪئي وئي} other {# ڪاپيون ختم ڪيون ويون}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} ڪلاڪ"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {اڃا تائين # پوسٽ درآمد ٿي؛ باقي پوءِ اينديون} other {اڃا تائين # پوسٽون درآمد ٿيون؛ باقي پوءِ اينديون}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} منٽ"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# پوسٽ درآمد ٿي} other {# پوسٽون درآمد ٿيون}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {فيڊ اتي # پوسٽ شايع ڪئي. اها تيستائين رهندي جيستائين اوهان ان کي ختم نه ڪريو.} other {فيڊ اتي # پوسٽون شايع ڪيون. اهي تيستائين رهنديون جيستائين اوهان انهن کي ختم نه ڪريو.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#م} other {#م}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ه} other {#ه}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# نئين پوسٽ حاصل ڪئي وئي} other {# نيون پوسٽون حاصل ڪيون ويون}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {ماخذ شامل ڪيو ويو (# پوسٽ درآمد ٿي)} other {ماخذ شامل ڪيو ويو (# پوسٽون درآمد ٿيون)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# ڏينھن} other {# ڏينھن}}"
 
@@ -182,11 +203,11 @@ msgstr "{entityLabel} جو نالو"
 msgid "{from} to {to}"
 msgstr "{from} کان {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# ڪلاڪ} other {# ڪلاڪ}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# منٽ} other {# منٽ}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} ڊرا جي پيشڪش ڪئي"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {هن پوسٽ تي # ٻيو تبصرو ڏيکاريو} other {هن پوسٽ تي # ٻيا تبصرا ڏيکاريو}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {# وڌيڪ تبصرو ڏسو} other {# وڌيڪ تبصرا ڏسو}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# سيڪنڊ} other {# سيڪنڊ}}"
 
@@ -422,13 +447,6 @@ msgstr "موجود اطلاعن ۾ شامل ڪريو"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "نظارو شامل ڪريو"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "اڃا تائين {0} ماخذ شامل ڪيا ويا؛ باقي پوءِ ايندا"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "پراڻي سرور تي پنهنجو اڪائونٽ ختم ڪريو"
 msgid "Deleted"
 msgstr "ختم ڪيو ويو"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} ڪاپيون ختم ڪيون ويون"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} ختم ڪيو ويو"
@@ -1604,8 +1617,8 @@ msgstr "اڪائونٽ شامل ڪرڻ ۾ ناڪام"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "تبصرو شامل ڪرڻ ۾ ناڪام. مهرباني ڪري ٻيهر ڪوشش ڪريو."
+msgid "Failed to add comment"
+msgstr "تبصرو شامل ڪرڻ ۾ ناڪام"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "يادن جو ذريعو شامل ڪرڻ ۾ ناڪام"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "جواب شامل ڪرڻ ۾ ناڪام. مهرباني ڪري ٻيهر ڪوشش ڪريو."
+msgid "Failed to add reply"
+msgstr "جواب شامل ڪرڻ ۾ ناڪام"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "پوسٽ محفوظ ڪرڻ ۾ ناڪامي"
 msgid "Failed to save prompt"
 msgstr "پرامپٽ محفوظ ڪرڻ ۾ ناڪام"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "ردعمل محفوظ ڪرڻ ۾ ناڪام. مهرباني ڪري ٻيهر ڪوشش ڪريو."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "تبصرو اپڊيٽ ڪرڻ ۾ ناڪام"
 msgid "Failed to update credibility"
 msgstr "اعتبار اپڊيٽ ڪرڻ ۾ ناڪام"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "ردعمل اپڊيٽ ڪرڻ ۾ ناڪام"
@@ -1933,10 +1942,8 @@ msgstr "ضميمو اپ لوڊ ڪرڻ ۾ ناڪام"
 msgid "feed"
 msgstr "فيڊ"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "فيڊ دستياب نه آهي"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "فيڊز"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} نيون پوسٽون حاصل ڪيون ويون"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "فائل مان فالو ڪيل اڪائونٽ درآمد ڪريو"
 msgid "Import posts"
 msgstr "پوسٽون درآمد ڪريو"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} درآمد ڪيا ويا"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "اڃا تائين {0} درآمد ڪيا ويا؛ باقي پوءِ ايندا"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "{0} فالو درآمد ٿي رهيا آهن؛ اڃا تائين {1} شامل ٿيا"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {# فالو درآمد ٿي رهيو آهي} other {# فالو درآمد ٿي رهيا آهن}}؛ اڃا تائين {1, plural, one {# شامل ٿيو} other {# شامل ٿيا}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "نمبر"
 msgid "On"
 msgstr "آن"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "هن ڏينهن، {0} {1, plural, one {سال} other {سال}} اڳ · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "هن تصوير تي"
@@ -3272,6 +3259,10 @@ msgstr "گيم هار مڃجي؟"
 msgid "Retry"
 msgstr "ٻيهر ڪوشش ڪريو"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "فيڊز لوڊ ڪرڻ جي ٻيهر ڪوشش ڪريو"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "رد ڪريو"
@@ -3661,24 +3652,11 @@ msgstr "جواب جمع ڪريو"
 msgid "Subscribe"
 msgstr "سبسڪرائب ڪريو"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "اپڊيٽس حاصل ڪرڻ لاءِ سبسڪرائب ڪريو"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "هن فيڊ کان اپڊيٽس حاصل ڪرڻ لاءِ سبسڪرائب ڪريو"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "سبسڪرائبڊ"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "سبسڪرائبڊ فيڊ"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "ڪئميرا اڳ ۾ ئي استعمال ۾ آهي"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "ڪئميرا درخواست جو جواب نه مليو"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "فيڊ اتي {0} پوسٽون شايع ڪيون. اهي تيستائين رهنديون جيستائين اوهان انهن کي ختم نه ڪريو."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "لاگ ان ڏانھن ريڊائريڪٽ ڪرڻ ۾ ناڪام. مھرباني ڪري ٻيھر ڪوشش ڪريو."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "فيڊز جي سروس سان سنڪ ڪرڻ ۾ ناڪام. ڪيش ڪيل ڊيٽا ڏيکاري رهيو آهي."
+msgid "Unable to sync with the feeds service"
+msgstr "فيڊز جي سروس سان سنڪ ڪرڻ ۾ ناڪام"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "وڊيو ٿمب نيل"
 msgid "Video viewer: {0}"
 msgstr "وڊيو ڏسڻ وارو: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "{remaining} وڌيڪ تبصرا ڏسو"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "سال"
 msgid "Yes"
 msgstr "ها"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

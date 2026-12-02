@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import type { FeedPost, SavedItem, SavedPostSnapshot } from '@/types'
-import { createSavedApi } from '@mochi/web'
+import { createAppClient, createSavedApi } from '@mochi/web'
 import endpoints from '@/api/endpoints'
 import { toDataResponse } from '@/api/feeds'
 
@@ -24,6 +24,10 @@ export function toSnapshot(post: FeedPost): SavedPostSnapshot {
     tags: post.tags,
     attachments: post.attachments,
     reactions: post.reactions,
+    warning: post.warning,
+    sensitive: post.sensitive,
+    visibility: post.visibility,
+    language: post.language,
   }
 }
 
@@ -35,3 +39,21 @@ export const savedApi = createSavedApi<FeedPost, SavedItem>({
   // unexpected shape against the call it came from before falling back.
   unwrap: (payload, context) => toDataResponse(payload, context).data,
 })
+
+const client = createAppClient({ appName: 'feeds' })
+
+/** Replaces the stored snapshot of a post already saved, so a copy saved
+ * before the snapshot carried a field shows it. Saves nothing: a post removed
+ * on another page stays removed, and `saved` says whether it is still saved. */
+export async function refreshSnapshot(
+  post: FeedPost
+): Promise<{ saved: boolean }> {
+  const response = await client.post<
+    { saved: boolean } | { data: { saved: boolean } },
+    { post: string; data: string }
+  >(endpoints.saved.refresh, {
+    post: post.id,
+    data: JSON.stringify(toSnapshot(post)),
+  })
+  return toDataResponse(response, 'saved refresh').data
+}

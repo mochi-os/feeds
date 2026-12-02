@@ -100,6 +100,11 @@ msgstr "{0, plural, one {# ผลลัพธ์} other {# ผลลัพธ์
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {เลือกแล้ว #} other {เลือกแล้ว #}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, other {# ปีก่อน ในวันนี้}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, other {+# ที่ซ้อนอยู่}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, other {เพิ่มแล้ว # แหล่งที่มา ส่วนที่เหลือจะตามมา}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {เพิ่ม # แหล่งที่มาแล้ว} other {เพิ่ม # แหล่งที่มาแล้ว}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} วัน"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, other {ลบ # สำเนาแล้ว}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} ชั่วโมง"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, other {นำเข้าแล้ว # โพสต์ ส่วนที่เหลือจะตามมา}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} นาที"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, other {นำเข้าแล้ว # โพสต์}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, other {ฟีดเผยแพร่ # โพสต์ที่นั่น โพสต์จะยังคงอยู่จนกว่าคุณจะลบ}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#น} other {#น}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#สัป} other {#สัป}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, other {ดึงโพสต์ใหม่ # รายการ}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, other {เพิ่มแหล่งที่มาแล้ว (นำเข้า # โพสต์)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, other {# วัน}}"
 
@@ -182,11 +203,11 @@ msgstr "ชื่อ {entityLabel}"
 msgid "{from} to {to}"
 msgstr "{from} ถึง {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {# ชั่วโมง}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {# นาที}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} เสนอเสมอ"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {แสดงความคิดเห็นอื่นอีก # รายการในโพสต์นี้} other {แสดงความคิดเห็นอื่นอีก # รายการในโพสต์นี้}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, other {ดูความคิดเห็นเพิ่มเติม # รายการ}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, other {# วินาที}}"
 
@@ -422,13 +447,6 @@ msgstr "เพิ่มไปยังการแจ้งเตือนที
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "เพิ่มมุมมอง"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "เพิ่มแล้ว {0} แหล่งที่มา ส่วนที่เหลือจะตามมา"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "ลบบัญชีของคุณบนเซิร์ฟเวอ
 msgid "Deleted"
 msgstr "ลบแล้ว"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "ลบ {0} สำเนาแล้ว"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "ลบ {field}"
@@ -1604,8 +1617,8 @@ msgstr "ไม่สามารถเพิ่มบัญชีได้"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "ไม่สามารถเพิ่มความคิดเห็นได้ กรุณาลองอีกครั้ง"
+msgid "Failed to add comment"
+msgstr "ไม่สามารถเพิ่มความคิดเห็นได้"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "ไม่สามารถเพิ่มแหล่งความท
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "ไม่สามารถเพิ่มการตอบกลับได้ กรุณาลองอีกครั้ง"
+msgid "Failed to add reply"
+msgstr "ไม่สามารถเพิ่มการตอบกลับได้"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "บันทึกโพสต์ไม่สำเร็จ"
 msgid "Failed to save prompt"
 msgstr "ไม่สามารถบันทึกพรอมต์ได้"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "ไม่สามารถบันทึกรีแอ็กชันได้ กรุณาลองอีกครั้ง"
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "ไม่สามารถอัปเดตความคิดเห
 msgid "Failed to update credibility"
 msgstr "ไม่สามารถอัปเดตความน่าเชื่อถือได้"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "ไม่สามารถอัปเดตรีแอ็กชันได้"
@@ -1933,10 +1942,8 @@ msgstr "ไม่สามารถอัปโหลดไฟล์แนบไ
 msgid "feed"
 msgstr "ฟีด"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "ฟีดไม่พร้อมใช้งาน"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "ฟีด"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "ดึงโพสต์ใหม่ {count} รายการ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "นำเข้าบัญชีที่ติดตามจากไ
 msgid "Import posts"
 msgstr "นำเข้าโพสต์"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "นำเข้าแล้ว {0} รายการ"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "นำเข้าแล้ว {0} รายการ ส่วนที่เหลือจะตามมา"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "กำลังนำเข้าบัญชีที่ติดตาม {0} รายการ เพิ่มแล้ว {1} รายการ"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "กำลังนำเข้าบัญชีที่ติดตาม {0, plural, other {# รายการ}} เพิ่มแล้ว {1, plural, other {# รายการ}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "หมายเลข"
 msgid "On"
 msgstr "เปิด"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ในวันนี้ เมื่อ {0} {1, plural, one {ปีที่แล้ว} other {ปีที่แล้ว}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ต่อรูปนี้"
@@ -3272,6 +3259,10 @@ msgstr "ยอมแพ้เกม?"
 msgid "Retry"
 msgstr "ลองอีกครั้ง"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "ลองโหลดฟีดอีกครั้ง"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "เพิกถอน"
@@ -3661,24 +3652,11 @@ msgstr "ส่งการตอบกลับ"
 msgid "Subscribe"
 msgstr "ติดตาม"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "สมัครรับข้อมูลเพื่อรับอัปเดต"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "สมัครรับข้อมูลเพื่อรับอัปเดตจากฟีดนี้"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "ติดตามแล้ว"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "ฟีดที่สมัครรับข้อมูล"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "กล้องกำลังถูกใช้งานอยู่แ
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "คำขอกล้องไม่ได้รับการตอบกลับ"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "ฟีดเผยแพร่ {0} โพสต์ที่นั่น โพสต์เหล่านั้นจะยังคงอยู่จนกว่าคุณจะลบ"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "ไม่สามารถเปลี่ยนเส้นทางไปยังการเข้าสู่ระบบได้ โปรดลองอีกครั้ง"
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "ไม่สามารถซิงค์กับบริการฟีด แสดงข้อมูลที่แคชไว้"
+msgid "Unable to sync with the feeds service"
+msgstr "ไม่สามารถซิงค์กับบริการฟีดได้"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "ภาพย่อวิดีโอ"
 msgid "Video viewer: {0}"
 msgstr "โปรแกรมดูวิดีโอ: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "ดูความคิดเห็นเพิ่มเติม {remaining} รายการ"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "ปี"
 msgid "Yes"
 msgstr "ใช่"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

@@ -46,6 +46,7 @@ import {
   moveItem,
   type ComposerItem,
   type Upload,
+  useDiscardGuard,
 } from '@mochi/web'
 import { X, MapPin, Plane, FilePlus2, Send, Vote } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
@@ -343,6 +344,41 @@ export function NewPostDialog({
     [submit]
   )
 
+  // Closing the dialog throws the draft away, so every way out of it - Escape,
+  // the close button, Cancel, a drag down on the mobile drawer - asks first
+  // when there is something to lose, and nothing closes it mid-send.
+  const { requestClose, discardDialog } = useDiscardGuard({
+    hasText: Boolean(
+      form.body.trim() ||
+        form.poll ||
+        form.data.checkin ||
+        form.data.travelling ||
+        form.features.warning?.trim()
+    ),
+    hasFiles: form.files.length > 0,
+    onDiscard: () => {
+      setForm((prev) => ({
+        ...prev,
+        body: '',
+        data: {},
+        files: [],
+        captions: {},
+        accounts: null,
+        features: {},
+        poll: null,
+      }))
+      setIsOpen(false)
+    },
+    locked: isSubmitting,
+  })
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      setIsOpen(true)
+      return
+    }
+    requestClose()
+  }
+
   const getPlacePickerTitle = () => {
     return placePickerMode === 'checkin' ? t`Check in` : t`Select location`
   }
@@ -351,7 +387,7 @@ export function NewPostDialog({
     <>
       <ResponsiveDialog
         open={isOpen}
-        onOpenChange={setIsOpen}
+        onOpenChange={handleOpenChange}
         shouldCloseOnInteractOutside={false}
       >
         {!hideTrigger && (
@@ -385,7 +421,7 @@ export function NewPostDialog({
             >
               {(feeds.length > 1 || showFeedSelector) && (
                 <div className='space-y-2'>
-                  <Label htmlFor='legacy-post-feed'>
+                  <Label htmlFor='new-post-feed'>
                     <Trans>Feed</Trans>
                   </Label>
                   <Select
@@ -399,7 +435,7 @@ export function NewPostDialog({
                     }
                   >
                     <SelectTrigger
-                      id='legacy-post-feed'
+                      id='new-post-feed'
                       className='w-full justify-between'
                     >
                       <SelectValue />
@@ -417,11 +453,11 @@ export function NewPostDialog({
                 </div>
               )}
               <div className='space-y-2'>
-                <Label htmlFor='legacy-post-body'>
+                <Label htmlFor='new-post-body'>
                   <Trans>Post content</Trans>
                 </Label>
                 <MentionTextarea
-                  id='legacy-post-body'
+                  id='new-post-body'
                   className='max-h-[50vh]'
                   rows={8}
                   placeholder={t`Markdown supported`}
@@ -438,7 +474,7 @@ export function NewPostDialog({
                 onChange={(features) =>
                   setForm((prev) => ({ ...prev, features }))
                 }
-                idPrefix='legacy-post'
+                idPrefix='new-post'
               />
 
               {form.poll && (
@@ -610,12 +646,13 @@ export function NewPostDialog({
                   }
                 />
 
-                {/* Hidden file input */}
+                {/* Hidden file input. It takes any file, as a drop and the
+                    edit form do: the size check and the server decide what
+                    is refused. */}
                 <input
                   ref={fileInputRef}
                   type='file'
                   multiple
-                  accept='image/*,video/*,.pdf,.doc,.docx,.txt,.md'
                   className='hidden'
                   onChange={handleFileChange}
                 />
@@ -662,6 +699,7 @@ export function NewPostDialog({
         onOpenChange={setTravellingPickerOpen}
         onSelect={handleTravellingSelect}
       />
+      {discardDialog}
     </>
   )
 }

@@ -253,20 +253,12 @@ export interface WaitingServer {
 export interface FeedSummary {
   id: string
   name: string
-  description: string
-  tags: string[]
-  owner: string
-  subscribers: number
   unreadPosts: number
-  lastActive: number
   isSubscribed: boolean
-  allowSearch?: boolean
   isOwner?: boolean
   fingerprint?: string
   server?: string // Server hostname for remote feeds discovered via URL
   privacy?: FeedPrivacy // public or private
-  read?: number
-  permissions?: FeedPermissions
   ai_mode?: string
   ai_account?: string
   sort?: string // Per-feed override; empty means use default

@@ -100,6 +100,11 @@ msgstr "{0, plural, one {Iziphumo #} other {Iziphumo #}}"
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ekhethiweyo} other {# ekhethiweyo}}"
 
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {kwiminyaka engu-# eyadlulayo namhlanje} other {kwiminyaka engu-# eyadlulayo namhlanje}}"
+
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
 msgid "{0, plural, one {+# nested} other {+# nested}}"
@@ -109,23 +114,35 @@ msgstr "{0, plural, one {+# efakiweyo} other {+# ezifakiweyo}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Kongezwe umthombo o-# ukuza kuthi ga ngoku; eminye iza kulandela} other {Kongezwe imithombo eyi-# ukuza kuthi ga ngoku; eminye iza kulandela}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Kongezwe umthombo o-#} other {Kongezwe imithombo eyi-#}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "iintsuku ezingu-{0}"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Kucinywe ikopi e-#} other {Kucinywe iikopi ezi-#}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "Iiyure ezi-{0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Kungeniswe iposti e-# ukuza kuthi ga ngoku; ezinye ziza kulandela} other {Kungeniswe iiposti ezi-# ukuza kuthi ga ngoku; ezinye ziza kulandela}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "Imizuzu eyi-{0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Kungeniswe iposti e-#} other {Kungeniswe iiposti ezi-#}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Ifidi ipapashe impapasho e-# apho. Iya kuhlala ikhona ngaphandle kokuba uyicime.} other {Ifidi ipapashe iimpapasho ezi-# apho. Ziya kuhlala zikhona ngaphandle kokuba uzicime.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +175,16 @@ msgstr "{count, plural, one {#mzu} other {#mzu}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#vk} other {#vk}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Kufunyenwe iposti entsha e-#} other {Kufunyenwe iiposti ezintsha ezi-#}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Umthombo wongezwe (kungeniswe umyalezo omnye)} other {Umthombo wongezwe (kungeniswe imiyalezo eyi-#)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {usuku olunye} other {iintsuku ezi-#}}"
 
@@ -182,11 +203,11 @@ msgstr "Igama le-{entityLabel}"
 msgid "{from} to {to}"
 msgstr "ukusuka ku-{from} ukuya ku-{to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {iyure enye} other {iiyure ezi-#}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {umzuzu omnye} other {imizuzu eyi-#}}"
 
@@ -198,7 +219,11 @@ msgstr "{opponentName} unike idrowu"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Bonisa olunye uluvo # kwesi sithuba} other {Bonisa ezinye izimvo # kwesi sithuba}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Bona isiphawuli esi-# esongezelelweyo} other {Bona iziphawuli ezi-# ezongezelelweyo}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {umzuzwana omnye} other {imizuzwana eyi-#}}"
 
@@ -422,13 +447,6 @@ msgstr "Yongeza kwizaziso ezikhoyo"
 #: ../../../lib/web/src/components/view-tabs.tsx
 msgid "Add view"
 msgstr "Yongeza imbono"
-
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Kongezwe imithombo eyi-{0} ukuza kuthi ga ngoku; eminye iza kulandela"
 
 #: src/features/feeds/constants.ts
 msgid "Agree"
@@ -1380,11 +1398,6 @@ msgstr "Cima i-akhawunti yakho kwiseva endala"
 msgid "Deleted"
 msgstr "Kucinyiwe"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Kucinywe iikopi ezi-{0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Kucinyiwe {field}"
@@ -1604,8 +1617,8 @@ msgstr "Ayiphumelelanga ukongeza iakhawunti"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Ayiphumelelanga ukongeza uluvo. Nceda zama kwakhona."
+msgid "Failed to add comment"
+msgstr "Ayiphumelelanga ukongeza uluvo"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
@@ -1613,8 +1626,8 @@ msgstr "Ayiphumelelanga ukongeza umthombo weenkumbulo"
 
 #: src/hooks/use-comment-actions.ts
 #: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Ayiphumelelanga ukongeza impendulo. Nceda zama kwakhona."
+msgid "Failed to add reply"
+msgstr "Ayiphumelelanga ukongeza impendulo"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1851,10 +1864,6 @@ msgstr "Akuphumelelanga ukugcina iposti"
 msgid "Failed to save prompt"
 msgstr "Ayiphumelelanga ukugcina isikhumbuzo"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Ayiphumelelanga ukugcina uvakalelo. Nceda zama kwakhona."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1911,8 +1920,8 @@ msgstr "Ayiphumelelanga ukuhlaziya uluvo"
 msgid "Failed to update credibility"
 msgstr "Ayiphumelelanga ukuhlaziya ukukholeleka"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Ayiphumelelanga ukuhlaziya uvakalelo"
@@ -1933,10 +1942,8 @@ msgstr "Ayiphumelelanga ukulayisha isiqhoboshelo"
 msgid "feed"
 msgstr "ifidi"
 
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,10 +1994,6 @@ msgstr "Ifidi ayifumaneki"
 #: src/features/feeds/pages/feeds-list-page.tsx
 msgid "Feeds"
 msgstr "Iifidi"
-
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Kufunyenwe {count} imiyalezo emitsha"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -2179,21 +2182,11 @@ msgstr "Ngenisa ii-akhawunti olandela zona kwifayile"
 msgid "Import posts"
 msgstr "Ngenisa iimpapasho"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Kungeniswe {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Kungeniswe {0} ukuza kuthi ga ngoku; okunye kuza kulandela"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Kungeniswa ii-akhawunti ezili-{0} olandela zona; sele kongezwe ezi-{1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Kungeniswa {0, plural, one {i-akhawunti e-# olandela yona} other {ii-akhawunti ezi-# olandela zona}}; sele {1, plural, one {kongezwe e-#} other {kongezwe ezi-#}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2735,12 +2728,6 @@ msgstr "Inombolo"
 msgid "On"
 msgstr "Ivuliwe"
 
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Ngalo mhla, kwiminyaka {0} {1, plural, one {edlulileyo} other {edlulileyo}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Kulo mfanekiso"
@@ -3272,6 +3259,10 @@ msgstr "Rhoxa kumdlalo?"
 msgid "Retry"
 msgstr "Zama kwakhona"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Zama kwakhona ukulayisha iifidi"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Susa"
@@ -3661,24 +3652,11 @@ msgstr "Ngenisa impendulo"
 msgid "Subscribe"
 msgstr "Rhuma"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Bhalisa ukufumana uhlaziyo"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Bhalisa ukufumana uhlaziyo kwesi sipili"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Kurhunyiwe"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Isipili esibhaliswe"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3790,11 +3768,6 @@ msgstr "Ikhamera sele isetyenziswa"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Isicelo sekhamera asiphendulwanga"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Ifidi ipapashe iimpapasho ezi-{0} apho. Ziya kuhlala zikhona ngaphandle kokuba uzicime."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3980,8 +3953,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Akukwazeki ukuthunyelwa kwindawo yokungena. Nceda uzame kwakhona."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Ayikwazi ukunxulumana neenkonzo zezipili. Kubonisa idatha egciniweyo."
+msgid "Unable to sync with the feeds service"
+msgstr "Ayikwazi ukuvumelanisa nenkonzo yeefidi"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4122,10 +4095,6 @@ msgstr "Umfanekiso omfutshane wevidiyo"
 msgid "Video viewer: {0}"
 msgstr "Umboniso wevidiyo: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Bona iziphawuli ezi-{remaining} ezongezelelweyo"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4205,8 +4174,6 @@ msgstr "Unyaka"
 msgid "Yes"
 msgstr "Ewe"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"
