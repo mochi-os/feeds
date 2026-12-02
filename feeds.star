@@ -1361,29 +1361,14 @@ def ai_tag_post(feed_id, post_id):
 	post = mochi.db.row("select id, body, data from posts where id=?", post_id)
 	if not post:
 		return
-	body = post["body"]
-	if len(body) < 20:
+	if len(post["body"]) < 20:
 		return
-	source_name = ""
-	link = ""
 	image = ""
 	if post.get("data"):
 		data = json.decode(post["data"], None) or {}
-		rss = data.get("rss", {})
-		source_name = rss.get("source", "")
-		link = rss.get("link", "")
-		image = rss.get("image", "")
-	text = post_prompt(post, 500)
-	# Surface the source publication and any linked domains so the AI can tag
-	# recognisable publishers (resolved via QID; unrecognised domains drop out)
-	domains = collect_domains(([link] if link else []) + extract_urls(body))
-	context = []
-	if source_name:
-		context.append("source: " + source_name)
-	if domains:
-		context.append("links: " + ", ".join(domains))
-	prefix = ("[" + " | ".join(context) + "] ") if context else ""
-	prompt = get_ai_prompt(feed_id, "new").replace("{{posts}}", "0. " + prefix + text)
+		image = data.get("rss", {}).get("image", "")
+	reading = post_reading(post)
+	prompt = get_ai_prompt(feed_id, "new").replace("{{posts}}", "0. " + reading)
 	result = mochi.ai.prompt(prompt, account=account)
 	if result["status"] != 200:
 		mochi.log.debug("ai_tag_post: AI call failed post=" + post_id + " status=" + str(result["status"]) + " text=" + str(result.get("text", ""))[:500])
@@ -1416,47 +1401,89 @@ def ai_tag_post(feed_id, post_id):
 	entities = entry.get("entities", [])
 	if not entities:
 		return
-	if ai_tag_entities(feed_id, post_id, entities, 0)[1]:
-		return "wait"
+	return ai_tag_entities(feed_id, post_id, entities, 0, mochi.crypto.hash.sha256(reading))[1] or None
+
+# post_reading is what the AI reads of a post to tag it: its text, after the
+# publication it came from and the domains it links to, so the AI can tag
+# recognisable publishers (resolved via QID; unrecognised domains drop out).
+def post_reading(post):
+	source_name = ""
+	link = ""
+	if post.get("data"):
+		data = json.decode(post["data"], None) or {}
+		rss = data.get("rss", {})
+		source_name = rss.get("source", "")
+		link = rss.get("link", "")
+	domains = collect_domains(([link] if link else []) + extract_urls(post["body"]))
+	context = []
+	if source_name:
+		context.append("source: " + source_name)
+	if domains:
+		context.append("links: " + ", ".join(domains))
+	prefix = ("[" + " | ".join(context) + "] ") if context else ""
+	return prefix + post_prompt(post, 500)
+
+# post_current reports whether a post still reads as it did to its tagging
+# pass (digest, of its post_reading). Its time of editing is no sign: a poll's
+# new counts change it, and two edits within a second share it.
+def post_current(post_id, digest):
+	post = mochi.db.row("select body, data from posts where id=?", post_id)
+	return post != None and mochi.crypto.hash.sha256(post_reading(post)) == digest
+
+# ai_tag_again books a post's tagging pass once more, when its text changed
+# while it was tagged, unless one already waits: an edit here books its own,
+# and one from elsewhere (a followed person's) does not.
+def ai_tag_again(feed_id, post_id):
+	for se in mochi.schedule.list():
+		if se.event == "schedule_ai_tag" and se.data.get("post") == post_id:
+			return
+	mochi.schedule.after("schedule_ai_tag", {"feed": feed_id, "post": post_id}, 0)
 
 # ai_tag_entities makes a post's tags of the entities the AI named, each
-# resolved to its Wikidata entity, and answers how many it made and whether
-# any wait. Those Wikidata does not answer for wait for a later step
+# resolved to its Wikidata entity, and answers how many it made and "wait"
+# if any wait, "stale" if the post's text changed since its pass read it
+# (digest), or "". Those Wikidata does not answer for wait for a later step
 # (schedule_ai_entities), which does not ask the AI again; since is when
 # Wikidata first did not answer for them, or 0.
-def ai_tag_entities(feed_id, post_id, entities, since):
-	inserted = 0
-	qid_dup = 0
+def ai_tag_entities(feed_id, post_id, entities, since, digest):
 	kept = []
 	names = []
-	# One batched broadcast for every tag added in this pass, not one per tag.
-	tag_updates = []
+	found = []
 	patient = not since or mochi.time.now() - since < WIKIDATA_PATIENCE
 	# Resolve each entity name to a Wikidata QID via search (ignore AI-provided QIDs)
 	for item in entities:
-		label = item["name"].lower()
 		names.append(item["name"])
 		results = mochi.qid.search(item["name"], "en")
 		if results == None and patient:
 			# Only this one waits: Wikidata may yet answer for the others.
 			kept.append(item)
 			continue
-		if not results:
-			continue
-		qid = results[0]["qid"]
+		if results:
+			found.append((item, results[0]["qid"]))
+	# The text changed while its entities were looked up: they are of the text
+	# before, so none is kept, and the post is tagged again.
+	if not post_current(post_id, digest):
+		ai_tag_again(feed_id, post_id)
+		return 0, "stale"
+	inserted = 0
+	qid_dup = 0
+	# One batched broadcast for every tag added in this pass, not one per tag.
+	tag_updates = []
+	for item, qid in found:
 		# Skip if this post already has a tag for this QID (different label, same entity)
 		if mochi.db.exists("select 1 from tags where object=? and qid=?", post_id, qid):
 			qid_dup += 1
 			continue
 		inserted += 1
 		tag_id = mochi.uid()
+		label = item["name"].lower()
 		mochi.db.execute(
 			"insert or ignore into tags (id, object, label, qid, relevance, source) values (?, ?, ?, ?, ?, 'ai')",
 			tag_id, post_id, label, qid, item["relevance"]
 		)
 		tag_updates.append({"id": tag_id, "object": post_id, "label": label, "qid": qid, "relevance": item["relevance"], "source": "ai"})
 	if kept:
-		ai_entities_keep(feed_id, post_id, kept, since or mochi.time.now())
+		ai_entities_keep(feed_id, post_id, kept, since or mochi.time.now(), digest)
 	elif inserted == 0 and qid_dup == 0:
 		mochi.log.debug("ai_tag_post: no QIDs resolved for any entity post=" + post_id + " names=" + str(names))
 
@@ -1465,7 +1492,7 @@ def ai_tag_entities(feed_id, post_id, entities, since):
 	# the event and miss the AI tags until they upgrade.
 	if tag_updates:
 		broadcast_event(feed_id, "tag/add/batch", {"items": tag_updates})
-	return inserted, bool(kept)
+	return inserted, "wait" if kept else ""
 
 # How many bytes of entities a step waiting on Wikidata carries: a scheduled
 # step's data holds at most 4 KB.
@@ -1475,7 +1502,7 @@ AI_ENTITIES_BYTES = 3000
 # Wikidata did not answer for, once it may have recovered. An entity whose
 # name is too long to carry is left out. The size is counted as core stores
 # the data, which writes each of < > & as six bytes.
-def ai_entities_keep(feed_id, post_id, entities, since):
+def ai_entities_keep(feed_id, post_id, entities, since, digest):
 	kept = []
 	size = 0
 	for item in entities:
@@ -1487,7 +1514,7 @@ def ai_entities_keep(feed_id, post_id, entities, since):
 		size += length
 		kept.append(entry)
 	if kept:
-		mochi.schedule.after("schedule_ai_entities", {"feed": feed_id, "post": post_id, "entities": kept, "since": since}, wikidata_wait(since))
+		mochi.schedule.after("schedule_ai_entities", {"feed": feed_id, "post": post_id, "entities": kept, "since": since, "digest": digest}, wikidata_wait(since))
 
 # ai_entities_cancel drops the steps waiting to make a post's AI tags, when
 # its text changes and it is tagged again: they hold what the AI named in the
@@ -1507,18 +1534,23 @@ def schedule_ai_entities(e):
 	post_id = e.data.get("post", "")
 	entities = e.data.get("entities")
 	since = e.data.get("since", 0)
+	digest = e.data.get("digest", "")
 	# A step's data comes back from JSON, its numbers as floats.
-	if not feed_id or not post_id or not listlike(entities) or type(since) not in ("int", "float"):
+	if not feed_id or not post_id or not listlike(entities) or type(since) not in ("int", "float") or type(digest) != "string":
 		return
 	if not mochi.db.exists("select 1 from posts where id=? and feed=?", post_id, feed_id):
 		return
 	valid = [{"name": x["name"], "relevance": int(x["relevance"])} for x in entities
 		if type(x) == "dict" and type(x.get("name")) == "string" and x.get("name") and type(x.get("relevance")) in ("int", "float")]
-	inserted, waiting = ai_tag_entities(feed_id, post_id, valid, int(since)) if valid else (0, False)
+	inserted, outcome = ai_tag_entities(feed_id, post_id, valid, int(since), digest) if valid else (0, "")
 	if inserted and e.user:
 		score_posts_for_viewer([post_id], e.user.identity.id)
-	# The post's story waited for these tags (schedule_ai_tag).
-	if not waiting:
+	# The post's story waited for these tags (schedule_ai_tag), but for one
+	# step only: one entity Wikidata goes on not answering for does not hold
+	# the post out of its story all day. A post is placed once (story_place),
+	# so the steps after leave it where it is. One whose text changed is
+	# placed by the pass that tags it again.
+	if outcome != "stale":
 		story_queue(feed_id, post_id)
 
 # Parse the tagging AI response: [{"index": N, "drop": bool, "entities": [{"name": "...", "relevance": N}]}]
@@ -1604,9 +1636,11 @@ def schedule_ai_tag(e):
 			score_posts_for_viewer([post_id], viewer_id)
 
 		# Place the post in a story now that its tags exist, or, while the
-		# AI's entities wait for Wikidata, once the step making their tags is
-		# done: a post is placed once, and with no tags it finds no story.
-		if outcome != "wait":
+		# AI's entities wait for Wikidata, once the step making their tags
+		# has run: a post is placed once, and with no tags it finds no story.
+		# One whose text changed while it was tagged is placed by the pass
+		# that tags it again.
+		if outcome not in ("wait", "stale"):
 			story_queue(feed_id, post_id)
 
 # story_queue queues a post of a feed that groups its posts into stories for
@@ -2668,6 +2702,12 @@ def database_upgrade(version):
 		# at 4 KB: a poll bringing many categorised items failed to book it.
 		categories_schema_create()
 
+	if version == 30:
+		# A subscriber's tag waiting for Wikidata is kept here, once per post
+		# and label, for one step per feed to make, rather than as a step of
+		# its own for each tag sent.
+		submissions_schema_create()
+
 # categories_schema_create lays the table of the categories a web feed's post
 # waits to have made tags (schedule_rss_tags): its labels as a JSON list (or,
 # once Wikidata has not answered for them, {"labels": [...], "since": time}),
@@ -2676,6 +2716,13 @@ def database_upgrade(version):
 def categories_schema_create():
 	mochi.db.execute("create table if not exists categories ( post text not null primary key, feed text not null, labels text not null, ai integer not null default 0 )")
 	mochi.db.execute("create index if not exists categories_feed on categories( feed )")
+
+# submissions_schema_create lays the table of the tags subscribers added that
+# wait for Wikidata to answer (schedule_tag_submit): one row a post, label and
+# subscriber who added it, with since when Wikidata has not answered for it.
+def submissions_schema_create():
+	mochi.db.execute("create table if not exists submissions ( post text not null, label text not null, feed text not null, author text not null, since integer not null, primary key ( post, label, author ) )")
+	mochi.db.execute("create index if not exists submissions_feed on submissions( feed )")
 
 # boosts_schema_create lays the table of the boosts from other networks of a
 # post the user's accounts published: one row a person, by their id there.
@@ -2742,6 +2789,7 @@ def database_create():
 	withheld_schema_create()
 	boosts_schema_create()
 	categories_schema_create()
+	submissions_schema_create()
 
 	# Posts waiting to be placed in a story, and the per-feed lock that lets one
 	# pass place them at a time.
@@ -5179,6 +5227,7 @@ def action_delete(a):
 	# Delete all feed data
 	mochi.db.execute("delete from tags where object in (select id from posts where feed=?)", feed_id)
 	mochi.db.execute("delete from categories where feed=?", feed_id)
+	mochi.db.execute("delete from submissions where feed=?", feed_id)
 	mochi.db.execute("delete from score_cache where feed=?", feed_id)
 	mochi.db.execute("delete from post_scores where post in (select id from posts where feed=?)", feed_id)
 	rss_tokens_revoke(feed_id)
@@ -7969,65 +8018,118 @@ def event_tag_add_submit(e):
 	feed_data = feed_by_id(user_id, e.header("to"))
 	if not feed_data:
 		return
-	tag_submit(feed_data, e.header("from"), e.content("post"), e.content("label"), 0)
+	tag_submit(feed_data, e.header("from"), e.content("post"), e.content("label"))
 
-# Scheduled step making a tag a subscriber added while Wikidata did not
-# answer, now that it may.
+# Scheduled step making the tags subscribers added to a feed's posts while
+# Wikidata did not answer (the submissions table), now that it may, within a
+# budget, one run per feed at a time as schedule_rss_tags runs. A tag it still
+# does not answer for waits for the next run.
 def schedule_tag_submit(e):
 	if e.source != "schedule" or not e.user:
 		return
-	since = e.data.get("since", 0)
-	# A step's data comes back from JSON, its numbers as floats.
-	if type(since) not in ("int", "float"):
+	feed_id = e.data.get("feed", "")
+	if not feed_id:
 		return
-	feed_data = feed_by_id(e.user.identity.id, e.data.get("feed", ""))
+	# Another run waits, and takes these tags.
+	if feed_id in submissions_waiting():
+		return
+	feed_data = feed_by_id(e.user.identity.id, feed_id)
 	if not feed_data:
+		mochi.db.execute("delete from submissions where feed=?", feed_id)
 		return
-	tag_submit(feed_data, e.data.get("sender", ""), e.data.get("post", ""), e.data.get("label", ""), int(since))
+	# Booked ahead of the work, so a run that dies part way is followed.
+	lease = mochi.schedule.after("schedule_tag_submit", {"feed": feed_id}, CATEGORY_LEASE)
+	deadline = mochi.time.now() + CATEGORY_BUDGET
+	unanswered = 0
+	# Each tag once, however many subscribers added it.
+	for row in mochi.db.rows("select post, label, min(since) as since from submissions where feed=? group by post, label order by min(rowid) limit ?", feed_id, CATEGORY_POSTS) or []:
+		if mochi.time.now() >= deadline:
+			break
+		# Only this tag waits: Wikidata may yet answer for the others.
+		if tag_drain(feed_data, row["post"], row["label"]):
+			since = int(row["since"])
+			unanswered = min(unanswered, since) if unanswered else since
+	mochi.schedule.cancel(lease.id)
+	if mochi.db.exists("select 1 from submissions where feed=?", feed_id) and feed_id not in submissions_waiting():
+		mochi.schedule.after("schedule_tag_submit", {"feed": feed_id}, wikidata_wait(unanswered) if unanswered else 5)
+
+# submissions_waiting answers the feeds a schedule_tag_submit run waits for.
+def submissions_waiting():
+	waiting = {}
+	for se in mochi.schedule.list():
+		if se.event == "schedule_tag_submit":
+			waiting[se.data.get("feed", "")] = True
+	return waiting
 
 # tag_submit makes the tag a subscriber (sender_id) added to a post of the
-# feed, answering any outcome but a new tag with what the feed holds. A tag
-# Wikidata does not answer for waits for a later step rather than being
-# refused, which would take it back from the subscriber; since is when
-# Wikidata first did not answer for it, or 0.
-def tag_submit(feed_data, sender_id, post_id, label, since):
+# feed, answering any outcome but a new tag with what the feed holds. Each
+# waits in the submissions table until Wikidata answers for it (tag_drain):
+# refused, it would be taken back from the subscriber.
+def tag_submit(feed_data, sender_id, post_id, label):
 	feed_id = feed_data["id"]
 	if not post_id or not label:
 		return
 
 	# Verify post exists
-	post = mochi.db.row("select * from posts where id=? and feed=?", post_id, feed_id)
-	if not post:
-		return
-
-	# Verify sender is a subscriber, at the level that adds content: a tag is
-	# shared state every subscriber's copy shows.
-	sub_data = get_feed_subscriber(feed_data, sender_id)
-	if not sub_data:
+	if not mochi.db.exists("select 1 from posts where id=? and feed=?", post_id, feed_id):
 		return
 
 	label = validate_tag(label)
-	if not label:
+	if not label or not tag_allowed(feed_data, sender_id, post_id, label):
 		return
 
-	# The subscriber's copy already holds the tag: any outcome but a new tag
-	# here is answered with what this feed holds (tag_refuse).
-	if not check_event_access(sender_id, feed_id, "comment"):
-		tag_refuse(feed_id, sender_id, post_id, label)
-		return
+	mochi.db.execute("insert or ignore into submissions (post, label, feed, author, since) values (?, ?, ?, ?, ?)",
+		post_id, label, feed_id, sender_id, mochi.time.now())
+	# Booked whenever none waits, so no row is left without a run; a run books
+	# its own successor.
+	if tag_drain(feed_data, post_id, label) and feed_id not in submissions_waiting():
+		mochi.schedule.after("schedule_tag_submit", {"feed": feed_id}, WIKIDATA_RETRY)
 
-	# Deduplicate
-	existing = mochi.db.row("select id from tags where object=? and label=?", post_id, label)
-	if existing:
-		tag_refuse(feed_id, sender_id, post_id, label)
-		return
-
-	tag_id = mochi.uid()
+# tag_drain makes the tag of a label subscribers added to a post (its
+# submissions rows), answering each whose tag is not made, and answers True
+# while Wikidata does not answer for it, leaving them to wait until a day
+# after it first did not. The label is looked up before their rows are taken,
+# so one who takes it back meanwhile is not given it.
+def tag_drain(feed_data, post_id, label):
+	feed_id = feed_data["id"]
+	if not mochi.db.exists("select 1 from posts where id=? and feed=?", post_id, feed_id):
+		mochi.db.execute("delete from submissions where feed=? and post=?", feed_id, post_id)
+		return False
 	results = mochi.qid.search(label, "en")
-	if results == None and (not since or mochi.time.now() - since < WIKIDATA_PATIENCE):
-		since = since or mochi.time.now()
-		mochi.schedule.after("schedule_tag_submit", {"feed": feed_id, "sender": sender_id, "post": post_id, "label": label, "since": since}, wikidata_wait(since))
-		return
+	if results == None:
+		first = mochi.db.row("select min(since) as since from submissions where feed=? and post=? and label=?", feed_id, post_id, label)
+		if first and first["since"] != None and mochi.time.now() - first["since"] < WIKIDATA_PATIENCE:
+			return True
+	authors = []
+	for row in mochi.db.rows("select author from submissions where feed=? and post=? and label=? order by rowid", feed_id, post_id, label) or []:
+		if mochi.db.execute("delete from submissions where feed=? and post=? and label=? and author=?", feed_id, post_id, label, row["author"]):
+			authors.append(row["author"])
+	# Past a day, one Wikidata still does not answer for is given up as one
+	# with no match.
+	for author in authors:
+		if tag_allowed(feed_data, author, post_id, label):
+			tag_make(feed_data, author, post_id, label, results)
+	return False
+
+# tag_allowed answers whether a subscriber's tag of a label may be made on a
+# post: they subscribe at the level that adds content (a tag is shared state
+# every subscriber's copy shows), and the post holds no tag of the label.
+# Their copy already holds the tag, so one refused is answered with what this
+# feed holds (tag_refuse).
+def tag_allowed(feed_data, sender_id, post_id, label):
+	feed_id = feed_data["id"]
+	if not get_feed_subscriber(feed_data, sender_id):
+		return False
+	if not check_event_access(sender_id, feed_id, "comment") or mochi.db.exists("select 1 from tags where object=? and label=?", post_id, label):
+		tag_refuse(feed_id, sender_id, post_id, label)
+		return False
+	return True
+
+# tag_make makes a subscriber's tag of the Wikidata entity its label names
+# (results) and tells every subscriber, refusing one naming none or an entity
+# the post is tagged with already.
+def tag_make(feed_data, sender_id, post_id, label, results):
+	feed_id = feed_data["id"]
 	if not results:
 		tag_refuse(feed_id, sender_id, post_id, label)
 		return
@@ -8038,6 +8140,7 @@ def tag_submit(feed_data, sender_id, post_id, label, since):
 		tag_refuse(feed_id, sender_id, post_id, label)
 		return
 
+	tag_id = mochi.uid()
 	mochi.db.execute("insert into tags (id, object, label, qid, author) values (?, ?, ?, ?, ?)", tag_id, post_id, label, qid, sender_id)
 
 	# Broadcast to all subscribers
@@ -8077,6 +8180,10 @@ def event_tag_remove_submit(e):
 	if not canonical:
 		canonical = mochi.db.row("select id, label, author from tags where id=? and object=?", tag_id, post_id)
 	if not canonical:
+		# A tag of theirs still waiting for Wikidata is not made after all.
+		waiting = validate_tag(label)
+		if waiting:
+			mochi.db.execute("delete from submissions where post=? and label=? and author=?", post_id, waiting, sender_id)
 		return
 	canonical_id = canonical["id"]
 
@@ -9760,7 +9867,8 @@ def schedule_rss_tags(e):
 	lease = mochi.schedule.after("schedule_rss_tags", {"feed": feed_id}, CATEGORY_LEASE)
 	deadline = mochi.time.now() + CATEGORY_BUDGET
 	updates = []
-	unanswered = False
+	# When Wikidata first did not answer for the post this run stopped at.
+	unanswered = 0
 	for row in mochi.db.rows("select post, labels, ai from categories where feed=? order by rowid limit ?", feed_id, CATEGORY_POSTS) or []:
 		if mochi.time.now() >= deadline:
 			break
@@ -9805,9 +9913,9 @@ def schedule_rss_tags(e):
 			# categories, this one among them, go on to AI tagging and their
 			# sending now, their tags following when they are made; the rest
 			# of the queue waits for a later run.
-			categories_keep(post_id, feed_id, kept + rest, row["ai"], since or mochi.time.now())
+			unanswered = since or mochi.time.now()
+			categories_keep(post_id, feed_id, kept + rest, row["ai"], unanswered)
 			categories_release(feed_id)
-			unanswered = True
 			break
 		if rest:
 			categories_keep(post_id, feed_id, rest, row["ai"], since)
@@ -9818,7 +9926,8 @@ def schedule_rss_tags(e):
 	# the run waiting, and booked none, is then in the table.
 	mochi.schedule.cancel(lease.id)
 	if mochi.db.exists("select 1 from categories where feed=?", feed_id):
-		categories_book([feed_id], WIKIDATA_RETRY if unanswered else 5)
+		# Asked again as much later as Wikidata has been out, up to an hour.
+		categories_book([feed_id], wikidata_wait(unanswered) if unanswered else 5)
 	if not updates:
 		return
 	broadcast_event(feed_id, "tag/add/batch", {"items": updates})
