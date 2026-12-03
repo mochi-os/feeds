@@ -402,7 +402,7 @@ export function NewPostDialog({
             </Button>
           </ResponsiveDialogTrigger>
         )}
-        <ResponsiveDialogContent className='flex max-h-[90vh] flex-col sm:max-w-[640px]'>
+        <ResponsiveDialogContent className='flex max-h-[90vh] flex-col sm:max-w-[720px]'>
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle>
               <Trans>New post</Trans>
