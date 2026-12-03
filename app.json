@@ -58,7 +58,7 @@
 	"require": {"version": {"minimum": "2.0.19"}},
 
 	"database": {
-		"schema": 35,
+		"schema": 36,
 		"file": "feeds.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"}
@@ -205,6 +205,7 @@
 		"comment/edit": {"function": "event_comment_edit"},
 		"comment/edit/submit": {"function": "event_comment_edit_submit"},
 		"comment/copies": {"function": "event_comment_copies"},
+		"comment/move": {"function": "event_comment_move"},
 		"comment/delete": {"function": "event_comment_delete"},
 		"comment/delete/submit": {"function": "event_comment_delete_submit"},
 		"comment/react": {"function": "event_comment_reaction"},

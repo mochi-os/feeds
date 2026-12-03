@@ -2736,6 +2736,16 @@ def database_upgrade(version):
 		# A confirmation keeps the copy's own page, which a confirmed claim
 		# shows in place of the page the claim gave.
 		replies_schema_create()
+	if version == 36:
+		# The access notices feeds not held here raised are counted here,
+		# where the count lasts, rather than in the cache by the sender's peer.
+		notices_schema_create()
+
+# notices_schema_create lays the table of when each access notice of a feed
+# not held here was raised (access_granted_counted), kept for an hour.
+def notices_schema_create():
+	mochi.db.execute("create table if not exists notices ( created integer not null )")
+	mochi.db.execute("create index if not exists notices_created on notices( created )")
 
 # categories_schema_create lays the table of the categories a web feed's post
 # waits to have made tags (schedule_rss_tags): its labels as a JSON list (or,
@@ -2877,6 +2887,7 @@ def database_create():
 	features_schema_create()
 	bluesky_schema_create()
 	waiting_schema_create()
+	notices_schema_create()
 	mochi.db.execute("create index if not exists saved_user_created on saved( user, created )")
 
 	# Attachments now live in this database, owned by the shared library.
@@ -6442,29 +6453,35 @@ def event_comment_create(e): # feeds_comment_create_event
 	if not e.content("sync"):
 		notify_comment(feed_id, user_id, comment)
 
-# How many access notices the feeds of one server that are not held here may
-# raise in an hour: a server mints feeds, and grants in them, at will.
+# How many access notices feeds not held here may raise for the user in an
+# hour, whichever servers they are on: a server mints feeds, grants in them
+# and its peer id at will, so a count kept by any of them could be started
+# again by sending under a new one.
 ACCESS_GRANTED_LIMIT = 10
 
-# access_granted_counted(peer) -> whether another notice may be raised for a
-# feed not held here that peer's server sent, counting it: at most
-# ACCESS_GRANTED_LIMIT, the count starting again after an hour with none.
-def access_granted_counted(peer):
-	name = "access/granted/" + peer
-	age = mochi.cache.age(name)
-	held = str(mochi.cache.read(name) or "") if age != None and age < 3600 else ""
-	count = int(held) if mochi.text.valid(held, "natural") else 0
-	if count >= ACCESS_GRANTED_LIMIT:
+# access_granted_counted() -> whether another notice may be raised for a feed
+# not held here, counting it: at most ACCESS_GRANTED_LIMIT in any hour. The
+# count is kept in the user's own database (notices), where it lasts, and the
+# count and its new row are one transaction, so notices arriving together
+# cannot both take the last place.
+def access_granted_counted():
+	now = mochi.time.now()
+	tx = mochi.db.transaction()
+	tx.execute("delete from notices where created<=?", now - 3600)
+	held = tx.row("select count(*) as count from notices")
+	if held and held["count"] >= ACCESS_GRANTED_LIMIT:
+		tx.commit()
 		return False
-	mochi.cache.write(name, str(count + 1))
+	tx.execute("insert into notices (created) values (?)", now)
+	tx.commit()
 	return True
 
 # A feed's owner tells us they gave us access to it. Unsolicited, like a friend
 # invitation, since an invitee holds nothing of the feed yet; core
 # authenticates "from" to an entity the sender owns, and the level is pinned to
 # what access/set grants. The link opens the feed if we hold it, else discovery
-# with its share link, which offers to subscribe; one server's feeds not held
-# here raise ACCESS_GRANTED_LIMIT such notices an hour at most.
+# with its share link, which offers to subscribe; feeds not held here raise
+# ACCESS_GRANTED_LIMIT such notices an hour at most, from all servers together.
 def event_access_granted(e):
 	feed_id = e.header("from")
 	if not mochi.text.valid(feed_id, "entity"):
@@ -6480,7 +6497,7 @@ def event_access_granted(e):
 		name = feed_data["name"]
 		url = post_url(feed_id, "")
 	else:
-		if not access_granted_counted(e.header("peer") or "local"):
+		if not access_granted_counted():
 			return
 		url = "/feeds/find?link=mochi://" + e.header("peer") + "/" + feed_id
 	# Each grant its own event: the same level granted again later is news, a
@@ -7282,6 +7299,43 @@ def event_comment_copies(e):
 	if not comment or comment["subscriber"] == e.user.identity.id:
 		return
 	replies_store(comment_id, e.content("copies"))
+
+# A comment the feed's owner moved under another comment on the same post: an
+# answer to a comment from another network that turned out to be a copy of
+# one of ours, which the owner folds into ours (reply_fold), removing the copy
+# after its answers have moved, so they are not removed with it.
+def event_comment_move(e):
+	feed_data = feed_by_id(e.user.identity.id, e.header("from"))
+	if not feed_data:
+		return
+	comment_id = e.content("comment")
+	parent_id = e.content("parent")
+	if not mochi.text.valid(comment_id, "id") or not mochi.text.valid(parent_id, "id") or comment_id == parent_id:
+		return
+	comment = mochi.db.row("select post from comments where id=? and feed=?", comment_id, feed_data["id"])
+	parent = mochi.db.row("select post from comments where id=? and feed=?", parent_id, feed_data["id"])
+	if not comment or not parent or comment["post"] != parent["post"] or comment_under(parent_id, comment_id):
+		return
+	mochi.db.execute("update comments set parent=? where id=?", parent_id, comment_id)
+	mochi.db.commit.fire("comments", "update", comment_id)
+	set_post_updated(comment["post"])
+	set_feed_updated(feed_data["id"])
+
+# How deep a thread comment_under follows.
+COMMENT_DEPTH = 1000
+
+# comment_under(comment_id, ancestor) -> whether a comment is the ancestor or
+# answers it, however deeply; True too for a thread past COMMENT_DEPTH or one
+# that loops, which nothing may be moved within.
+def comment_under(comment_id, ancestor):
+	for _ in range(COMMENT_DEPTH):
+		if not comment_id:
+			return False
+		if comment_id == ancestor:
+			return True
+		row = mochi.db.row("select parent from comments where id=?", comment_id)
+		comment_id = row["parent"] if row else ""
+	return True
 
 # Handle comment delete event from feed owner (subscriber receiving delete)
 def event_comment_delete(e):
@@ -9049,6 +9103,10 @@ def event_comment_add(e):
 	if copies:
 		comment_event["copies"] = copies
 	broadcast_event(feed_id, "comment/create", comment_event, commenter_id)
+	# A copy confirmed already that was taken as a comment of its own before
+	# the claim came is folded into this one.
+	for c in copies:
+		reply_fold({"id": uid, "feed": feed_id, "post": post_id, "parent": parent_id}, c["remote"])
 	# A copy confirmed after the claims were read and before the comment went
 	# out was told ahead of it, to subscribers not yet holding the comment,
 	# who let it go: it is told again, now behind the comment.
@@ -13337,7 +13395,11 @@ def reply_confirm(note, actor):
 	if not remote or len(remote) > 2000 or not named:
 		return
 	comment, digest = named
-	if mochi.db.exists("select 1 from confirmations where remote=? and comment=?", remote, comment):
+	# Kept already, by its writer under the address their network gives them,
+	# it is the same Note again. One kept with no address, as a lookup that
+	# failed left it, is kept again, now with the address.
+	seen = mochi.db.row("select actor, address from confirmations where remote=? and comment=?", remote, comment)
+	if seen and seen["actor"] == actor and seen["address"]:
 		return
 	feed = ""
 	for f in mochi.db.rows("select id from feeds") or []:
@@ -13355,8 +13417,17 @@ def reply_confirm(note, actor):
 def confirmation_keep(remote, comment_id, digest, actor, address, page):
 	"""Keep that a copy confirms the comment it names, with who wrote it and
 	its own page, which then stands for the page of every claim naming it
-	(claim_page), in place of what the claim gave."""
-	mochi.db.execute("insert or ignore into confirmations (remote, comment, digest, created, actor, address, url) values (?, ?, ?, ?, ?, ?, ?)", remote, comment_id, digest, mochi.time.now(), actor, address, page)
+	(claim_page), in place of what the claim gave. What the copy says now
+	replaces what was kept of it, such as an address a lookup that failed
+	left empty, which would otherwise keep any claim under the address from
+	counting: every caller speaks for the copy's own host - a Note signed by
+	its writer, its id on their host (reply_confirm, reply_arrived), or the
+	copy as its network gives it (reply_check) - which says who wrote it
+	however often it is asked, so a later word is as good as the first, and
+	a claim still counts only under the address of whoever that host says
+	wrote it (reply_claimed). When it was first kept stands, for the copy
+	no claim names to be let go by."""
+	mochi.db.execute("insert into confirmations (remote, comment, digest, created, actor, address, url) values (?, ?, ?, ?, ?, ?, ?) on conflict ( remote, comment ) do update set digest=excluded.digest, actor=excluded.actor, address=excluded.address, url=excluded.url", remote, comment_id, digest, mochi.time.now(), actor, address, page)
 	mochi.db.execute("update replies set url=? where comment=? and remote=? and account=''", claim_page(comment_id, remote, page), comment_id, remote)
 
 def reply_vouch(feed_id, comment_id, remote):
@@ -13364,20 +13435,61 @@ def reply_vouch(feed_id, comment_id, remote):
 	that the copy has confirmed (reply_claimed): the owner holds a claimed
 	copy back until then (event_comment_add), and speaks for it once it is
 	confirmed. The commenter's own server keeps it already, by its own
-	account."""
-	comment = mochi.db.row("select id, feed, post, subscriber from comments where id=? and feed=?", comment_id, feed_id)
+	account. A comment the copy was taken as before then is folded into
+	the comment first (reply_fold)."""
+	comment = mochi.db.row("select id, feed, post, parent, subscriber from comments where id=? and feed=?", comment_id, feed_id)
 	if not comment:
 		return
 	copies = [{"address": r["address"], "network": r["network"], "remote": r["remote"], "url": r["url"]}
 		for r in mochi.db.rows("select comment, address, network, remote, url from replies where comment=? and remote=? and account=''", comment_id, remote) if reply_claimed(r, comment)]
 	if copies:
+		reply_fold(comment, remote)
 		broadcast_event(feed_id, "comment/copies", {"comment": comment_id, "post": comment["post"], "copies": copies}, comment["subscriber"])
 
+def reply_fold(comment, remote):
+	"""Fold into a comment on a feed of the user's own the comment from
+	another network that the copy its claim names, now confirmed, was taken
+	as before then (fediverse_created, linked_comment): the copy's own id on
+	the comment's post, by whoever the confirmation says wrote it. What
+	answers it moves under the comment, here and for the subscribers
+	(event_comment_move), its reactions and the likes the user's accounts
+	sent of it pass to the comment, keeping one of each person's where both
+	hold one, and it is removed, as the comment is the copy's."""
+	if not owned(comment["feed"]):
+		return
+	seen = mochi.db.row("select actor from confirmations where remote=? and comment=?", remote, comment["id"])
+	if not seen or not seen["actor"]:
+		return
+	for taken in mochi.db.rows("select id, post from comments where feed=? and post=? and remote=? and subscriber=? and account!='' and id!=?", comment["feed"], comment["post"], remote, seen["actor"], comment["id"]):
+		# A copy the comment answers, however deeply, holds the comment
+		# itself, which nothing may be moved under.
+		if comment_under(comment["id"], taken["id"]):
+			continue
+		children = [row["id"] for row in mochi.db.rows("select id from comments where parent=?", taken["id"])]
+		mochi.db.execute("update comments set parent=? where parent=?", comment["id"], taken["id"])
+		for child in children:
+			mochi.db.commit.fire("comments", "update", child)
+		moved = mochi.db.rows("select subscriber, name, reaction from reactions where comment=? and subscriber not in (select subscriber from reactions where comment=?)", taken["id"], comment["id"])
+		mochi.db.execute("update or ignore reactions set comment=? where comment=?", comment["id"], taken["id"])
+		mochi.db.execute("update or ignore likes set object=? where object=?", comment["id"], taken["id"])
+		mochi.db.execute("delete from likes where object=?", taken["id"])
+		delete_comment_tree(taken["id"])
+		for child in children:
+			broadcast_event(comment["feed"], "comment/move", {"comment": child, "post": comment["post"], "parent": comment["id"]}, "")
+		broadcast_event(comment["feed"], "comment/delete", {"comment": taken["id"], "post": comment["post"]}, "")
+		broadcast_websocket(comment["feed"], {"type": "comment/delete", "feed": comment["feed"], "post": comment["post"], "comment": taken["id"], "sender": seen["actor"]})
+		for r in moved:
+			broadcast_event(comment["feed"], "comment/react", {"feed": comment["feed"], "post": comment["post"], "comment": comment["id"], "subscriber": r["subscriber"], "name": r["name"], "reaction": r["reaction"]}, "")
+		set_post_updated(comment["post"])
+		set_feed_updated(comment["feed"])
+		mochi.log.info("Feeds folded comment %s into comment %s, whose copy %s it was", taken["id"], comment["id"], remote)
+
 # How long after a claim is kept that its copy is read from its network,
-# where no Note has confirmed it by then (schedule_reply_check); how long a
-# booked check waits to run before it is given up and no longer counts
-# against its commenter; and how many checks one commenter's claims may hold
-# waiting at once.
+# where no Note has confirmed it by then (schedule_reply_check); how long
+# after its booking a claim's checks may run, read again while a read settles
+# nothing, before they are given up and it no longer counts against its
+# commenter; and how many checks one commenter's claims may hold waiting at
+# once.
 CHECK_DELAY = 60
 CHECK_WAIT = 900
 CHECKS_MAXIMUM = 10
@@ -13406,16 +13518,30 @@ def reply_book(comment_id, commenter, claims):
 		if mochi.db.execute("update replies set booked=? where comment=? and address=? and account='' and booked=0", now, comment_id, c["address"]):
 			mochi.schedule.after("schedule_reply_check", {"comment": comment_id, "address": c["address"]}, CHECK_DELAY)
 
-def reply_reader(network):
-	"""The account of the user's a copy on a network is read through: on
-	Bluesky a Bluesky account; on the fediverse a hosted account, which reads
-	it as its server gives it, else a linked Mastodon account, which finds it
-	through its own server. None where the user has none."""
+def reply_reader(network, places=[], marked=False):
+	"""The account of the user's a copy on a network is read through. A
+	Note naming its comment (marked), as a hosted account's reply does, is
+	read through a hosted account, which reads it as its server gives it,
+	with what it names. Any other through the account holding the first of
+	the places the comment answers there that an account of the user's
+	holds, whose own ids there the copy then answers by (reply_answers);
+	where none does, on Bluesky a Bluesky account, and on the fediverse a
+	hosted account, else a linked Mastodon account, which finds it through
+	its own server. None where the user has none."""
 	accounts = publish_accounts()
 	if network == "bluesky":
 		found = [acc for acc in accounts if acc["type"] == "bluesky"]
 	else:
-		found = [acc for acc in accounts if hosted_fediverse(acc)] + [acc for acc in accounts if acc["type"] == "mastodon"]
+		hosted = [acc for acc in accounts if hosted_fediverse(acc)]
+		if marked and hosted:
+			return hosted[0]
+		found = hosted + [acc for acc in accounts if acc["type"] == "mastodon"]
+	for place in places:
+		if reply_network(place["network"]) != network:
+			continue
+		for acc in found:
+			if acc["id"] == place.get("account"):
+				return acc
 	return found[0] if found else None
 
 def reply_readable(network, remote):
@@ -13430,37 +13556,56 @@ def reply_readable(network, remote):
 def schedule_reply_check(e):
 	"""A claim no copy has confirmed, booked by reply_book: the copy it names
 	is read from its network, here and never in a handler of what arrives,
-	once, and confirms the claim where it is by the person the claim's
-	address names, answers what the comment answers as this server holds it,
-	and names this comment, and its feed where it names one, or, as a
-	Bluesky post or a linked Mastodon account's status naming none may, says
-	what the comment says (reply_check). A confirmed claim keeps the copy's
-	own page, and is then told to the feed's subscribers (reply_vouch). A
+	and confirms the claim where it is by the person the claim's address
+	names, answers what the comment answers as this server holds it, and
+	names this comment, and its feed where it names one, or, as a Bluesky
+	post or a linked Mastodon account's status naming none may, says what
+	the comment says (reply_check). A confirmed claim keeps the copy's own
+	page, and is then told to the feed's subscribers (reply_vouch).
+	A claim is marked checked once a check settles it: confirmed, or the
+	copy read and found not to bear it out. Each check first books the next,
+	after as long again as the claim has waited, where that falls within
+	CHECK_WAIT of the claim's booking, so a read that fails, even one that
+	ends the check, leaves the claim to be read again; a check that settles
+	the claim lets its next go. The claim counts as waiting against its
+	commenter's checks (reply_book) for as long as it may be read again. A
 	check that waited past CHECK_WAIT is given up."""
 	if e.source != "schedule":
 		return
 	comment_id = str(e.data.get("comment", "") or "")
 	address = str(e.data.get("address", "") or "")
 	claim = mochi.db.row("select * from replies where comment=? and address=? and account=''", comment_id, address)
-	if not claim or claim["checked"] or claim["booked"] < mochi.time.now() - CHECK_WAIT:
+	now = mochi.time.now()
+	if not claim or claim["checked"] or claim["booked"] < now - CHECK_WAIT:
 		return
 	comment = mochi.db.row("select * from comments where id=?", comment_id)
 	if comment and owned(comment["feed"]) and not reply_claimed(claim, comment):
-		reply_check(claim, comment)
+		delay = max(CHECK_DELAY, now - claim["booked"])
+		after = None
+		if now + delay <= claim["booked"] + CHECK_WAIT:
+			after = mochi.schedule.after("schedule_reply_check", {"comment": comment_id, "address": address}, delay)
+		if not reply_check(claim, comment):
+			return
+		if after:
+			after.cancel()
 	mochi.db.execute("update replies set checked=? where comment=? and address=? and account=''", mochi.time.now(), comment_id, address)
 
 def reply_check(claim, comment):
 	"""Read a claimed copy and confirm the claim where the copy bears it out
-	(schedule_reply_check). A copy naming a comment confirms it only by
-	naming this comment and its feed. One naming none confirms it by saying
-	what the comment says (reply_said), where the claim is of a copy that
-	may name none: a status a linked Mastodon account made, which carries no
-	field of ours, whichever account reads it, and a Bluesky post an app
-	wrote; a Note this server's peers make names its comment always."""
+	(schedule_reply_check, reply_bears), read through the account the copy
+	is best read by (reply_reader). Answers whether that settled the claim:
+	confirmed, or the copy read and found not to bear it out. A copy not
+	read, through no account or from a network that did not give it, settles
+	nothing, nor does one whose writer's address its network did not give
+	where all else bears the claim out, since the address may yet name them."""
 	network = reply_network(claim["network"])
-	acc = reply_reader(network)
-	if not acc or not reply_readable(network, claim["remote"]):
-		return
+	if not reply_readable(network, claim["remote"]):
+		return True
+	places = reply_places(comment["post"], comment.get("parent", "") or "")
+	acc = reply_reader(network, places, claim["network"] == "fediverse")
+	if not acc:
+		mochi.log.info("Feeds has no account to read the copy %s claimed for comment %s through", claim["remote"], comment["id"])
+		return False
 	if network == "bluesky":
 		copy = bluesky_read(acc, claim["remote"])
 	elif hosted_fediverse(acc):
@@ -13469,26 +13614,82 @@ def reply_check(claim, comment):
 		copy = mastodon_read(acc, claim["remote"])
 	if not copy:
 		mochi.log.info("Feeds could not read the copy %s claimed for comment %s", claim["remote"], comment["id"])
-		return
-	digest = reply_digest(comment["feed"], comment["id"])
+		return False
+	if not copy["address"] and claim["address"] != copy["author"]:
+		if not reply_bears(claim, comment, dict(copy, address=claim["address"]), places, True):
+			return True
+		mochi.log.info("Feeds not yet confirming the copy %s claimed for comment %s: no address was given for %s", claim["remote"], comment["id"], copy["author"])
+		return False
+	if not reply_bears(claim, comment, copy, places, True):
+		return True
+	confirmation_keep(claim["remote"], comment["id"], reply_digest(comment["feed"], comment["id"]), copy["author"], copy["address"], copy["url"])
+	reply_vouch(comment["feed"], comment["id"], claim["remote"])
+	return True
+
+def reply_bears(claim, comment, copy, places, resolve):
+	"""Whether a claimed copy, as read from its network (reply_check) or as
+	it arrived (reply_arrived), bears out the claim: it is by the person the
+	claim's address names, answers one of the places the comment answers
+	(reply_answers, looking places up only where resolve allows), and names
+	this comment and its feed, or, naming none, says what the comment says
+	(reply_said). A copy may name none where the claim is of a status a
+	linked Mastodon account made, which carries no field of ours, or of a
+	Bluesky post an app wrote, and where it was read through a Mastodon
+	account's server, which shows no field of ours whatever the copy names;
+	a Note this server's peers make, read as it is, names its comment
+	always. Says why where it does not."""
 	if copy["comment"] == None and copy["digest"] == None:
-		if claim["network"] not in ("mastodon", "bluesky"):
+		if claim["network"] not in ("mastodon", "bluesky") and not copy["local"]:
 			mochi.log.info("Feeds not confirming the copy %s claimed for comment %s: it names no comment", claim["remote"], comment["id"])
-			return
+			return False
 		if not reply_said(copy["text"], comment["body"] or ""):
 			mochi.log.info("Feeds not confirming the copy %s claimed for comment %s: it says something else", claim["remote"], comment["id"])
-			return
-	elif copy["comment"] != comment["id"] or copy["digest"] != None and copy["digest"] != digest:
+			return False
+	elif copy["comment"] != comment["id"] or copy["digest"] != None and copy["digest"] != reply_digest(comment["feed"], comment["id"]):
 		mochi.log.info("Feeds not confirming the copy %s claimed for comment %s: it does not name the comment and its feed", claim["remote"], comment["id"])
-		return
+		return False
 	if not reply_names(claim["address"], copy["author"], copy["address"]):
 		mochi.log.info("Feeds not confirming the copy %s claimed for comment %s: it is by %s, not %s", claim["remote"], comment["id"], copy["author"], claim["address"])
-		return
-	if not reply_answers(copy, reply_places(comment["post"], comment.get("parent", "") or "")):
+		return False
+	if not reply_answers(copy, places, resolve):
 		mochi.log.info("Feeds not confirming the copy %s claimed for comment %s: it answers something else", claim["remote"], comment["id"])
-		return
-	confirmation_keep(claim["remote"], comment["id"], digest, copy["author"], copy["address"], copy["url"])
-	reply_vouch(comment["feed"], comment["id"], claim["remote"])
+		return False
+	return True
+
+# How many claims naming a copy its arrival is tested against, the latest
+# first: any commenter could claim any copy, as often as it comments.
+ARRIVALS_TESTED = 10
+
+def reply_arrived(remote, made):
+	"""A copy arriving that an unconfirmed claim of a comment on a feed of
+	the user's own names, before the claim's check has confirmed it: a Note
+	delivered to a hosted account, signed by its writer with its id on
+	their host (fediverse_created), or a reply read from a linked account's
+	notifications (linked_comment). It is tested as the check would test it
+	(reply_bears), as it came: nothing is read from the network for it but
+	its writer's address, and no place is looked up. One bearing a claim
+	out confirms it, kept as the check would keep it, and is that comment's
+	copy rather than a comment of its own.
+	made makes the copy, so a Note no claim names costs no lookup of its
+	writer. Answers whether it confirmed a claim."""
+	if not remote:
+		return False
+	confirmed = False
+	copy = None
+	for claim in mochi.db.rows("select * from replies where (remote=? or uri=?) and account='' order by created desc limit ?", remote, remote, ARRIVALS_TESTED):
+		comment = mochi.db.row("select * from comments where id=?", claim["comment"])
+		if not comment or not owned(comment["feed"]) or reply_claimed(claim, comment):
+			continue
+		if copy == None:
+			copy = made() or {}
+		if not copy:
+			return False
+		if not reply_bears(claim, comment, copy, reply_places(comment["post"], comment.get("parent", "") or ""), False):
+			continue
+		confirmation_keep(claim["remote"], comment["id"], reply_digest(comment["feed"], comment["id"]), copy["author"], copy["address"], copy["url"])
+		reply_vouch(comment["feed"], comment["id"], claim["remote"])
+		confirmed = True
+	return confirmed
 
 # The characters that may open a word ahead of a mention (reply_words), and
 # the mark that ends a text cut to a network's limit (publish_excerpt).
@@ -13521,12 +13722,17 @@ def reply_said(text, body):
 		return words == whole
 	return words != "" and len(words) < len(whole) and whole.startswith(words)
 
-def reply_answers(copy, places):
-	"""Whether a copy read from its network answers one of the places its
-	comment answers, by an id this server holds the place by: its id there,
-	its id on the fediverse or its page, and for a status a linked Mastodon
-	account found, the id on that account's server of one of its own."""
+def reply_answers(copy, places, resolve):
+	"""Whether a copy answers one of the places its comment answers, by an
+	id this server holds the place by: its id there, its id on the fediverse
+	or its page. A status a linked Mastodon account found (local) answers by
+	an id on that account's server: a place the account holds by the id it
+	holds it by, and, where resolve allows, any other on the fediverse - the
+	original of a post, a copy another account made - by the id the
+	account's server finds it by (mastodon_status), each looked up once."""
 	answered = [a for a in copy["answers"] if a]
+	if not answered:
+		return False
 	for place in places:
 		if copy["local"]:
 			ids = [place["remote"]] if place["network"] == "mastodon" and place.get("account") == copy["account"] else []
@@ -13535,25 +13741,44 @@ def reply_answers(copy, places):
 		for id in ids:
 			if id and id in answered:
 				return True
+	if not copy["local"] or not resolve:
+		return False
+	looked = {}
+	for place in places:
+		if reply_network(place["network"]) != "fediverse" or place["network"] == "mastodon" and place.get("account") == copy["account"]:
+			continue
+		reference = place_id(place)
+		if not reference or reference in looked:
+			continue
+		looked[reference] = True
+		found = mastodon_status({"id": copy["account"]}, reference)
+		if found and found[0] in answered:
+			return True
 	return False
 
 def fediverse_read(acc, remote):
-	"""A copy on the fediverse as its server gives it to a hosted account: who
-	wrote it, by their id and address, on the host it is on, the id of what
-	it answers, the comment it names, None where it names none, which then
-	confirms no claim but a linked Mastodon account's status saying what the
-	comment says (reply_check): a reply someone else wrote, in reply to the
-	post and naming no comment, is not a comment's copy because a commenter
-	claims it under its writer's address. The feed it names, None where it
-	names none, as a Note from before replies named their feed does. What it
-	says as plain text, and its own page (copy_page). None where the server
-	does not give it."""
+	"""A copy on the fediverse as its server gives it to a hosted account
+	(note_copy). None where the server does not give it, or gives it as
+	another host's."""
 	note = mochi.account.object.read(acc["id"], remote)
 	if type(note) != "dict" or object_id_of(note) != remote:
 		return None
 	author = object_author(note.get("attributedTo"))
 	if not author or not mochi.text.valid(author, "author") or not same_host(remote, author):
 		return None
+	return note_copy(acc, note, author)
+
+def note_copy(acc, note, author):
+	"""A Note as a copy a claim names (reply_bears), its author being who
+	wrote it on the host its id is on: who that is, by their id and address,
+	the id of what it answers, the comment it names, None where it names
+	none, which then confirms no claim but a linked Mastodon account's
+	status saying what the comment says: a reply someone else wrote, in
+	reply to the post and naming no comment, is not a comment's copy because
+	a commenter claims it under its writer's address. The feed it names,
+	None where it names none, as a Note from before replies named their
+	feed does. What it says as plain text, and its own page (copy_page)."""
+	remote = object_id_of(note)
 	person = mochi.account.resolve(author) or {}
 	marked = "mochi:comment" in note or "mochi:digest" in note
 	return {"author": author, "address": str(person.get("address", "") or ""), "answers": [object_id_of(note.get("inReplyTo"))],
@@ -13567,16 +13792,21 @@ def copy_text(content):
 
 def mastodon_read(acc, remote):
 	"""A copy on the fediverse as a linked Mastodon account's server finds it
-	by its id: who wrote it, by their id and address, the id on that server
-	of what it answers, what it says as plain text, which a status, naming no
-	comment, is told for the comment's by (reply_said), and its own page
-	(copy_page). None where the server does not find it."""
+	by its id (status_copy). None where the server does not find it."""
 	answer = mochi.account.request(acc["id"], "GET", "v2/search", query={"q": remote, "resolve": "true", "type": "statuses", "limit": "1"})
 	data = answer.get("data") if answer and type(answer.get("data")) == "dict" else {}
 	statuses = data.get("statuses") if listlike(data.get("statuses")) else []
 	status = statuses[0] if statuses and type(statuses[0]) == "dict" else {}
 	if str(status.get("uri", "") or "") != remote:
 		return None
+	return status_copy(acc, status, remote)
+
+def status_copy(acc, status, remote):
+	"""A status as a linked Mastodon account's server gives it, as a copy a
+	claim names (reply_bears): who wrote it, by their id and address, the id
+	on that server of what it answers, what it says as plain text, which a
+	status, naming no comment, is told for the comment's by (reply_said),
+	and its own page (copy_page)."""
 	author = status.get("account") if type(status.get("account")) == "dict" else {}
 	acct = str(author.get("acct", "") or "")
 	server = str(acc.get("server", "") or "").split("://")[-1].split("/")[0]
@@ -13586,20 +13816,28 @@ def mastodon_read(acc, remote):
 		"local": True, "account": acc["id"], "comment": None, "digest": None, "text": copy_text(status.get("content")), "url": copy_page(status.get("url"), remote)}
 
 def bluesky_read(acc, remote):
-	"""A post on Bluesky as the index gives it through an account: who wrote
-	it, by their DID and handle, what it answers, the comment and the digest
-	of the feed its record names (reply_record), both None where it names
-	neither, as a post an app wrote or someone else's names none, and the
-	digest empty where it names only the comment, its text, and its page on
-	Bluesky by its DID and record key. None where the index does not give
-	it, or gives it as another's."""
+	"""A post on Bluesky as the index gives it through an account
+	(record_copy). None where the index does not give it, or gives it as
+	another's."""
 	answer = mochi.account.request(acc["id"], "GET", "app.bsky.feed.getPosts", query={"uris": remote})
 	data = answer.get("data") if answer and type(answer.get("data")) == "dict" else {}
 	posts = data.get("posts") if listlike(data.get("posts")) else []
-	post = posts[0] if posts and type(posts[0]) == "dict" else {}
+	return record_copy(acc, posts[0] if posts and type(posts[0]) == "dict" else {}, remote)
+
+def record_copy(acc, post, remote):
+	"""A post on Bluesky as the index gives it, read (bluesky_read) or in a
+	notification (account_interaction), as a copy a claim names
+	(reply_bears): who wrote it, by their DID and handle, what it answers,
+	the comment and the digest of the feed its record names (reply_record),
+	both None where it names neither, as a post an app wrote or someone
+	else's names none, and the digest empty where it names only the
+	comment, its text, and its page on Bluesky by its DID and record key.
+	None where it is not the post remote names, by the account remote
+	names."""
 	author = post.get("author") if type(post.get("author")) == "dict" else {}
 	did = str(author.get("did", "") or "")
-	if str(post.get("uri", "") or "") != remote or did != remote.split("/")[2]:
+	parts = remote.split("/")
+	if len(parts) != 5 or str(post.get("uri", "") or "") != remote or did != parts[2]:
 		return None
 	handle = str(author.get("handle", "") or "")
 	record = post.get("record") if type(post.get("record")) == "dict" else {}
@@ -13877,10 +14115,15 @@ def fediverse_created(acc, actor, note):
 	# the comment, kept here as it arrives (reply_confirm, reply_claimed), and
 	# a status made through a linked Mastodon
 	# account, which names none, is known on the server that made it, which
-	# keeps it by that id as its own (reply_publish).
+	# keeps it by that id as its own (reply_publish). One a claim names that
+	# no copy has confirmed yet, as a status naming no comment, delivered
+	# within seconds while its check waits, is tested as it came, and is the
+	# comment's copy where it bears the claim out (reply_arrived).
 	reply_confirm(note, actor)
 	held, _ = fediverse_target(acc["id"], remote)
 	if held:
+		return
+	if reply_arrived(remote, lambda: note_copy(acc, note, actor)):
 		return
 	answered = object_id_of(note.get("inReplyTo"))
 	kind, target = fediverse_target(acc["id"], answered)
@@ -14029,7 +14272,7 @@ def account_interaction(acc, raw):
 			post, parent = linked_answered(acc, str(status.get("in_reply_to_id", "") or ""))
 			remote = str(status.get("uri", "") or status.get("url", "") or "")
 			if post and remote:
-				return linked_comment(acc, post, parent, actor, name, page, mochi.text.clean(str(status.get("content", "") or "")), "html", remote, status.get("created_at"))
+				return linked_comment(acc, post, parent, actor, name, page, mochi.text.clean(str(status.get("content", "") or "")), "html", remote, status.get("created_at"), lambda: status_copy(acc, status, remote))
 		elif kind == "favourite":
 			# Of a post's copy, or of a comment's reply.
 			target_kind, target = fediverse_target(acc["id"], str(status.get("id", "") or ""))
@@ -14055,7 +14298,7 @@ def account_interaction(acc, raw):
 			post, parent = linked_answered(acc, str(answered.get("uri", "") or "") if type(answered) == "dict" else "")
 			remote = str(raw.get("uri", "") or "")
 			if post and remote:
-				return linked_comment(acc, post, parent, actor, name, page, str(record.get("text", "") or ""), "text", remote, record.get("createdAt"))
+				return linked_comment(acc, post, parent, actor, name, page, str(record.get("text", "") or ""), "text", remote, record.get("createdAt"), lambda: record_copy(acc, raw, remote))
 		elif reason == "like":
 			# Of a post's copy, or of a comment's reply.
 			target_kind, target = fediverse_target(acc["id"], str(raw.get("reasonSubject", "") or ""))
@@ -14155,13 +14398,18 @@ def linked_answered(acc, remote):
 		return None, ""
 	return mochi.db.row("select * from posts where id=?", comment["post"]), comment["id"]
 
-def linked_comment(acc, post, parent, actor, name, page, body, format, remote, created):
+def linked_comment(acc, post, parent, actor, name, page, body, format, remote, created, made):
 	"""A reply read from a linked account's notifications as a comment on the
 	post, under the comment it answers where it answers one, once; the feed's
 	deny rules apply, since the account's own network admitted the reply.
-	True when the reply is on the post, now or from before."""
+	One a claim names that no copy has confirmed yet is tested as it came,
+	made by made, and is the comment's copy where it bears the claim out
+	(reply_arrived). True when the reply is on the post, now or from
+	before."""
 	held, _ = fediverse_target(acc["id"], remote)
 	if held:
+		return True
+	if reply_arrived(remote, made):
 		return True
 	# One on a comment of ours in another's feed is told as any reply is: only
 	# the feed's owner can take a comment to its subscribers. Where the feed's
