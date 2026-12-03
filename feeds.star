@@ -12039,7 +12039,9 @@ def ingest_account_item(feed, source, acc, item, user_id):
 	Answers whether a post was made."""
 	if not item or not item["guid"] or not item["text"] and not item["image"]:
 		return False
-	if item["created"] and item["created"] <= number(source.get("since", 0)):
+	# Older than the source is before the second it was added: a post made
+	# in that same second is new to it.
+	if item["created"] and item["created"] < number(source.get("since", 0)):
 		return False
 	# Seen by any of the feed's sources, not only this one: a home timeline
 	# carries the account's own statuses, and two timelines can both follow
