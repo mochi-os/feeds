@@ -58,7 +58,7 @@
 	"require": {"version": {"minimum": "2.0.19"}},
 
 	"database": {
-		"schema": 36,
+		"schema": 37,
 		"file": "feeds.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"}
@@ -238,6 +238,7 @@
 		"view": {"function": "event_view"},
 		"attachment/fetch": {"function": "event_attachment_fetch"},
 		"access/granted": {"function": "event_access_granted"},
+		"access/relayed": {"function": "event_access_relayed"},
 		"mention/notify": {"function": "event_mention_notify"}
 	}
 }

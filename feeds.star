@@ -2740,6 +2740,11 @@ def database_upgrade(version):
 		# The access notices feeds not held here raised are counted here,
 		# where the count lasts, rather than in the cache by the sender's peer.
 		notices_schema_create()
+	if version == 37:
+		# A confirmation keeps whether its copy named the comment and its
+		# feed, which alone folds a comment the copy was taken as before
+		# (reply_fold). One kept before reads as not.
+		replies_schema_create()
 
 # notices_schema_create lays the table of when each access notice of a feed
 # not held here was raised (access_granted_counted), kept for an hour.
@@ -6184,14 +6189,33 @@ def action_access_set(a):
             subscriber_drop(feed["id"], subject)
 
     # Tell them, on their own server, so an invitee to a private feed can find
-    # it: it is not in the directory.
+    # it: it is not in the directory. Where they subscribe to another feed of
+    # the owner's, it is told through that feed too, which their server
+    # holds, so it is told however many notices strangers have raised there
+    # (event_access_relayed); the two are one notice there.
     if news:
+        grant = {"level": level, "name": feed["name"], "grant": mochi.uid()}
         mochi.message.send(
             {"from": feed["id"], "to": subject, "service": "feeds", "event": "access/granted"},
-            {"level": level, "name": feed["name"], "grant": mochi.uid()}
+            grant
         )
+        relay = access_relay(feed["id"], subject)
+        if relay:
+            mochi.message.send(
+                {"from": relay, "to": subject, "service": "feeds", "event": "access/relayed"},
+                dict(grant, feed=feed["id"])
+            )
 
     return {"data": {"success": True}}
+
+# access_relay(feed_id, person) -> another feed of this user's own that the
+# person subscribes to, for a grant in the feed to be told through
+# (event_access_relayed), or None where they subscribe to none.
+def access_relay(feed_id, person):
+    for row in mochi.db.rows("select feed from subscribers where id=? and feed!=? limit 100", person, feed_id) or []:
+        if owned(row["feed"]):
+            return row["feed"]
+    return None
 
 # subscriber_drop takes a subscriber off a feed this user owns: the roster and
 # their reactions, the fan-out list, the replay record, and their own host's
@@ -6483,8 +6507,24 @@ def access_granted_counted():
 # with its share link, which offers to subscribe; feeds not held here raise
 # ACCESS_GRANTED_LIMIT such notices an hour at most, from all servers together.
 def event_access_granted(e):
-	feed_id = e.header("from")
-	if not mochi.text.valid(feed_id, "entity"):
+	access_granted_tell(e, e.header("from"), False)
+
+# The same grant told through another feed of its owner's that we hold
+# (access_relay): the owner is someone we subscribe to, and only their server
+# can send from that feed, so it is told past the limit strangers share, which
+# one server could otherwise fill to keep every other grant untold for the
+# hour. Through a feed we do not hold it is nobody's word for the feed it
+# names, and is dropped; the grant's own event is told as any is.
+def event_access_relayed(e):
+	if not feed_by_id(e.user.identity.id, e.header("from")):
+		return
+	access_granted_tell(e, e.content("feed"), True)
+
+# access_granted_tell(e, feed_id, related) raises the notice of a grant in a
+# feed: one we do not hold counts towards ACCESS_GRANTED_LIMIT unless its
+# owner is someone we subscribe to (related).
+def access_granted_tell(e, feed_id, related):
+	if type(feed_id) != "string" or not mochi.text.valid(feed_id, "entity"):
 		return
 	level = e.content("level")
 	if level not in ACCESS_LEVELS:
@@ -6497,7 +6537,7 @@ def event_access_granted(e):
 		name = feed_data["name"]
 		url = post_url(feed_id, "")
 	else:
-		if not access_granted_counted():
+		if not related and not access_granted_counted():
 			return
 		url = "/feeds/find?link=mochi://" + e.header("peer") + "/" + feed_id
 	# Each grant its own event: the same level granted again later is news, a
@@ -12812,7 +12852,9 @@ def replies_schema_create():
 	(schedule_reply_check). Beside them, the Notes that have reached an
 	account naming a comment, by the Note's id, and the copies a check read,
 	with the digest of the feed they name, who wrote them, by their id and
-	their address (reply_claimed), and the copy's own page (claim_page)."""
+	their address (reply_claimed), the copy's own page (claim_page), and
+	whether the copy named the comment and its feed (proven), which a copy
+	confirmed by its words alone does not (reply_fold)."""
 	mochi.db.execute("create table if not exists replies ( comment text not null, account text not null default '', address text not null, network text not null, remote text not null, url text not null default '', created integer not null, parent text not null default '', uri text not null default '', booked integer not null default 0, checked integer not null default 0, primary key ( comment, address ) )")
 	mochi.db.execute("create index if not exists replies_remote on replies( remote )")
 	columns = [c["name"] for c in mochi.db.table("replies")]
@@ -12823,11 +12865,13 @@ def replies_schema_create():
 	for column in ["booked", "checked"]:
 		if column not in columns:
 			mochi.db.execute("alter table replies add column " + column + " integer not null default 0")
-	mochi.db.execute("create table if not exists confirmations ( remote text not null, comment text not null, digest text not null default '', created integer not null, actor text not null default '', address text not null default '', url text not null default '', primary key ( remote, comment ) )")
+	mochi.db.execute("create table if not exists confirmations ( remote text not null, comment text not null, digest text not null default '', created integer not null, actor text not null default '', address text not null default '', url text not null default '', proven integer not null default 0, primary key ( remote, comment ) )")
 	columns = [c["name"] for c in mochi.db.table("confirmations")]
 	for column in ["actor", "address", "url"]:
 		if column not in columns:
 			mochi.db.execute("alter table confirmations add column " + column + " text not null default ''")
+	if "proven" not in columns:
+		mochi.db.execute("alter table confirmations add column proven integer not null default 0")
 	mochi.db.execute("create index if not exists confirmations_comment on confirmations( comment )")
 	mochi.db.execute("create index if not exists confirmations_created on confirmations( created )")
 	mochi.db.execute("create index if not exists replies_uri on replies( uri )")
@@ -13398,10 +13442,13 @@ def reply_confirm(note, actor):
 		return
 	comment, digest = named
 	# Kept already, by its writer under the address their network gives them,
-	# it is the same Note again. One kept with no address, as a lookup that
-	# failed left it, is kept again, now with the address.
-	seen = mochi.db.row("select actor, address from confirmations where remote=? and comment=?", remote, comment)
-	if seen and seen["actor"] == actor and seen["address"]:
+	# as a Note naming the comment, it is the same Note again. One kept with
+	# no address, as a lookup that failed left it, is kept again, and told
+	# again, only where something kept changes, such as the address a lookup
+	# now gives: a Note delivered again while the lookup still fails would
+	# otherwise tell the subscribers of its copy each time.
+	seen = mochi.db.row("select digest, actor, address, url, proven from confirmations where remote=? and comment=?", remote, comment)
+	if seen and seen["actor"] == actor and seen["address"] and seen["proven"]:
 		return
 	feed = ""
 	for f in mochi.db.rows("select id from feeds") or []:
@@ -13413,10 +13460,14 @@ def reply_confirm(note, actor):
 	now = mochi.time.now()
 	mochi.db.execute("delete from confirmations where rowid in (select c.rowid from confirmations c where c.created<? and not exists (select 1 from replies r where r.comment=c.comment and r.remote=c.remote) limit 100)", now - CONFIRMATION_WAIT)
 	person = mochi.account.resolve(actor) or {}
-	confirmation_keep(remote, comment, digest, actor, str(person.get("address", "") or ""), copy_page(note.get("url"), remote))
+	address = str(person.get("address", "") or "")
+	page = copy_page(note.get("url"), remote)
+	if seen and seen["digest"] == digest and seen["actor"] == actor and seen["address"] == address and seen["url"] == page and seen["proven"]:
+		return
+	confirmation_keep(remote, comment, digest, actor, address, page, True)
 	reply_vouch(feed, comment, remote)
 
-def confirmation_keep(remote, comment_id, digest, actor, address, page):
+def confirmation_keep(remote, comment_id, digest, actor, address, page, proven):
 	"""Keep that a copy confirms the comment it names, with who wrote it and
 	its own page, which then stands for the page of every claim naming it
 	(claim_page), in place of what the claim gave. What the copy says now
@@ -13427,9 +13478,12 @@ def confirmation_keep(remote, comment_id, digest, actor, address, page):
 	copy as its network gives it (reply_check) - which says who wrote it
 	however often it is asked, so a later word is as good as the first, and
 	a claim still counts only under the address of whoever that host says
-	wrote it (reply_claimed). When it was first kept stands, for the copy
-	no claim names to be let go by."""
-	mochi.db.execute("insert into confirmations (remote, comment, digest, created, actor, address, url) values (?, ?, ?, ?, ?, ?, ?) on conflict ( remote, comment ) do update set digest=excluded.digest, actor=excluded.actor, address=excluded.address, url=excluded.url", remote, comment_id, digest, mochi.time.now(), actor, address, page)
+	wrote it (reply_claimed). Whether the copy named the comment and its
+	feed (proven) is kept with it, as only that shows the claim's commenter
+	wrote the copy: one confirmed by its words alone may be anyone's copy of
+	them (reply_fold). When it was first kept stands, for the copy no claim
+	names to be let go by."""
+	mochi.db.execute("insert into confirmations (remote, comment, digest, created, actor, address, url, proven) values (?, ?, ?, ?, ?, ?, ?, ?) on conflict ( remote, comment ) do update set digest=excluded.digest, actor=excluded.actor, address=excluded.address, url=excluded.url, proven=excluded.proven", remote, comment_id, digest, mochi.time.now(), actor, address, page, 1 if proven else 0)
 	mochi.db.execute("update replies set url=? where comment=? and remote=? and account=''", claim_page(comment_id, remote, page), comment_id, remote)
 
 def reply_vouch(feed_id, comment_id, remote):
@@ -13456,11 +13510,17 @@ def reply_fold(comment, remote):
 	answers it moves under the comment, here and for the subscribers
 	(event_comment_move), its reactions and the likes the user's accounts
 	sent of it pass to the comment, keeping one of each person's where both
-	hold one, and it is removed, as the comment is the copy's."""
+	hold one, and it is removed, as the comment is the copy's. Only where
+	the copy named this comment and its feed (proven): one confirmed by
+	saying what the comment says shows only that the words match, and anyone
+	could comment with another's words to have that person's reply removed,
+	with its answers and its likes passed to them. Such a copy is told as the
+	comment's all the same (reply_vouch), and the comment it was taken as
+	stays."""
 	if not owned(comment["feed"]):
 		return
-	seen = mochi.db.row("select actor from confirmations where remote=? and comment=?", remote, comment["id"])
-	if not seen or not seen["actor"]:
+	seen = mochi.db.row("select actor, proven from confirmations where remote=? and comment=?", remote, comment["id"])
+	if not seen or not seen["actor"] or not seen["proven"]:
 		return
 	for taken in mochi.db.rows("select id, post from comments where feed=? and post=? and remote=? and subscriber=? and account!='' and id!=?", comment["feed"], comment["post"], remote, seen["actor"], comment["id"]):
 		# A copy the comment answers, however deeply, holds the comment
@@ -13624,9 +13684,15 @@ def reply_check(claim, comment):
 		return False
 	if not reply_bears(claim, comment, copy, places, True):
 		return True
-	confirmation_keep(claim["remote"], comment["id"], reply_digest(comment["feed"], comment["id"]), copy["author"], copy["address"], copy["url"])
+	confirmation_keep(claim["remote"], comment["id"], reply_digest(comment["feed"], comment["id"]), copy["author"], copy["address"], copy["url"], reply_proves(copy, comment))
 	reply_vouch(comment["feed"], comment["id"], claim["remote"])
 	return True
+
+def reply_proves(copy, comment):
+	"""Whether a copy bearing out a claim (reply_bears) names the comment and
+	the digest of its feed, as only a copy the commenter's own server made
+	does, rather than saying what the comment says alone (reply_said)."""
+	return copy["comment"] == comment["id"] and copy["digest"] == reply_digest(comment["feed"], comment["id"])
 
 def reply_bears(claim, comment, copy, places, resolve):
 	"""Whether a claimed copy, as read from its network (reply_check) or as
@@ -13688,7 +13754,7 @@ def reply_arrived(remote, made):
 			return False
 		if not reply_bears(claim, comment, copy, reply_places(comment["post"], comment.get("parent", "") or ""), False):
 			continue
-		confirmation_keep(claim["remote"], comment["id"], reply_digest(comment["feed"], comment["id"]), copy["author"], copy["address"], copy["url"])
+		confirmation_keep(claim["remote"], comment["id"], reply_digest(comment["feed"], comment["id"]), copy["author"], copy["address"], copy["url"], reply_proves(copy, comment))
 		reply_vouch(comment["feed"], comment["id"], claim["remote"])
 		confirmed = True
 	return confirmed
