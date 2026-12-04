@@ -51,7 +51,6 @@ vi.mock('@mochi/web', async (original) => ({
     </ul>
   ),
   isDomainEntityRouting: () => state.routed,
-  CommandMenu: () => <div data-testid='command-menu' />,
   MapTilesProvider: ({ children }: { children: ReactNode }) => children,
   onShellMessage: (listener: (message: Record<string, unknown>) => void) => {
     state.listeners.push(listener)
@@ -204,13 +203,5 @@ describe('feeds layout', () => {
     await act(async () => request.answer())
 
     await vi.waitFor(() => expect(feedsApi.view).toHaveBeenCalledTimes(2))
-  })
-
-  it('mounts the command menu itself, under the router it navigates with', async () => {
-    useFeedsStore.setState({ loaded: true })
-    show()
-    await act(async () => {})
-
-    expect(screen.getByTestId('command-menu')).toBeInTheDocument()
   })
 })

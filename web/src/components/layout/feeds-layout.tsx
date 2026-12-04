@@ -26,7 +26,6 @@ import { loadSaved } from '@/lib/saved'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
 import { useCreatePost } from '@/hooks/use-create-post'
 import { CreateFeedDialog } from '@/features/feeds/components/create-feed-dialog'
-import { FeedsCommandMenu } from './feeds-command-menu'
 
 // The new post dialog and what it brings load when it first opens, or once the
 // page has settled, not with every page: the layout imported it with every
@@ -190,8 +189,6 @@ function FeedsLayoutInner() {
         sidebarData={sidebarData}
         isLoadingSidebar={isLoading && feeds.length === 0}
       />
-      {/* Under the router, which the menu navigates with */}
-      <FeedsCommandMenu />
       {/* NewPostDialog at layout level so it's always available */}
       {newPost && dialogFeeds.length > 0 && (
         <newPost.NewPostDialog
