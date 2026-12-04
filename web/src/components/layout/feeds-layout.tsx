@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { APP_ROUTES } from '@/config/routes'
 import { useLingui } from '@lingui/react/macro'
 import {
@@ -14,6 +14,11 @@ import {
   naturalCompare,
   isDomainEntityRouting,
   useAuthStore,
+  connectionErrorMessage,
+  lazyPart,
+  toast,
+  useLazyPart,
+  usePreloadWhenIdle,
 } from '@mochi/web'
 import { Bookmark, Plus, RefreshCw, Rss, Search } from 'lucide-react'
 import { useFeedsStore } from '@/stores/feeds-store'
@@ -21,8 +26,14 @@ import { loadSaved } from '@/lib/saved'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
 import { useCreatePost } from '@/hooks/use-create-post'
 import { CreateFeedDialog } from '@/features/feeds/components/create-feed-dialog'
-import { NewPostDialog } from '@/features/feeds/components/new-post-dialog'
 import { FeedsCommandMenu } from './feeds-command-menu'
+
+// The new post dialog and what it brings load when it first opens, or once the
+// page has settled, not with every page: the layout imported it with every
+// page, though it only mounts once a feed's New post button opens it.
+const newPostDialog = lazyPart(
+  () => import('@/features/feeds/components/new-post-dialog')
+)
 
 function FeedsLayoutInner() {
   const { t } = useLingui()
@@ -93,6 +104,16 @@ function FeedsLayoutInner() {
 
   // Handle new post submission
   const { submit: handleNewPost, progress: createProgress } = useCreatePost()
+
+  usePreloadWhenIdle(newPostDialog)
+
+  // The dialog cannot open without its code. It stays closed and says why,
+  // and the next press asks again.
+  const newPostFailed = useCallback(() => {
+    closeNewPostDialog()
+    toast.error(connectionErrorMessage())
+  }, [closeNewPostDialog])
+  const newPost = useLazyPart(newPostDialog, newPostDialogOpen, newPostFailed)
 
   const sidebarData: SidebarData = useMemo(() => {
     // Show full feed navigation regardless of context
@@ -172,8 +193,8 @@ function FeedsLayoutInner() {
       {/* Under the router, which the menu navigates with */}
       <FeedsCommandMenu />
       {/* NewPostDialog at layout level so it's always available */}
-      {dialogFeeds.length > 0 && (
-        <NewPostDialog
+      {newPost && dialogFeeds.length > 0 && (
+        <newPost.NewPostDialog
           feeds={dialogFeeds}
           onSubmit={handleNewPost}
           progress={createProgress}
