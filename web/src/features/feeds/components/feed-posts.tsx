@@ -128,23 +128,35 @@ type EditingAttachment =
   | { kind: 'existing'; attachment: AttachmentData }
   | { kind: 'new'; file: File; previewUrl?: string }
 
+// A draft with no picks, one array so the box's held picks keep their identity.
+const NO_PICKS: MentionUser[] = []
+
 type FeedPostsProps = {
   posts: FeedPost[]
   commentDrafts: Record<string, string>
   onDraftChange: (postId: string, value: string) => void
+  /**
+   * The people picked in each post's comment draft, held with the draft so a
+   * draft left and come back to keeps them, and its mentions name them when
+   * it is sent. Absent: each box holds its own while it is open.
+   */
+  commentPicks?: Record<string, MentionUser[]>
+  onPicksChange?: (postId: string, picked: MentionUser[]) => void
   onAddComment: (
     feedId: string,
     postId: string,
     body?: string,
     files?: File[],
-    attachment?: string
+    attachment?: string,
+    mentions?: string[]
   ) => void | Promise<void>
   onReplyToComment: (
     feedId: string,
     postId: string,
     parentCommentId: string,
     body: string,
-    files?: File[]
+    files?: File[],
+    mentions?: string[]
   ) => void | Promise<void>
   onPostReaction: (
     feedId: string,
@@ -180,7 +192,8 @@ type FeedPostsProps = {
     postId: string,
     commentId: string,
     body: string,
-    originalBody: string
+    originalBody: string,
+    mentions?: string[]
   ) => void
   onDeleteComment?: (feedId: string, postId: string, commentId: string) => void
   onTagAdded?: (feedId: string, postId: string, label: string) => Promise<void>
@@ -271,7 +284,11 @@ export type PostCommentsListProps = {
   onCancelReply: () => void
   onReplyDraftChange: (value: string) => void
   onReplyFilesChange?: (count: number) => void
-  onSubmitReply: (commentId: string, files?: File[]) => void | Promise<void>
+  onSubmitReply: (
+    commentId: string,
+    files: File[] | undefined,
+    mentions: string[]
+  ) => void | Promise<void>
   /** Byte progress of an in-flight reply upload */
   progress?: Upload | null
   onReact: (commentId: string, reaction: ReactionId | '') => void
@@ -469,6 +486,8 @@ export function FeedPosts({
   posts,
   commentDrafts,
   onDraftChange,
+  commentPicks,
+  onPicksChange,
   onAddComment,
   onReplyToComment,
   onPostReaction,
@@ -555,8 +574,9 @@ export function FeedPosts({
       setCommentingOn(null)
       setCommentFileCount(0)
       onDraftChange(postId, '')
+      onPicksChange?.(postId, [])
     },
-    [onDraftChange]
+    [onDraftChange, onPicksChange]
   )
 
   // The user's hosted accounts on the fediverse and Bluesky, for boosting a
@@ -585,10 +605,16 @@ export function FeedPosts({
   // Rejects on failure so the box keeps its draft and files for Retry: the
   // comment was rolled back and the draft restored upstream.
   const submitComment = useCallback(
-    async (feedId: string, postId: string, body: string, files?: File[]) => {
+    async (
+      feedId: string,
+      postId: string,
+      body: string,
+      files: File[] | undefined,
+      mentions: string[]
+    ) => {
       setIsSubmittingComment(true)
       try {
-        await onAddComment(feedId, postId, body, files)
+        await onAddComment(feedId, postId, body, files, undefined, mentions)
         setCommentingOn(null)
       } finally {
         setIsSubmittingComment(false)
@@ -993,14 +1019,19 @@ export function FeedPosts({
     onReplyDraftChange: setReplyDraft,
     onReplyFilesChange: setReplyFileCount,
     progress: commentProgress,
-    onSubmitReply: async (commentId: string, files?: File[]) => {
+    onSubmitReply: async (
+      commentId: string,
+      files: File[] | undefined,
+      mentions: string[]
+    ) => {
       if (replyDraft.trim()) {
         await onReplyToComment(
           post.feedId,
           post.id,
           commentId,
           replyDraft.trim(),
-          files
+          files,
+          mentions
         )
         setReplyingTo(null)
         setReplyDraft('')
@@ -1009,7 +1040,7 @@ export function FeedPosts({
     onReact: (commentId: string, reaction: ReactionId | '') =>
       onCommentReaction(post.feedId, post.id, commentId, reaction),
     onEdit: onEditComment
-      ? (commentId: string, body: string) =>
+      ? (commentId: string, body: string, mentions?: string[]) =>
           onEditComment(
             post.feedId,
             post.id,
@@ -1019,7 +1050,8 @@ export function FeedPosts({
               getId: (c) => c.id,
               getText: (c) => c.body,
               getChildren: (c) => c.replies,
-            }) ?? ''
+            }) ?? '',
+            mentions
           )
       : undefined,
     onDelete: onDeleteComment
@@ -1759,13 +1791,14 @@ export function FeedPosts({
                               onAddComment={
                                 readOnly
                                   ? undefined
-                                  : (body, files, attachment) =>
+                                  : (body, files, attachment, mentions) =>
                                       onAddComment(
                                         post.feedId,
                                         post.id,
                                         body,
                                         files,
-                                        attachment
+                                        attachment,
+                                        mentions
                                       )
                               }
                             />
@@ -2121,8 +2154,26 @@ export function FeedPosts({
                     <CommentBox
                       value={commentDrafts[post.id] ?? ''}
                       onValueChange={(value) => onDraftChange(post.id, value)}
-                      onSubmit={(body, files) =>
-                        submitComment(post.feedId, post.id, body, files)
+                      // The draft's picks, held with it: switching to another
+                      // post and back keeps them, and the send names them.
+                      picked={
+                        onPicksChange
+                          ? (commentPicks?.[post.id] ?? NO_PICKS)
+                          : undefined
+                      }
+                      onPickedChange={
+                        onPicksChange
+                          ? (picked) => onPicksChange(post.id, picked)
+                          : undefined
+                      }
+                      onSubmit={(body, files, mentions) =>
+                        submitComment(
+                          post.feedId,
+                          post.id,
+                          body,
+                          files,
+                          mentions
+                        )
                       }
                       onClose={requestCloseCommentBox}
                       onFilesChange={setCommentFileCount}

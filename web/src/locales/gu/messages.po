@@ -51,6 +51,7 @@ msgstr "(તમે)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[સેટ નથી]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# વ્યક્તિ} other {# લોકો}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# પરિણામ} other {# પરિણામ}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -192,10 +193,6 @@ msgstr "{d, plural, one {# દિવસ} other {# દિવસ}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} થી {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} નામ"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -506,10 +503,6 @@ msgstr "બધાને વાંચ્યા તરીકે ચિહ્નિ
 msgid "Allow"
 msgstr "મંજૂરી આપો"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "કોઈપણને {entityLabel} શોધવાની મંજૂરી આપો"
-
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -531,6 +524,11 @@ msgstr "આ પર પણ પ્રકાશિત કરો"
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "આશ્ચર્યચકિત"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "અંબર"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -700,6 +698,11 @@ msgstr "બેનર અપડેટ કર્યું"
 msgid "Binary file not shown"
 msgstr "બાઈનરી ફાઇલ બતાવેલ નથી"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "કાળો"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -715,13 +718,16 @@ msgid "Block {author}?"
 msgstr "{author}ને બ્લૉક કરવા?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name}ને બ્લૉક કરો"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "{name}ને બ્લૉક કરવા છે?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "સભ્યને બ્લૉક કરો"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -742,6 +748,11 @@ msgstr "વિશ્વાસપાત્ર નથી તેવી લિંક
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "અવરોધે છે"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "વાદળી"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -907,9 +918,15 @@ msgstr "એક ખાતું પસંદ કરો"
 msgid "Choose language"
 msgstr "ભાષા પસંદ કરો"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "વર્ગ"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -918,7 +935,6 @@ msgstr "ભાષા પસંદ કરો"
 msgid "Clear"
 msgstr "સાફ કરો"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -948,13 +964,9 @@ msgstr "બંધ કરો"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "નેવિગેશન બંધ કરો"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "પેનલ બંધ કરો"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1092,10 +1104,6 @@ msgstr "સામગ્રી સુધારી નથી"
 msgid "Content warning"
 msgstr "સામગ્રી ચેતવણી"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "સંદર્ભ માહિતી અને વિગતો."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1220,16 +1228,13 @@ msgstr "તે ખાતા વડે ચકાસણી કરી શકાઈ 
 msgid "Create"
 msgstr "બનાવો"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} બનાવો"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "નવો ફીડ બનાવો"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "ફીડ બનાવો"
@@ -1265,14 +1270,15 @@ msgstr "વિશ્વસનીયતા"
 msgid "Credibility prompt"
 msgstr "વિશ્વસનીયતા પ્રોમ્પ્ટ"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "વર્તમાન સ્થાન"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "કસ્ટમ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "સ્યાન"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1414,10 +1420,6 @@ msgstr "ઊતરતો ક્રમ"
 msgid "Description"
 msgstr "વર્ણન"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "વિગતો પૅનલ"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1493,6 +1495,10 @@ msgstr "ડાઉનલોડ કરો"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "ડાઉનલોડ નિષ્ફળ"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "દ્વારા ડુપ્લિકેટ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1616,7 +1622,6 @@ msgid "Failed to add account"
 msgstr "એકાઉન્ટ ઉમેરવામાં નિષ્ફળ"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to add comment"
 msgstr "ટિપ્પણી ઉમેરવામાં નિષ્ફળ"
 
@@ -1625,7 +1630,6 @@ msgid "Failed to add memories source"
 msgstr "સ્મૃતિઓ સોર્સ ઉમેરવામાં નિષ્ફળ"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to add reply"
 msgstr "જવાબ ઉમેરવામાં નિષ્ફળ"
 
@@ -1667,6 +1671,10 @@ msgstr "કૉપિ કરવામાં નિષ્ફળ"
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Failed to create feed"
 msgstr "ફીડ બનાવવામાં નિષ્ફળ"
+
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "આઇટમ બનાવવામાં નિષ્ફળ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1922,7 +1930,6 @@ msgstr "વિશ્વસનીયતા અપડેટ કરવામાં 
 
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "રિએક્શન અપડેટ કરવામાં નિષ્ફળ"
 
@@ -1937,10 +1944,6 @@ msgstr "નિરીક્ષણ અપડેટ કરવામાં નિષ
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 msgid "Failed to upload attachment"
 msgstr "એટેચમેન્ટ અપલોડ કરવામાં નિષ્ફળ"
-
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "ફીડ"
 
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
@@ -2107,6 +2110,11 @@ msgstr "થીમમાંથી"
 msgid "Go back"
 msgstr "પાછા જાઓ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "લીલો"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "ગ્રુપ"
@@ -2124,6 +2132,10 @@ msgstr "જૂથ: {0}"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Hashtag"
 msgstr "હેશટેગ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "હેક્સ કોડ"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
@@ -2150,6 +2162,8 @@ msgid "Hot"
 msgstr "હૉટ"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "આઈડી"
 
@@ -2281,6 +2295,10 @@ msgstr "કમેન્ટ મૂકો"
 msgid "Leave empty to disable."
 msgstr "નિષ્ક્રિય કરવા માટે ખાલી રાખો."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "માત્ર અક્ષરો, અંકો, હાઇફન અને અંડરસ્કોર"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "ફક્ત અક્ષરો, અંકો, જગ્યાઓ, હાઇફન અને સ્લેશ"
@@ -2294,6 +2312,8 @@ msgid "Like"
 msgstr "પસંદ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "લિંક્સ"
@@ -2395,6 +2415,7 @@ msgid "Memories source added"
 msgstr "સ્મૃતિઓનો સ્ત્રોત ઉમેર્યો"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "મેનૂ"
 
@@ -2435,10 +2456,20 @@ msgstr "સોમવાર"
 msgid "Month"
 msgstr "મહિનો"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "વધુ ક્રિયાઓ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "વધુ વિકલ્પો"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "આમાં ખસેડો"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2473,6 +2504,7 @@ msgstr "મ્યૂટ કરેલ"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2655,6 +2687,7 @@ msgstr "કોઈ વ્યૂ નથી"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2724,10 +2757,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "ક્રમાંક"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "ચાલુ"
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "આ છબી પર"
@@ -2744,7 +2773,6 @@ msgstr "ક્રિયાઓ ખોલો"
 msgid "Open menu"
 msgstr "મેનૂ ખોલો"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "નેવિગેશન ખોલો"
@@ -2785,6 +2813,11 @@ msgstr "વિકલ્પ નામ"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "વિકલ્પો"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "નારંગી"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2846,6 +2879,11 @@ msgstr "છુપાવવાનો શબ્દસમૂહ"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "પોસ્ટ પિન કરો"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ગુલાબી"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2953,6 +2991,10 @@ msgid "Processing…"
 msgstr "પ્રક્રિયા થઈ રહી છે…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "પ્રોમ્પ્ટ ડિફૉલ્ટ પર રીસેટ થયો"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "પ્રોમ્પ્ટ સાચવ્યું"
 
@@ -3032,6 +3074,11 @@ msgstr "રેકોર્ડિંગ નિષ્ફળ ગયું. કૃ�
 msgid "Recording produced no audio"
 msgstr "રેકોર્ડિંગમાં કોઈ અવાજ નથી"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "લાલ"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "લોગિન પર રિડાયરેક્ટ થઈ રહ્યું છે."
@@ -3073,6 +3120,7 @@ msgstr "રિમાઇન્ડર"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3087,14 +3135,7 @@ msgstr "દૂર કરો"
 msgid "Remove {0}"
 msgstr "{0} દૂર કરો"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} ફિલ્ટર દૂર કરો"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3144,6 +3185,10 @@ msgstr "આઇટમ દૂર કરો"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "લિંક દૂર કરો"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "સભ્ય દૂર કરો"
 
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
@@ -3201,6 +3246,7 @@ msgstr "પુનરાવર્તિત થાય છે"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3212,7 +3258,7 @@ msgid "Reply from another network"
 msgstr "બીજા નેટવર્કથી જવાબ આપો"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3293,13 +3339,10 @@ msgid "RSS access revoked"
 msgstr "RSS ઍક્સેસ પાછું ખેંચ્યું"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS ફીડ"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL ક્લિપબોર્ડ પર કૉપિ થઈ"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3353,7 +3396,6 @@ msgstr "સ્કોર પ્રોમ્પ્ટ"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3574,6 +3616,11 @@ msgstr "સાઇન આઉટ થઈ રહ્યું છે..."
 msgid "Single line of text only"
 msgstr "ફક્ત ટેક્સ્ટની એક જ લાઇન"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "સ્લેટ"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3730,6 +3777,11 @@ msgstr "બૂસ્ટ પાછું લો"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "કોઈપણ પોસ્ટને અહીં પછી માટે સાચવવા તેના બુકમાર્ક પર ટૅપ કરો."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "ટીલ"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3868,13 +3920,6 @@ msgstr "પ્રતિ"
 msgid "Toggle section"
 msgstr "વિભાગ ટૉગલ કરો"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "સાઇડબાર ટૉગલ કરો"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "દૃશ્ય વિકલ્પો ટૉગલ કરો"
@@ -3983,9 +4028,10 @@ msgstr "યુનાઇટેડ સ્ટેટ્સ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4121,6 +4167,11 @@ msgstr "ફક્ત જુઓ"
 msgid "View the image this comment is about"
 msgstr "આ ટિપ્પણી જે છબી વિશે છે તે જુઓ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "જાંબલી"
+
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
 msgstr "દૃશ્યતા"
@@ -4149,7 +4200,6 @@ msgid "Watch"
 msgstr "જુઓ"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "વૉચ કરેલ"
 
@@ -4165,6 +4215,11 @@ msgstr "અમે <0>{0}</0> પર ચકાસણી કોડ મોકલ્
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "બુધવાર"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "સફેદ"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"

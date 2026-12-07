@@ -51,6 +51,7 @@ msgstr "(вы)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[не задано]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# человек} few {# человека} many {# че
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# результат} few {# результата} many {# результатов} other {# результата}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -192,10 +193,6 @@ msgstr "{d, plural, one {# день} few {# дня} many {# дней} other {# �
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, с {from} до {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Название {entityLabel}"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -506,10 +503,6 @@ msgstr "Все отмечены как прочитанные"
 msgid "Allow"
 msgstr "Разрешить"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Разрешить всем искать {entityLabel}"
-
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -531,6 +524,11 @@ msgstr "Опубликовать также в"
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "Удивлён"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Янтарный"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -700,6 +698,11 @@ msgstr "Баннер обновлён"
 msgid "Binary file not shown"
 msgstr "Двоичный файл не отображается"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Чёрный"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -715,13 +718,16 @@ msgid "Block {author}?"
 msgstr "Заблокировать {author}?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Заблокировать {name}"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "Заблокировать {name}?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Заблокировать участника"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -742,6 +748,11 @@ msgstr "Заблокирован переход по недоверенной с
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Блокирует"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Синий"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -907,9 +918,15 @@ msgstr "Выберите аккаунт"
 msgid "Choose language"
 msgstr "Выберите язык"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Класс"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -918,7 +935,6 @@ msgstr "Выберите язык"
 msgid "Clear"
 msgstr "Очистить"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -948,13 +964,9 @@ msgstr "Закрыть"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Закрыть навигацию"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Закрыть панель"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1092,10 +1104,6 @@ msgstr "Содержимое не изменено"
 msgid "Content warning"
 msgstr "Предупреждение о содержимом"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Контекстная информация и подробности."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1220,16 +1228,13 @@ msgstr "Не удалось выполнить проверку с этой уч
 msgid "Create"
 msgstr "Создать"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Создать {entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "Создать новую ленту"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "Создать ленту"
@@ -1265,14 +1270,15 @@ msgstr "Достоверность"
 msgid "Credibility prompt"
 msgstr "Промпт достоверности"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Текущее местоположение"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Пользовательский"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Голубой"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1414,10 +1420,6 @@ msgstr "По убыванию"
 msgid "Description"
 msgstr "Описание"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Панель подробностей"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1493,6 +1495,10 @@ msgstr "Скачать"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "Не удалось скачать"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Дублируется"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1616,7 +1622,6 @@ msgid "Failed to add account"
 msgstr "Не удалось добавить аккаунт"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to add comment"
 msgstr "Не удалось добавить комментарий"
 
@@ -1625,7 +1630,6 @@ msgid "Failed to add memories source"
 msgstr "Не удалось добавить источник воспоминаний"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to add reply"
 msgstr "Не удалось добавить ответ"
 
@@ -1667,6 +1671,10 @@ msgstr "Не удалось скопировать"
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Failed to create feed"
 msgstr "Не удалось создать ленту"
+
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Не удалось создать элемент"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1922,7 +1930,6 @@ msgstr "Не удалось обновить достоверность"
 
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Не удалось обновить реакцию"
 
@@ -1937,10 +1944,6 @@ msgstr "Не удалось обновить отслеживание"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 msgid "Failed to upload attachment"
 msgstr "Не удалось загрузить вложение"
-
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "лента"
 
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
@@ -2107,6 +2110,11 @@ msgstr "Из темы"
 msgid "Go back"
 msgstr "Назад"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Зелёный"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Группа"
@@ -2124,6 +2132,10 @@ msgstr "Группа: {0}"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Hashtag"
 msgstr "Хештег"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Шестнадцатеричный код"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
@@ -2150,6 +2162,8 @@ msgid "Hot"
 msgstr "Популярное"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "Идентификатор"
 
@@ -2281,6 +2295,10 @@ msgstr "Оставьте комментарий"
 msgid "Leave empty to disable."
 msgstr "Оставьте пустым, чтобы отключить."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Только буквы, цифры, дефисы и подчёркивания"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Только буквы, цифры, пробелы, дефисы и косые черты"
@@ -2294,6 +2312,8 @@ msgid "Like"
 msgstr "Нравится"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Ссылки"
@@ -2395,6 +2415,7 @@ msgid "Memories source added"
 msgstr "Источник воспоминаний добавлен"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Меню"
 
@@ -2435,10 +2456,20 @@ msgstr "Понедельник"
 msgid "Month"
 msgstr "Месяц"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Больше действий"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "Больше параметров"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Переместить в"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2473,6 +2504,7 @@ msgstr "Заглушён"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2655,6 +2687,7 @@ msgstr "Нет просмотров"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2724,10 +2757,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Номер"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Вкл."
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "К этому изображению"
@@ -2744,7 +2773,6 @@ msgstr "Открыть действия"
 msgid "Open menu"
 msgstr "Открыть меню"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Открыть навигацию"
@@ -2785,6 +2813,11 @@ msgstr "Название параметра"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Параметры"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Оранжевый"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2846,6 +2879,11 @@ msgstr "Фраза для скрытия"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "Закрепить пост"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Розовый"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2953,6 +2991,10 @@ msgid "Processing…"
 msgstr "Обработка…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Промпт сброшен к значению по умолчанию"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Промпт сохранён"
 
@@ -3032,6 +3074,11 @@ msgstr "Запись не удалась. Попробуйте снова."
 msgid "Recording produced no audio"
 msgstr "Запись не содержит звука"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Красный"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Перенаправление на страницу входа."
@@ -3073,6 +3120,7 @@ msgstr "Напоминание"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3087,14 +3135,7 @@ msgstr "Удалить"
 msgid "Remove {0}"
 msgstr "Удалить {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Удалить фильтр {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3144,6 +3185,10 @@ msgstr "Удалить элемент"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "Удалить ссылку"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Удалить участника"
 
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
@@ -3201,6 +3246,7 @@ msgstr "Повторяется"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3212,7 +3258,7 @@ msgid "Reply from another network"
 msgstr "Ответить из другой сети"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3293,13 +3339,10 @@ msgid "RSS access revoked"
 msgstr "Доступ RSS отозван"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS-лента"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL RSS скопирован в буфер обмена"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3353,7 +3396,6 @@ msgstr "Промпт оценки"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3574,6 +3616,11 @@ msgstr "Выход..."
 msgid "Single line of text only"
 msgstr "Только однострочный текст"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Сланцевый"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3730,6 +3777,11 @@ msgstr "Отменить продвижение"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "Коснитесь закладки на любой публикации, чтобы сохранить её здесь на потом."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Сине-зелёный"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3868,13 +3920,6 @@ msgstr "Куда"
 msgid "Toggle section"
 msgstr "Свернуть/развернуть раздел"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Переключить боковую панель"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Переключить параметры вида"
@@ -3983,9 +4028,10 @@ msgstr "США"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4121,6 +4167,11 @@ msgstr "Только просмотр"
 msgid "View the image this comment is about"
 msgstr "Посмотреть изображение, о котором этот комментарий"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Фиолетовый"
+
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
 msgstr "Видимость"
@@ -4149,7 +4200,6 @@ msgid "Watch"
 msgstr "Отслеживать"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Отслеживается"
 
@@ -4165,6 +4215,11 @@ msgstr "Мы отправили код подтверждения на <0>{0}</0
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Среда"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Белый"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"

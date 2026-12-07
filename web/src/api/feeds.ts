@@ -521,6 +521,10 @@ const createPost = async (
   if (payload.poll) {
     formData.append('poll', JSON.stringify(payload.poll))
   }
+  // The people picked in the body, by id (as a comment sends them).
+  if (payload.mentions) {
+    formData.append('mentions', JSON.stringify(payload.mentions))
+  }
 
   const response = await client.post<
     CreatePostResponse | CreatePostResponse['data'],
@@ -646,6 +650,11 @@ const createComment = async (
       formData.append('files', file)
     }
   }
+  // The people picked in the composer, by id: the server tells them, not
+  // whoever shares their name. An empty list is sent too: it names no one.
+  if (payload.mentions) {
+    formData.append('mentions', JSON.stringify(payload.mentions))
+  }
 
   const response = await client.post<
     CreateCommentResponse | CreateCommentResponse['data'],
@@ -686,16 +695,26 @@ const editComment = async (
   feedId: string,
   postId: string,
   commentId: string,
-  body: string
+  body: string,
+  mentions?: string[]
 ): Promise<EditCommentResponse> => {
   const response = await client.post<
     EditCommentResponse | EditCommentResponse['data'],
-    { feed: string; post: string; comment: string; body: string }
+    {
+      feed: string
+      post: string
+      comment: string
+      body: string
+      mentions?: string
+    }
   >(endpoints.feeds.comment.edit(feedId, postId, commentId), {
     feed: feedId,
     post: postId,
     comment: commentId,
     body,
+    // The people the edit picked, by id: the server tells those it newly
+    // mentions.
+    ...(mentions ? { mentions: JSON.stringify(mentions) } : {}),
   })
 
   return toDataResponse<EditCommentResponse['data']>(response, 'edit comment')

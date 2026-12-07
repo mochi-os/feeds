@@ -101,13 +101,14 @@ export function usePostHandlers({ onRefresh }: UsePostHandlersProps) {
       postId: string,
       commentId: string,
       body: string,
-      originalBody: string
+      originalBody: string,
+      mentions?: string[]
     ) => {
       if (textUnchanged(body, originalBody)) {
         return
       }
       try {
-        await feedsApi.editComment(feedId, postId, commentId, body)
+        await feedsApi.editComment(feedId, postId, commentId, body, mentions)
         await onRefresh(feedId)
         toast.success(t`Comment updated`)
       } catch (error) {

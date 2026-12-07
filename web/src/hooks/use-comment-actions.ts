@@ -47,7 +47,8 @@ export type UseCommentActionsResult = {
     postId: string,
     body?: string,
     files?: File[],
-    attachment?: string
+    attachment?: string,
+    mentions?: string[]
   ) => Promise<void>
   /** Reply to an existing comment */
   handleReplyToComment: (
@@ -55,7 +56,8 @@ export type UseCommentActionsResult = {
     postId: string,
     parentCommentId: string,
     body: string,
-    files?: File[]
+    files?: File[],
+    mentions?: string[]
   ) => Promise<void>
   /** React to a comment */
   handleCommentReaction: (
@@ -126,7 +128,8 @@ export function useCommentActions({
       postId: string,
       body?: string,
       files?: File[],
-      attachment?: string
+      attachment?: string,
+      mentions?: string[]
     ) => {
       const draft = (body ?? commentDrafts[postId])?.trim()
       if (!draft) return
@@ -172,6 +175,7 @@ export function useCommentActions({
           id: comment.id,
           files,
           attachment,
+          mentions,
         }
         if (files?.length) {
           await upload(
@@ -217,7 +221,8 @@ export function useCommentActions({
       postId: string,
       parentCommentId: string,
       body: string,
-      files?: File[]
+      files?: File[],
+      mentions?: string[]
     ) => {
       const reply: FeedComment = {
         id: randomId(),
@@ -269,6 +274,7 @@ export function useCommentActions({
           parent: parentCommentId,
           id: reply.id,
           files,
+          mentions,
         }
         if (files?.length) {
           await upload(

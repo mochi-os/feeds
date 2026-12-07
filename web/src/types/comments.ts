@@ -39,6 +39,9 @@ export interface Comment {
   attachment_name?: string
   attachment_caption?: string
   attachments?: Attachment[]
+  // The ids its writer picked as mentioned, as the JSON the server keeps;
+  // empty where the writer's client sent none.
+  mentions?: string
   children: Comment[]
 }
 
@@ -61,6 +64,8 @@ export interface FeedComment {
   attachment?: string
   attachmentName?: string
   attachmentCaption?: string
+  // The ids the comment's writer picked as mentioned, which an edit keeps.
+  mentions?: string[]
 }
 
 // Create comment
@@ -73,6 +78,8 @@ export interface CreateCommentRequest {
   files?: File[]
   // Anchor the comment to one of the post's attachments
   attachment?: string
+  // The ids of the people picked as mentioned (lib/web's mentionIds)
+  mentions?: string[]
 }
 
 export interface CreateCommentResponse {

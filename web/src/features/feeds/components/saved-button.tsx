@@ -7,7 +7,13 @@ import type { FeedPost } from '@/types'
 import { useLingui } from '@lingui/react/macro'
 import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@mochi/web'
 import { Bookmark } from 'lucide-react'
-import { isSaved, onSavedChange, refreshSaved, toggleSaved } from '@/lib/saved'
+import {
+  isSaved,
+  onSavedChange,
+  refreshSaved,
+  savedKey,
+  toggleSaved,
+} from '@/lib/saved'
 
 interface SavedButtonProps {
   post: FeedPost
@@ -18,10 +24,13 @@ export function SavedButton({ post, className }: SavedButtonProps) {
   const { t } = useLingui()
   const [active, setActive] = useState(false)
 
+  // Saved from this post's own feed: another feed's post sharing its id is
+  // another saved post.
   useEffect(() => {
-    setActive(isSaved(post.id))
-    return onSavedChange(() => setActive(isSaved(post.id)))
-  }, [post.id])
+    const key = savedKey(post.feedId, post.id)
+    setActive(isSaved(key))
+    return onSavedChange(() => setActive(isSaved(key)))
+  }, [post.feedId, post.id])
 
   // A saved post shown here brings its stored copy up to date.
   useEffect(() => {

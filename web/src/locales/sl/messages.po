@@ -51,6 +51,7 @@ msgstr "(vi)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[ni nastavljeno]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# oseba} two {# osebi} few {# osebe} other {# oseb}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# rezultat} two {# rezultata} few {# rezultati} other {# rezultatov}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -192,10 +193,6 @@ msgstr "{d, plural, one {# dan} two {# dneva} few {# dnevi} other {# dni}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} do {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Ime {entityLabel}"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -506,10 +503,6 @@ msgstr "Vse označeno kot prebrano"
 msgid "Allow"
 msgstr "Dovoli"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Dovoli vsem, da poiščejo {entityLabel}"
-
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -531,6 +524,11 @@ msgstr "Objavi tudi v"
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "Presenečen"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Jantarna"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -700,6 +698,11 @@ msgstr "Pasica posodobljena"
 msgid "Binary file not shown"
 msgstr "Binarna datoteka ni prikazana"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Črna"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -715,13 +718,16 @@ msgid "Block {author}?"
 msgstr "Blokiram {author}?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Blokiraj {name}"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "Blokiraj {name}?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Blokiraj člana"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -742,6 +748,11 @@ msgstr "Blokirana navigacija do nezaupanja vredne povezave"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Bloki"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Modra"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -907,9 +918,15 @@ msgstr "Izberite račun"
 msgid "Choose language"
 msgstr "Izberite jezik"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Razred"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -918,7 +935,6 @@ msgstr "Izberite jezik"
 msgid "Clear"
 msgstr "Počisti"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -948,13 +964,9 @@ msgstr "Zapri"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Zapri navigacijo"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Zapri panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1092,10 +1104,6 @@ msgstr "Vsebina ni spremenjena"
 msgid "Content warning"
 msgstr "Opozorilo o vsebini"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Kontekstualne informacije in podrobnosti."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1220,16 +1228,13 @@ msgstr "S tem računom ni bilo mogoče preveriti. Poskusite znova."
 msgid "Create"
 msgstr "Ustvari"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Ustvari {entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "Ustvarite nov kanal"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "Ustvari kanal"
@@ -1265,14 +1270,15 @@ msgstr "Verodostojnost"
 msgid "Credibility prompt"
 msgstr "Poziv za verodostojnost"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Trenutna lokacija"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Po meri"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Cian"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1414,10 +1420,6 @@ msgstr "Padajoče"
 msgid "Description"
 msgstr "Opis"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Plošča s podrobnostmi"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1493,6 +1495,10 @@ msgstr "Prenesi"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "Prenos ni uspel"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Podvojil"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1616,7 +1622,6 @@ msgid "Failed to add account"
 msgstr "Neuspešno dodajanje računa"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to add comment"
 msgstr "Neuspešno dodajanje komentarja"
 
@@ -1625,7 +1630,6 @@ msgid "Failed to add memories source"
 msgstr "Neuspešno dodajanje vira spominov"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to add reply"
 msgstr "Neuspešno dodajanje odgovora"
 
@@ -1667,6 +1671,10 @@ msgstr "Kopiranje ni uspelo"
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Failed to create feed"
 msgstr "Neuspešno ustvarjanje kanala"
+
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Neuspešno ustvarjanje elementa"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1922,7 +1930,6 @@ msgstr "Neuspešna posodobitev verodostojnosti"
 
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Neuspešna posodobitev reakcije"
 
@@ -1937,10 +1944,6 @@ msgstr "Posodobitev spremljanja ni uspela"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 msgid "Failed to upload attachment"
 msgstr "Neuspešno nalaganje priponke"
-
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "kanal"
 
 #: src/features/feeds/components/feed-gone.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
@@ -2107,6 +2110,11 @@ msgstr "Iz teme"
 msgid "Go back"
 msgstr "Nazaj"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Zelena"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Skupina"
@@ -2124,6 +2132,10 @@ msgstr "Skupina: {0}"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Hashtag"
 msgstr "Ključnik"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Šestnajstiška koda"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
@@ -2150,6 +2162,8 @@ msgid "Hot"
 msgstr "Vroče"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2281,6 +2295,10 @@ msgstr "Pustite komentar"
 msgid "Leave empty to disable."
 msgstr "Pustite prazno, da onemogočite."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Samo črke, številke, vezaji in podčrtaji"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Samo črke, številke, presledki, vezaji in poševnice"
@@ -2294,6 +2312,8 @@ msgid "Like"
 msgstr "Všeč mi je"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Povezave"
@@ -2395,6 +2415,7 @@ msgid "Memories source added"
 msgstr "Vir spominov dodan"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Meni"
 
@@ -2435,10 +2456,20 @@ msgstr "Ponedeljek"
 msgid "Month"
 msgstr "Mesec"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Več dejanj"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "Več možnosti"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Premakni v"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2473,6 +2504,7 @@ msgstr "Utišan"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2655,6 +2687,7 @@ msgstr "Brez ogledov"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2724,10 +2757,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Številka"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Vklopljeno"
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Pri tej sliki"
@@ -2744,7 +2773,6 @@ msgstr "Odpri dejanja"
 msgid "Open menu"
 msgstr "Odpri meni"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Odpri navigacijo"
@@ -2785,6 +2813,11 @@ msgstr "Ime možnosti"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Možnosti"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Oranžna"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2846,6 +2879,11 @@ msgstr "Besedna zveza za skrivanje"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "Pripni objavo"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Roza"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2953,6 +2991,10 @@ msgid "Processing…"
 msgstr "Obdelava…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Poziv ponastavljen na privzeto"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Poziv shranjen"
 
@@ -3032,6 +3074,11 @@ msgstr "Snemanje ni uspelo. Poskusite znova."
 msgid "Recording produced no audio"
 msgstr "Posnetek ne vsebuje zvoka"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Rdeča"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Preusmerjanje na prijavo."
@@ -3073,6 +3120,7 @@ msgstr "Opomnik"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3087,14 +3135,7 @@ msgstr "Odstrani"
 msgid "Remove {0}"
 msgstr "Odstrani {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Odstrani filter {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3144,6 +3185,10 @@ msgstr "Odstrani element"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "Odstrani povezavo"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Odstrani člana"
 
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
@@ -3201,6 +3246,7 @@ msgstr "Se ponavlja"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3212,7 +3258,7 @@ msgid "Reply from another network"
 msgstr "Odgovori iz drugega omrežja"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3293,13 +3339,10 @@ msgid "RSS access revoked"
 msgstr "Dostop RSS odvzet"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS kanal"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL kopiran v odložišče"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3353,7 +3396,6 @@ msgstr "Poziv za ocenjevanje"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3574,6 +3616,11 @@ msgstr "Odjavljanje..."
 msgid "Single line of text only"
 msgstr "Samo ena vrstica besedila"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Skrilasto siva"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3730,6 +3777,11 @@ msgstr "Prekliči deljenje"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "Tapnite zaznamek pri kateri koli objavi, da jo shranite sem za pozneje."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Modrozelena"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3868,13 +3920,6 @@ msgstr "Kam"
 msgid "Toggle section"
 msgstr "Preklopi razdelek"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Preklopi stransko vrstico"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Preklopi možnosti pogleda"
@@ -3983,9 +4028,10 @@ msgstr "Združene države"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4121,6 +4167,11 @@ msgstr "Samo za branje"
 msgid "View the image this comment is about"
 msgstr "Poglej sliko, na katero se nanaša ta komentar"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Vijolična"
+
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
 msgstr "Vidnost"
@@ -4149,7 +4200,6 @@ msgid "Watch"
 msgstr "Spremljaj"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Spremljano"
 
@@ -4165,6 +4215,11 @@ msgstr "Poslali smo potrditveno kodo na <0>{0}</0>. Spodaj vnesite kodo za potrd
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Sreda"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Bela"
 
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"

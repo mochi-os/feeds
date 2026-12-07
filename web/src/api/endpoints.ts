@@ -35,7 +35,7 @@ const endpoints = {
 
   feeds: {
     // Class-level endpoints (no entity context)
-    info: '-/info',
+    info: '-/information',
     // "All feeds" aggregate: posts merged across every subscribed feed,
     // paginated server-side by the server's cursor like a single feed.
     allPosts: '-/posts',
@@ -49,7 +49,7 @@ const endpoints = {
     unsubscribe: '-/unsubscribe',
 
     // Entity-level endpoints (use /-/ separator)
-    entityInfo: (feedId: string) => path`${feedId}/-/info`,
+    entityInfo: (feedId: string) => path`${feedId}/-/information`,
     share: (feedId: string) => path`${feedId}/-/share`,
     posts: (feedId: string) => path`${feedId}/-/posts`,
     delete: (feedId: string) => path`${feedId}/-/delete`,

@@ -19,13 +19,19 @@ const { isSaved, refreshSaved } = vi.hoisted(() => ({
 vi.mock('@/lib/saved', () => ({
   isSaved,
   refreshSaved,
+  savedKey: (feed: string | undefined, post: string) =>
+    JSON.stringify([feed ?? '', post]),
   onSavedChange: () => () => {},
   toggleSaved: vi.fn(),
 }))
 
 const { SavedButton } = await import('./saved-button')
 
-const post = { id: 'post-1', body: 'Hello' } as unknown as FeedPost
+const post = {
+  id: 'post-1',
+  feedId: 'feed-1',
+  body: 'Hello',
+} as unknown as FeedPost
 
 function show() {
   return render(
@@ -49,6 +55,13 @@ describe('SavedButton', () => {
     isSaved.mockReturnValue(true)
     show()
     expect(refreshSaved).toHaveBeenCalledWith(post)
+  })
+
+  // Saved from its own feed: the key names the feed beside the post.
+  it('asks whether the post is saved from its own feed', () => {
+    isSaved.mockReturnValue(false)
+    show()
+    expect(isSaved).toHaveBeenCalledWith(JSON.stringify(['feed-1', 'post-1']))
   })
 
   it('leaves a post that is not saved alone', () => {

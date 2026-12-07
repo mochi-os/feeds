@@ -254,13 +254,14 @@ function SinglePostPage() {
       pId: string,
       commentId: string,
       body: string,
-      originalBody: string
+      originalBody: string,
+      mentions?: string[]
     ) => {
       if (textUnchanged(body, originalBody)) {
         return
       }
       try {
-        await feedsApi.editComment(fId, pId, commentId, body)
+        await feedsApi.editComment(fId, pId, commentId, body, mentions)
         await refreshPost()
       } catch (error) {
         toast.error(getErrorMessage(error, t`Failed to update comment`))

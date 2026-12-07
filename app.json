@@ -7,6 +7,7 @@
 	"version": "8.6",
 	"label": "app.name",
 	"classes": ["feed"],
+	"domains": ["feed"],
 	"paths": ["feeds"],
 	"services": ["feeds"],
 	"functions": {
@@ -58,7 +59,7 @@
 	"require": {"version": {"minimum": "2.0.19"}},
 
 	"database": {
-		"schema": 37,
+		"schema": 39,
 		"file": "feeds.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"}
@@ -77,6 +78,9 @@
 		"assets": {"files": "web/dist/assets", "public": true},
 		"images": {"files": "web/dist/images", "public": true},
 
+		"-/information": {"function": "action_info_class", "read": true},
+		// The old name, kept for one release of the Android client, which still
+		// asks for it.
 		"-/info": {"function": "action_info_class", "read": true},
 		"-/posts": {"function": "action_view", "read": true},
 		"-/sort/set": {"function": "action_sort_set_default"},
@@ -99,6 +103,8 @@
 		":feed/-/subscribe": {"function": "action_subscribe"},
 		":feed/-/unsubscribe": {"function": "action_unsubscribe"},
 		":feed/-/share": {"function": "action_share"},
+		":feed/-/information": {"function": "action_info_entity", "public": true, "read": true},
+		// The old name, kept for one release of the Android client.
 		":feed/-/info": {"function": "action_info_entity", "public": true, "read": true},
 		":feed/-/posts": {"function": "action_view", "public": true, "read": true},
 		":feed/-/post/create": {"function": "action_post_create"},

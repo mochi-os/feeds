@@ -39,6 +39,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  type MentionUser,
 } from '@mochi/web'
 import {
   ArrowRight,
@@ -80,6 +81,10 @@ export function FeedsListPage({
   const { t } = useLingui()
   const [postsByFeed, setPostsByFeed] = useState<Record<string, FeedPost[]>>({})
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({})
+  // The people picked in each draft, held with the draft (FeedPosts).
+  const [commentPicks, setCommentPicks] = useState<
+    Record<string, MentionUser[]>
+  >({})
   const [activeTag, setActiveTag] = useState<string | undefined>(undefined)
   const isLoggedIn = useAuthStore((state) => state.isAuthenticated)
   const currentUserId = useAuthStore((state) => state.identity)
@@ -717,6 +722,10 @@ export function FeedsListPage({
                     commentDrafts={commentDrafts}
                     onDraftChange={(postId: string, value: string) =>
                       setCommentDrafts((prev) => ({ ...prev, [postId]: value }))
+                    }
+                    commentPicks={commentPicks}
+                    onPicksChange={(postId, picked) =>
+                      setCommentPicks((prev) => ({ ...prev, [postId]: picked }))
                     }
                     onAddComment={handleAddCommentAndRead}
                     onReplyToComment={handleReplyAndRead}

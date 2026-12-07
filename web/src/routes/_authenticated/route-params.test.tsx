@@ -33,7 +33,7 @@ const { getInfo, get, pages } = vi.hoisted(() => ({
 vi.mock('@/api/feeds', () => ({ feedsApi: { getInfo, get } }))
 vi.mock('@/features/feeds/pages', () => ({ EntityFeedPage: () => null }))
 
-const ENTITY = '1sfEACmTnQhBVgquGhaCs8Jw4SXKF9XY2apnUwJ63duq2QSxh5'
+const ENTITY = '1TestEntityAbcdefghijkmnopqrstuvwxyz23456789ABCDEF'
 const FINGERPRINT = 'va7kZSfKM'
 const POST = '0193a1b2c3d4e5f60718293a4b5c6d7e'
 

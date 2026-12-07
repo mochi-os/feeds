@@ -50,10 +50,24 @@ export async function refreshSnapshot(
 ): Promise<{ saved: boolean }> {
   const response = await client.post<
     { saved: boolean } | { data: { saved: boolean } },
-    { post: string; data: string }
+    { post: string; feed: string; data: string }
   >(endpoints.saved.refresh, {
     post: post.id,
+    feed: post.feedId,
     data: JSON.stringify(toSnapshot(post)),
   })
-  return toDataResponse(response, 'saved refresh').data
+  return toDataResponse(response, 'saved/refresh').data
+}
+
+/** Removes a post saved from a feed, by both: another feed's post that shares
+ * its id stays saved. */
+export async function removeSnapshot(
+  feed: string,
+  post: string
+): Promise<{ saved: boolean }> {
+  const response = await client.post<
+    { saved: boolean } | { data: { saved: boolean } },
+    { post: string; feed: string }
+  >(endpoints.saved.remove, { post, feed })
+  return toDataResponse(response, 'saved/remove').data
 }

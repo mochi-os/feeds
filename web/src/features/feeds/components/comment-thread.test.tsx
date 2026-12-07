@@ -263,3 +263,54 @@ describe('CommentThread image chip', () => {
     expect(screen.getByText('About the image')).toBeTruthy()
   })
 })
+
+// An edit that picks someone sends the ids of those picked whose tokens the
+// text still holds, so the owner tells the people it newly mentions; one that
+// picks no one sends none, and the owner matches names new to the edit.
+describe('CommentThread edit mentions', () => {
+  const mine: FeedComment = {
+    ...outsider,
+    subscriberId: 'me',
+    author: 'Me',
+    page: '',
+    body: 'first words',
+    format: 'markdown',
+    mentions: ['kept'],
+  }
+
+  async function startEdit(
+    onEdit: Parameters<typeof CommentThread>[0]['onEdit']
+  ) {
+    show(mine, {
+      currentUserId: 'me',
+      onEdit,
+      onSearchPeople: async () => [{ id: 'ann', name: 'Ann' }],
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Edit comment' }))
+    })
+    return screen.getByDisplayValue('first words') as HTMLTextAreaElement
+  }
+
+  it('sends the people an edit picks beside those the comment kept', async () => {
+    const onEdit = vi.fn()
+    const editor = await startEdit(onEdit)
+    fireEvent.change(editor, { target: { value: 'first words @An' } })
+    await screen.findByText('Ann')
+    fireEvent.keyDown(editor, { key: 'Enter' })
+    expect(editor.value).toBe('first words @[Ann] ')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onEdit).toHaveBeenCalledWith('c1', 'first words @[Ann]', [
+      'kept',
+      'ann',
+    ])
+  })
+
+  it('sends no ids for an edit that picks no one', async () => {
+    const onEdit = vi.fn()
+    const editor = await startEdit(onEdit)
+    fireEvent.change(editor, { target: { value: 'other words' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onEdit).toHaveBeenCalledWith('c1', 'other words', undefined)
+  })
+})

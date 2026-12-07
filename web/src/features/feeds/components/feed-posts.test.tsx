@@ -7,11 +7,12 @@
 // down: the form is full of non-interactive targets (attachment tiles, the
 // check-in map, whitespace), and a navigation from any of them unmounts the
 // form and destroys the draft.
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { FeedPost } from '@/types'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
+import type { MentionUser } from '@mochi/web'
 import {
   act,
   render,
@@ -616,7 +617,84 @@ describe('FeedPosts replying to a comment from another network', () => {
       'post-1',
       'comment-1',
       'An answer',
+      undefined,
       undefined
+    )
+  })
+})
+
+// A post's comment draft is held by the page, beyond its box, and the people
+// picked in it are held with it: a box that goes and comes back sends their
+// ids with the draft.
+describe('FeedPosts comment draft picks', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(feedsApi.searchMembers).mockResolvedValue([
+      { id: 'ann', name: 'Ann' },
+    ])
+  })
+
+  it("sends a draft's picks after its box was gone and came back", async () => {
+    const user = userEvent.setup()
+    const onAddComment = vi.fn()
+    function Page({ shown }: { shown: boolean }) {
+      const [drafts, setDrafts] = useState<Record<string, string>>({})
+      const [picks, setPicks] = useState<Record<string, MentionUser[]>>({})
+      return (
+        <FeedPosts
+          posts={shown ? [post()] : []}
+          commentDrafts={drafts}
+          onDraftChange={(id, value) =>
+            setDrafts((prev) => ({ ...prev, [id]: value }))
+          }
+          commentPicks={picks}
+          onPicksChange={(id, picked) =>
+            setPicks((prev) => ({ ...prev, [id]: picked }))
+          }
+          onAddComment={onAddComment}
+          onReplyToComment={() => {}}
+          onPostReaction={() => {}}
+          onCommentReaction={() => {}}
+          isFeedOwner
+          isLoggedIn
+          currentUserId='user-1'
+        />
+      )
+    }
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const view = (shown: boolean) => (
+      <QueryClientProvider client={client}>
+        <I18nProvider i18n={i18n}>
+          <Page shown={shown} />
+        </I18nProvider>
+      </QueryClientProvider>
+    )
+    const { rerender } = render(view(true))
+    await user.click(screen.getByRole('button', { name: 'Comment' }))
+    const box = screen.getByPlaceholderText('Leave a comment')
+    fireEvent.change(box, { target: { value: 'hi @An' } })
+    await screen.findByText('Ann')
+    fireEvent.keyDown(box, { key: 'Enter' })
+
+    rerender(view(false))
+    rerender(view(true))
+
+    expect(
+      (screen.getByPlaceholderText('Leave a comment') as HTMLTextAreaElement)
+        .value
+    ).toBe('hi @[Ann] ')
+    fireEvent.click(screen.getByRole('button', { name: 'Submit comment' }))
+    await waitFor(() =>
+      expect(onAddComment).toHaveBeenCalledWith(
+        'feed-1',
+        'post-1',
+        'hi @[Ann]',
+        undefined,
+        undefined,
+        ['ann']
+      )
     )
   })
 })

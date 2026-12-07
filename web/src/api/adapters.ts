@@ -56,6 +56,19 @@ const toReactionCounts = (
   return counts
 }
 
+// storedMentions(value) -> the ids a comment keeps as mentioned, from the JSON
+// the server stores ('' or anything unreadable: none).
+export const storedMentions = (value: string | undefined): string[] => {
+  try {
+    const ids: unknown = JSON.parse(value || '[]')
+    return Array.isArray(ids)
+      ? ids.filter((id): id is string => typeof id === 'string')
+      : []
+  } catch {
+    return []
+  }
+}
+
 const mapComment = (
   comment: ApiComment,
   currentUserId?: string
@@ -82,6 +95,7 @@ const mapComment = (
     attachmentCaption: comment.attachment_caption || undefined,
     format: comment.format || undefined,
     page: comment.page || undefined,
+    mentions: storedMentions(comment.mentions),
   }
 }
 

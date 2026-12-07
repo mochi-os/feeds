@@ -66,7 +66,7 @@ export function CreateFeedDialog({
       onOpenChange={onOpenChange}
       icon={Rss}
       title={t`Create feed`}
-      entityLabel={t`feed`}
+      submitLabel={t`Create feed`}
       showPrivacyToggle
       privacyLabel={t`Allow anyone to search for feed`}
       extraToggles={[

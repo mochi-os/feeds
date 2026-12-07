@@ -22,7 +22,7 @@ vi.mock('@/api/saved', async (importOriginal) => {
   }
 })
 
-const { loadSaved, refreshSaved } = await import('./saved')
+const { isSaved, loadSaved, refreshSaved, savedKey } = await import('./saved')
 const { toSnapshot } = await import('@/api/saved')
 
 const post = (id: string, extra: Partial<FeedPost> = {}) =>
@@ -83,6 +83,16 @@ describe('refreshSaved', () => {
     expect(refreshSnapshot).not.toHaveBeenCalled()
   })
 
+  // A post another feed relays under a saved post's id is not that post: its
+  // copy must not overwrite the one saved from the first feed.
+  it("sends nothing for another feed's post that shares a saved post's id", async () => {
+    await saved(stored(toSnapshot(post('e'))))
+
+    refreshSaved(post('e', { feedId: 'feed-2', body: 'A hostile copy' }))
+
+    expect(refreshSnapshot).not.toHaveBeenCalled()
+  })
+
   it('sends each version of a post once, and again after a failure', async () => {
     await saved(stored(toSnapshot(post('d'))))
     const warned = post('d', { warning: 'Spoilers' })
@@ -96,5 +106,16 @@ describe('refreshSaved', () => {
     refreshSaved(warned)
     refreshSaved(warned)
     expect(refreshSnapshot).toHaveBeenCalledTimes(2)
+  })
+})
+
+// A saved post is known by its feed and its id: two feeds' posts sharing an
+// id are two saved posts.
+describe('isSaved', () => {
+  it('keys a saved post on its feed and its id', async () => {
+    await saved(stored(toSnapshot(post('f'))))
+
+    expect(isSaved(savedKey('feed-1', 'f'))).toBe(true)
+    expect(isSaved(savedKey('feed-2', 'f'))).toBe(false)
   })
 })

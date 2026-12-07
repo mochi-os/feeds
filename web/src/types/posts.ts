@@ -214,6 +214,8 @@ export interface CreatePostRequest {
   accounts?: string[]
   features?: PostFeatures
   poll?: PostPollInput
+  // The ids of the people picked as mentioned in the body (mentionIds)
+  mentions?: string[]
 }
 
 export interface CreatePostResponse {

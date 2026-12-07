@@ -11,6 +11,8 @@ import {
   Label,
   MapView,
   MentionTextarea,
+  mentionIds,
+  type MentionUser,
   PlacePicker,
   ResponsiveDialog,
   ResponsiveDialogClose,
@@ -63,6 +65,8 @@ export type NewPostInput = {
   accounts?: string[]
   features?: PostFeatures
   poll?: PostPollInput
+  /** The ids of the people picked in the body whose tokens it still holds. */
+  mentions?: string[]
 }
 
 type NewPostDialogProps = {
@@ -97,6 +101,8 @@ type NewPostFormState = {
   // being made (phase 17).
   features: PostFeatures
   poll: PostPollInput | null
+  // The people picked from the mention list while writing the body.
+  picked: MentionUser[]
 }
 
 type PlacePickerMode = 'checkin' | null
@@ -134,6 +140,7 @@ export function NewPostDialog({
     accounts: null,
     features: {},
     poll: null,
+    picked: [],
   }))
   const attachmentPreviewUrls = useImageObjectUrls(form.files)
   // Where the chosen feed publishes: offered as switches on a public feed the
@@ -305,6 +312,7 @@ export function NewPostDialog({
               duration: form.poll.duration ?? 86400,
             }
           : undefined,
+        mentions: mentionIds(form.body, form.picked),
       })
       setForm((prev) => ({
         ...prev,
@@ -315,6 +323,7 @@ export function NewPostDialog({
         accounts: null,
         features: {},
         poll: null,
+        picked: [],
       }))
       setIsOpen(false)
     } catch {
@@ -366,6 +375,7 @@ export function NewPostDialog({
         accounts: null,
         features: {},
         poll: null,
+        picked: [],
       }))
       setIsOpen(false)
     },
@@ -466,6 +476,13 @@ export function NewPostDialog({
                     setForm((prev) => ({ ...prev, body: value }))
                   }
                   onSearchPeople={(q) => feedsApi.searchMembers(form.feedId, q)}
+                  onMentionSelect={(person) =>
+                    setForm((prev) =>
+                      prev.picked.some((p) => p.id === person.id)
+                        ? prev
+                        : { ...prev, picked: [...prev.picked, person] }
+                    )
+                  }
                 />
               </div>
 

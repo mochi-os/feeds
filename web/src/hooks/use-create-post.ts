@@ -32,6 +32,7 @@ export function useCreatePost() {
           accounts: input.accounts,
           features: input.features,
           poll: input.poll,
+          mentions: input.mentions,
         }
         if (input.files.length) {
           await upload(

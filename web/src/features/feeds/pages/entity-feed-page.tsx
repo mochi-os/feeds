@@ -48,6 +48,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   ConfirmDialog,
+  type MentionUser,
 } from '@mochi/web'
 import {
   ArrowRight,
@@ -93,6 +94,10 @@ export function EntityFeedPage({
 }: EntityFeedPageProps) {
   const { t } = useLingui()
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({})
+  // The people picked in each draft, held with the draft (FeedPosts).
+  const [commentPicks, setCommentPicks] = useState<
+    Record<string, MentionUser[]>
+  >({})
   const [isUnsubscribing, setIsUnsubscribing] = useState(false)
   const [showUnsubscribeConfirm, setShowUnsubscribeConfirm] = useState(false)
   const [isSubscribing, setIsSubscribing] = useState(false)
@@ -675,6 +680,10 @@ export function EntityFeedPage({
                     commentDrafts={commentDrafts}
                     onDraftChange={(postId: string, value: string) =>
                       setCommentDrafts((prev) => ({ ...prev, [postId]: value }))
+                    }
+                    commentPicks={commentPicks}
+                    onPicksChange={(postId, picked) =>
+                      setCommentPicks((prev) => ({ ...prev, [postId]: picked }))
                     }
                     onAddComment={handleAddCommentAndRead}
                     onReplyToComment={handleReplyAndRead}

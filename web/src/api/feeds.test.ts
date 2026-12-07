@@ -54,6 +54,51 @@ describe('feedsApi.downloadBackup', () => {
   })
 })
 
+// The people picked in a composer go with a post or a comment as a JSON list
+// of ids, an empty one too (it names no one); none goes when none was given.
+describe('feedsApi mentions', () => {
+  beforeEach(() => {
+    post.mockReset()
+    post.mockResolvedValue({ data: { id: 'x' } })
+  })
+
+  it('sends a comment its mentions', async () => {
+    await feedsApi.createComment({
+      feed: 'f',
+      post: 'p',
+      body: 'b',
+      mentions: ['ann', 'bob'],
+    })
+    expect((post.mock.calls[0][1] as FormData).get('mentions')).toBe(
+      '["ann","bob"]'
+    )
+  })
+
+  it('sends an empty list, and nothing when none was given', async () => {
+    await feedsApi.createComment({
+      feed: 'f',
+      post: 'p',
+      body: 'b',
+      mentions: [],
+    })
+    await feedsApi.createComment({ feed: 'f', post: 'p', body: 'b' })
+    expect((post.mock.calls[0][1] as FormData).get('mentions')).toBe('[]')
+    expect((post.mock.calls[1][1] as FormData).has('mentions')).toBe(false)
+  })
+
+  it('sends a post its mentions', async () => {
+    await feedsApi.createPost({ feed: 'f', body: 'b', mentions: ['ann'] })
+    expect((post.mock.calls[0][1] as FormData).get('mentions')).toBe('["ann"]')
+  })
+
+  it("sends a comment's edit the people it picked, and nothing when none", async () => {
+    await feedsApi.editComment('f', 'p', 'c', 'b', ['ann'])
+    await feedsApi.editComment('f', 'p', 'c', 'b')
+    expect(post.mock.calls[0][1]).toMatchObject({ mentions: '["ann"]' })
+    expect(post.mock.calls[1][1]).not.toHaveProperty('mentions')
+  })
+})
+
 describe('feedsApi.editPost', () => {
   beforeEach(() => {
     post.mockReset()

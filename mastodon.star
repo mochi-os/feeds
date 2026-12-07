@@ -74,7 +74,8 @@ def mastodon_posts(rows, user_id):
 		mine = {r["post"]: r["reaction"] for r in mochi.db.rows("select post, reaction from reactions where comment='' and reaction!='' and subscriber=? and post in (" + places + ")", user_id, *ids) or []}
 	saved = {}
 	if user_id:
-		saved = {r["post"]: True for r in mochi.db.rows("select post from saved where user=? and post in (" + places + ")", user_id, *ids) or []}
+		# A post is saved from its own feed: saved posts are keyed on both.
+		saved = {(r["feed"], r["post"]): True for r in mochi.db.rows("select feed, post from saved where user=? and post in (" + places + ")", user_id, *ids) or []}
 	sources = {r["post"]: r for r in mochi.db.rows("select sp.post, s.name, s.url, s.type from source_posts sp join sources s on sp.source = s.id where sp.post in (" + places + ")", *ids) or []}
 	tags = {}
 	for r in mochi.db.rows("select object, label from tags where object in (" + places + ")", *ids) or []:
@@ -110,9 +111,11 @@ def mastodon_posts(rows, user_id):
 			"language": p.get("language") or "", "pinned": number(p.get("pinned", 0)),
 			"link": post_link(p["feed"], p["id"]), "attachments": attachments,
 			"comments": comments.get(p["id"], 0), "likes": likes.get(p["id"], 0), "boosts": number(p.get("boosts", 0)),
-			"reaction": mine.get(p["id"], ""), "saved": saved.get(p["id"], False),
+			"reaction": mine.get(p["id"], ""), "saved": saved.get((p["feed"], p["id"]), False),
 			"copies": copies.get(p["id"], []), "tags": tags.get(p["id"], []),
-			"source": {"name": source["name"], "url": source["url"], "type": source["type"]} if source and source["type"] != "person/posts" else None,
+			# The source's address as its owner entered it (a web feed's may hold
+			# a key) goes to the feed's owner alone.
+			"source": {"name": source["name"], "url": source["url"] if p["feed"] in owned_feeds and user_id else "", "type": source["type"]} if source and source["type"] != "person/posts" else None,
 		})
 	return out
 
@@ -385,7 +388,7 @@ def function_mastodon_edit(context, account, home, id, text="", media=None, warn
 		if media == None:
 			return None
 		for att in attachment_list(post_id, info["id"]):
-			attachment_delete(att["id"])
+			attachment_delete(att["id"])  # attachment-ok: the post's own attachments, replaced by an edit the edit path allowed
 		mastodon_media_save(media)(post_id)
 		return None
 
@@ -457,9 +460,9 @@ def function_mastodon_save(context, account, home, id, on=True):
 	if not shown:
 		return {"error": mochi.app.label("errors.post_not_found")}
 	if on:
-		saved_set(identity["id"], id, json.encode({"id": id, "feed": shown["feed"], "feed_name": shown["feed_name"], "feed_fingerprint": shown["fingerprint"], "body": shown["body"], "created": shown["created"]}))
+		saved_set(identity["id"], shown["feed"], id, json.encode({"id": id, "feed": shown["feed"], "feed_name": shown["feed_name"], "feed_fingerprint": shown["fingerprint"], "body": shown["body"], "created": shown["created"]}))
 	else:
-		mochi.db.execute("delete from saved where user=? and post=?", identity["id"], id)
+		mochi.db.execute("delete from saved where user=? and feed=? and post=?", identity["id"], shown["feed"], id)
 	return {"post": mastodon_post_of(id, identity["id"])}
 
 def function_mastodon_pin(context, account, home, id, on=True):
@@ -571,7 +574,8 @@ def function_mastodon_vote(context, account, home, id, choices=None):
 	def choose(poll):
 		options = []
 		for value in choices or []:
-			index = number(value, -1)
+			# A whole number, as event_poll_vote takes one.
+			index = value if type(value) == "int" else -1
 			if index < 0 or index >= len(poll["options"]) or index in options:
 				return None
 			options.append(index)
