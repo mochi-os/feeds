@@ -15,7 +15,8 @@ interface PostRow {
 // their comments, whose route resolves the commenter. Append the slot. A
 // comment's id is whatever its author sent, and the style is fetched with the
 // reader's token, so each id goes in as one encoded segment; one that cannot
-// be a segment gives no address, and the commenter shows their initials.
+// be a segment (empty, `.` or `..`) gives no address, and the commenter shows
+// their initials.
 export const commentAssets = (
   feedId: string,
   postId: string,

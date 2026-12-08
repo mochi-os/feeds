@@ -46,6 +46,7 @@ import {
   type AiPromptType,
   DISALLOWED_NAME_CHARS,
   MemberList,
+  paramShapes,
   tryPath,
 } from '@mochi/web'
 import {
@@ -1052,13 +1053,17 @@ export function SubscribersSection({
 
   const busy = removeSubscriber.isPending || blockSubscriber.isPending
   const name = pending?.name ?? ''
-  // A member whose id cannot be one path segment (one on the fediverse is
-  // named by a URL) has no asset address, and the row shows their initials:
-  // an empty src draws no image and an absent style fetches none.
+  // The route serves a Mochi member only, so one on another network (a
+  // fediverse member is named by a web address) has no asset address, and the
+  // row shows their initials: an empty src draws no image and an absent style
+  // fetches none.
   const assetUrl = (id: string, asset: 'avatar' | 'style') =>
-    tryPath(
-      () => `${getAppPath()}/${endpoints.feeds.memberAsset(feedId, id, asset)}`
-    )
+    paramShapes.entity.test(id)
+      ? tryPath(
+          () =>
+            `${getAppPath()}/${endpoints.feeds.memberAsset(feedId, id, asset)}`
+        )
+      : undefined
 
   return (
     <Section title={t`Subscribers`}>

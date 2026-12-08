@@ -222,10 +222,17 @@ describe('CommentThread avatars', () => {
     expect(sources('Eve')).toEqual(['/f1/-/p1/delete%3Fx%3D/asset/avatar'])
   })
 
-  it('draws initials for a comment whose id cannot be one path segment', () => {
+  it('keeps a climb in a comment id inside its segment', () => {
     show(by('../delete?x=', 'Eve'), { avatars: new Map() })
+    expect(sources('Eve')).toEqual([
+      '/f1/-/p1/..%2Fdelete%3Fx%3D/asset/avatar',
+    ])
+  })
+
+  it('draws initials for a comment whose id cannot be one path segment', () => {
+    show(by('..', 'Eve'), { avatars: new Map() })
     expect(screen.queryAllByAltText('Avatar for Eve')).toEqual([])
-    expect(screen.getByText('Body ../delete?x=')).toBeTruthy()
+    expect(screen.getByText('Body ..')).toBeTruthy()
   })
 })
 
@@ -257,8 +264,15 @@ describe('CommentThread image chip', () => {
     )
   })
 
-  it('shows no chip for an attachment id that cannot be one path segment', () => {
+  it('keeps a climb in the attachment id inside its segment', () => {
     show(on('../delete?x='))
+    expect(chip()?.querySelector('img')?.getAttribute('src')).toBe(
+      '/f1/-/attachments/..%2Fdelete%3Fx%3D/thumbnail'
+    )
+  })
+
+  it('shows no chip for an attachment id that cannot be one path segment', () => {
+    show(on('..'))
     expect(chip()).toBeNull()
     expect(screen.getByText('About the image')).toBeTruthy()
   })

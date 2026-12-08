@@ -119,8 +119,8 @@ const endpoints = {
 
     // Subscriber roster, for the owner. Removal takes `member=<id>` and is the
     // only way to take someone off the fan-out and replay roster; access revoke
-    // leaves both in place. A member on the fediverse is named by a URL, which
-    // cannot be one segment, so memberAsset throws for them.
+    // leaves both in place. memberAsset's route serves a Mochi member only, so
+    // its callers ask it for no member on another network.
     members: (feedId: string) => path`${feedId}/-/members`,
     membersRemove: (feedId: string) => path`${feedId}/-/members/remove`,
     memberAsset: (feedId: string, user: string, asset: 'avatar' | 'style') =>

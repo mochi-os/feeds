@@ -40,7 +40,9 @@ const shapes: Array<[string, Build, number, string]> = [
 ]
 
 const normal = ['f1', 'p1', 'c1']
-const refused = ['../delete', 'a/b', '.', '..', '']
+// Core keeps an encoded slash inside its segment, so only the dot segments
+// and the empty id are refused.
+const refused = ['.', '..', '']
 
 function replaced(position: number, value: string): string[] {
   return normal.map((id, i) => (i === position ? value : id))
@@ -61,17 +63,26 @@ describe.each(shapes)('%s', (_, build, ids, before) => {
       expect(built).toContain('x%3Fy%3D1')
       expect(built).not.toContain('?')
     })
+
+    it(`keeps a climb in id ${position + 1} inside its segment`, () => {
+      const built = build(...replaced(position, '../delete'))
+      expect(built).toBe(before.replace(normal[position], '..%2Fdelete'))
+    })
   }
 })
 
+// The route serves a Mochi identity only, so the settings page asks for no
+// other; the path itself still keeps a URL whole in its one segment.
 describe('feeds.memberAsset', () => {
-  it('refuses a member named by a URL, whose slashes cannot be one segment', () => {
-    expect(() =>
+  it('keeps a member named by a URL in one segment', () => {
+    expect(
       endpoints.feeds.memberAsset(
         'f1',
         'https://mastodon.example/users/ann',
         'style'
       )
-    ).toThrow(/path: refused/)
+    ).toBe(
+      'f1/-/members/https%3A%2F%2Fmastodon.example%2Fusers%2Fann/asset/style'
+    )
   })
 })
