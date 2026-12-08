@@ -17,46 +17,67 @@ import { FeedsLayout } from './feeds-layout'
 const state = vi.hoisted(() => ({
   listeners: [] as Array<(message: Record<string, unknown>) => void>,
   routed: false,
+  /** Lets the new post dialog's code arrive, which waits until then. */
+  release: undefined as unknown as () => void,
+  arrived: undefined as unknown as Promise<void>,
 }))
+state.arrived = new Promise<void>((resolve) => {
+  state.release = resolve
+})
 
 vi.mock('@/api/feeds', () => ({ feedsApi: { view: vi.fn() } }))
 vi.mock('@/lib/saved', () => ({ loadSaved: vi.fn() }))
 vi.mock('@/features/feeds/components/create-feed-dialog', () => ({
   CreateFeedDialog: () => null,
 }))
-vi.mock('@/features/feeds/components/new-post-dialog', () => ({
-  NewPostDialog: () => null,
-}))
+vi.mock('@/features/feeds/components/new-post-dialog', async () => {
+  await state.arrived
+  return {
+    NewPostDialog: ({ open }: { open: boolean }) =>
+      open ? <div data-testid='new-post-form' /> : null,
+  }
+})
 
-vi.mock('@mochi/web', async (original) => ({
-  ...(await original<typeof import('@mochi/web')>()),
-  // The sidebar's entries, each a button.
-  AuthenticatedLayout: ({
-    sidebarData,
-  }: {
-    sidebarData: {
-      navGroups: { items: { title: string; onClick?: () => void }[] }[]
-    }
-  }) => (
-    <ul>
-      {sidebarData.navGroups
-        .flatMap((group) => group.items)
-        .map((item) => (
-          <li key={item.title}>
-            <button type='button' onClick={item.onClick}>
-              {item.title}
+vi.mock('@mochi/web', async (original) => {
+  const { useSidebarContext } = await import('@/context/sidebar-context')
+  return {
+    ...(await original<typeof import('@mochi/web')>()),
+    // The sidebar's entries, each a button, and a feed page's New post.
+    AuthenticatedLayout: ({
+      sidebarData,
+    }: {
+      sidebarData: {
+        navGroups: { items: { title: string; onClick?: () => void }[] }[]
+      }
+    }) => {
+      const { openNewPostDialog } = useSidebarContext()
+      return (
+        <ul>
+          {sidebarData.navGroups
+            .flatMap((group) => group.items)
+            .map((item) => (
+              <li key={item.title}>
+                <button type='button' onClick={item.onClick}>
+                  {item.title}
+                </button>
+              </li>
+            ))}
+          <li>
+            <button type='button' onClick={() => openNewPostDialog('f1')}>
+              Open new post
             </button>
           </li>
-        ))}
-    </ul>
-  ),
-  isDomainEntityRouting: () => state.routed,
-  MapTilesProvider: ({ children }: { children: ReactNode }) => children,
-  onShellMessage: (listener: (message: Record<string, unknown>) => void) => {
-    state.listeners.push(listener)
-    return () => {}
-  },
-}))
+        </ul>
+      )
+    },
+    isDomainEntityRouting: () => state.routed,
+    MapTilesProvider: ({ children }: { children: ReactNode }) => children,
+    onShellMessage: (listener: (message: Record<string, unknown>) => void) => {
+      state.listeners.push(listener)
+      return () => {}
+    },
+  }
+})
 
 /** A request for the feed list that answers when told to. */
 function pending() {
@@ -203,5 +224,31 @@ describe('feeds layout', () => {
     await act(async () => request.answer())
 
     await vi.waitFor(() => expect(feedsApi.view).toHaveBeenCalledTimes(2))
+  })
+})
+
+// The new post dialog's code loads when it is first wanted. Until it is here
+// the dialog opens waiting, so the press that asked for it is answered at once.
+describe('feeds layout new post while its code loads', () => {
+  it('opens the dialog waiting, and the form takes its place once it arrives', async () => {
+    useFeedsStore.setState({
+      loaded: true,
+      feeds: [
+        { id: 'f1', fingerprint: 'f1', name: 'Mine', unreadPosts: 0 },
+      ] as never,
+    })
+    show()
+    await act(async () =>
+      screen.getByRole('button', { name: 'Open new post' }).click()
+    )
+    expect(
+      await screen.findByRole('dialog', { name: 'New post' })
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('new-post-form')).toBeNull()
+    state.release()
+    expect(await screen.findByTestId('new-post-form')).toBeInTheDocument()
+    await vi.waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'New post' })).toBeNull()
+    )
   })
 })

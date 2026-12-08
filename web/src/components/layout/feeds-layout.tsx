@@ -4,10 +4,14 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useCallback, useEffect, useMemo } from 'react'
 import { APP_ROUTES } from '@/config/routes'
-import { useLingui } from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import {
   AuthenticatedLayout,
   MapTilesProvider,
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
   type SidebarData,
   type NavItem,
   onShellMessage,
@@ -20,7 +24,7 @@ import {
   useLazyPart,
   usePreloadWhenIdle,
 } from '@mochi/web'
-import { Bookmark, Plus, RefreshCw, Rss, Search } from 'lucide-react'
+import { Bookmark, Loader2, Plus, RefreshCw, Rss, Search } from 'lucide-react'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { loadSaved } from '@/lib/saved'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
@@ -201,6 +205,27 @@ function FeedsLayoutInner() {
           }}
           hideTrigger
         />
+      )}
+      {/* Its code still on its way: the dialog shows at once, waiting, so
+          the press is answered, and it can be closed. */}
+      {!newPost && (
+        <ResponsiveDialog
+          open={newPostDialogOpen && dialogFeeds.length > 0}
+          onOpenChange={(open) => {
+            if (!open) closeNewPostDialog()
+          }}
+        >
+          <ResponsiveDialogContent className='flex max-h-[90vh] flex-col sm:max-w-[720px]'>
+            <ResponsiveDialogHeader>
+              <ResponsiveDialogTitle>
+                <Trans>New post</Trans>
+              </ResponsiveDialogTitle>
+            </ResponsiveDialogHeader>
+            <div className='flex justify-center py-8' aria-busy>
+              <Loader2 className='text-muted-foreground size-6 animate-spin' />
+            </div>
+          </ResponsiveDialogContent>
+        </ResponsiveDialog>
       )}
       {/* CreateFeedDialog at layout level so it's always available */}
       <CreateFeedDialog
