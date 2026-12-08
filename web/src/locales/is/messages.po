@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "Bæta við sviði"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Bæta við skrám"
 
@@ -516,7 +516,7 @@ msgstr "Leyfa röðun eftir"
 msgid "Also delete posts imported from this source"
 msgstr "Eyða einnig færslum sem voru fluttar inn frá þessum uppruna"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Birta líka á"
 
@@ -603,7 +603,7 @@ msgstr "Hækkandi"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "á {0}"
 
@@ -821,7 +821,7 @@ msgstr "Myndavél ekki tiltæk"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "Breytt tilvik"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Innritast"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Innritun"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "Tókst ekki að hlaða upp viðhengi"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "Streymi"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Skrár"
 
@@ -2383,7 +2383,7 @@ msgstr "Merkja allt sem lesið"
 msgid "Mark all read"
 msgstr "Merkja allt lesið"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown stuðningur"
 
@@ -2546,7 +2546,6 @@ msgstr "Nýjast"
 msgid "New game"
 msgstr "Nýr leikur"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "Einstaklingur eða samfélag"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Myndir og myndbönd"
 
@@ -2899,7 +2898,7 @@ msgstr "Reyndu aftur."
 msgid "Please wait a moment and try again."
 msgstr "Bíddu aðeins og reyndu aftur."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Könnun"
@@ -2909,11 +2908,11 @@ msgstr "Könnun"
 msgid "Polling every {0}"
 msgstr "Athuga á {0} fresti"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Birta"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Innihald færslu"
 
@@ -3157,8 +3156,8 @@ msgstr "Fjarlægja aðgang?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Fjarlægja innritun"
 
@@ -3204,8 +3203,8 @@ msgstr "Fjarlægja uppsprettu?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Fjarlægja ferðaleið"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "Veldu hóp"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Velja staðsetningu"
 
@@ -3922,7 +3921,7 @@ msgstr "Skipta sýnarstillingum"
 msgid "Toggle watched filter"
 msgstr "Skipta um síu á því sem fylgst er með"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "Of stórt"
 
@@ -3944,7 +3943,7 @@ msgstr "Þýddu á ensku og sýndu sem punkta."
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Á ferðalagi"
 

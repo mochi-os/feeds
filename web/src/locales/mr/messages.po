@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "फील्ड जोडा"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "फाइल्स जोडा"
 
@@ -516,7 +516,7 @@ msgstr "द्वारे क्रमवारी लावण्याची 
 msgid "Also delete posts imported from this source"
 msgstr "या स्रोतावरून आयात केलेल्या पोस्ट देखील हटवा"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "येथेही प्रकाशित करा"
 
@@ -603,7 +603,7 @@ msgstr "चढत्या क्रमाने"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0} वाजता"
 
@@ -821,7 +821,7 @@ msgstr "कॅमेरा उपलब्ध नाही"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "बदललेली पुनरावृत्ती"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "चेक इन"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "चेक-इन"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "संलग्नक अपलोड करण्यात अयशस्वी"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "फीड्स"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "फायली"
 
@@ -2383,7 +2383,7 @@ msgstr "सर्व वाचलेले म्हणून चिन्हा
 msgid "Mark all read"
 msgstr "सर्व वाचलेले चिन्हांकित करा"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown समर्थित"
 
@@ -2546,7 +2546,6 @@ msgstr "नवीनतम"
 msgid "New game"
 msgstr "नवीन गेम"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "व्यक्ती किंवा समुदाय"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "फोटो आणि व्हिडिओ"
 
@@ -2899,7 +2898,7 @@ msgstr "कृपया पुन्हा प्रयत्न करा."
 msgid "Please wait a moment and try again."
 msgstr "कृपया थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "मतदान"
@@ -2909,11 +2908,11 @@ msgstr "मतदान"
 msgid "Polling every {0}"
 msgstr "दर {0} पोलिंग"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "पोस्ट करा"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "पोस्ट सामग्री"
 
@@ -3157,8 +3156,8 @@ msgstr "प्रवेश काढायचा?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "चेक-इन काढा"
 
@@ -3204,8 +3203,8 @@ msgstr "स्रोत काढायचा?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "प्रवास मार्ग काढा"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "गट निवडा"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "स्थान निवडा"
 
@@ -3922,7 +3921,7 @@ msgstr "दृश्य पर्याय टॉगल करा"
 msgid "Toggle watched filter"
 msgstr "पाहिलेला फिल्टर टॉगल करा"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "खूप मोठे"
 
@@ -3944,7 +3943,7 @@ msgstr "इंग्रजीत भाषांतर करा, आणि ब�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "प्रवास करत आहे"
 

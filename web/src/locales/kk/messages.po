@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "Өріс қосу"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Файлдар қосу"
 
@@ -516,7 +516,7 @@ msgstr "Сұрыптауға рұқсат ету"
 msgid "Also delete posts imported from this source"
 msgstr "Осы дереккөзден импортталған жазбаларды да жою"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Сондай-ақ жариялау"
 
@@ -603,7 +603,7 @@ msgstr "Өсу реті"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0}-те"
 
@@ -821,7 +821,7 @@ msgstr "Камера қолжетімсіз"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "Өзгертілген қайталану"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Тіркелу"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Тіркелу"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "Тіркемені жүктеп салу сәтсіз аяқталды"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "Арналар"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Файлдар"
 
@@ -2383,7 +2383,7 @@ msgstr "Барлығын оқылды деп белгілеу"
 msgid "Mark all read"
 msgstr "Барлығын оқылды деп белгілеу"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown қолдау көрсетіледі"
 
@@ -2546,7 +2546,6 @@ msgstr "Ең жаңа"
 msgid "New game"
 msgstr "Жаңа ойын"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "Адам немесе қауымдастық"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Фото және бейнелер"
 
@@ -2899,7 +2898,7 @@ msgstr "Қайталап көріңіз."
 msgid "Please wait a moment and try again."
 msgstr "Сәл күтіп, әрекетті қайталаңыз."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Сауалнама"
@@ -2909,11 +2908,11 @@ msgstr "Сауалнама"
 msgid "Polling every {0}"
 msgstr "Әр {0} сайын сұрау"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Жариялау"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Жазба мазмұны"
 
@@ -3157,8 +3156,8 @@ msgstr "Қатынауды жою керек пе?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Тіркелуді жою"
 
@@ -3204,8 +3203,8 @@ msgstr "Дереккөзді жою керек пе?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Сапар маршрутын жою"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "Топты таңдау"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Орынды таңдау"
 
@@ -3922,7 +3921,7 @@ msgstr "Көру опцияларын ауыстыру"
 msgid "Toggle watched filter"
 msgstr "Бақыланатын сүзгіні ауыстыру"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "Тым үлкен"
 
@@ -3944,7 +3943,7 @@ msgstr "Ағылшын тіліне аудару және маркер тізі�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Сапар"
 

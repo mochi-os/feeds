@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "Иловаи майдон"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Иловаи файлҳо"
 
@@ -516,7 +516,7 @@ msgstr "Иҷозати ҷобаҷогузорӣ аз рӯи"
 msgid "Also delete posts imported from this source"
 msgstr "Ҳамчунин паёмҳои аз ин манбаъ воридшударо нест кунед"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Инчунин нашр дар"
 
@@ -603,7 +603,7 @@ msgstr "Афзоишёбанда"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "дар {0}"
 
@@ -821,7 +821,7 @@ msgstr "Камера дастрас нест"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "Такрори тағйирёфта"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Қайди вуруд"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Қайди вуруд"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "Боркунии замима ба анҷом нарасид"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "Фидҳо"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Файлҳо"
 
@@ -2383,7 +2383,7 @@ msgstr "Аломатгузорӣ ҳамчун хондашуда"
 msgid "Mark all read"
 msgstr "Аломатгузории ҳама хондашуда"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown дастгирӣ карда мешавад"
 
@@ -2546,7 +2546,6 @@ msgstr "Навтарин"
 msgid "New game"
 msgstr "Бозии нав"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "Шахс ё ҷомеа"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Суратҳо ва видеоҳо"
 
@@ -2899,7 +2898,7 @@ msgstr "Лутфан, бори дигар кӯшиш кунед."
 msgid "Please wait a moment and try again."
 msgstr "Лутфан каме интизор шавед ва аз нав кӯшиш кунед."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Пурсиш"
@@ -2909,11 +2908,11 @@ msgstr "Пурсиш"
 msgid "Polling every {0}"
 msgstr "Ҳар {0} як бор пурсиш"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Нашр кардан"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Мӯҳтавои пост"
 
@@ -3157,8 +3156,8 @@ msgstr "Дастрасиро хориҷ кардан?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Хориҷ кардани сабти ҳузур"
 
@@ -3204,8 +3203,8 @@ msgstr "Манбаъро хориҷ кардан?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Хориҷ кардани масири сафар"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "Гурӯҳро интихоб кунед"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Ҷойгиршавиро интихоб кунед"
 
@@ -3922,7 +3921,7 @@ msgstr "Тағйир додани имконоти намоиш"
 msgid "Toggle watched filter"
 msgstr "Тағйир додани филтри назоратшаванда"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "Хеле калон"
 
@@ -3944,7 +3943,7 @@ msgstr "Ба англисӣ тарҷума кунед ва ҳамчун нуқт
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Сафар"
 

@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "အကွက် ထည့်မည်"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "ဖိုင်များ ထည့်မည်"
 
@@ -516,7 +516,7 @@ msgstr "စီစဉ်ခွင့်ပြုသည်"
 msgid "Also delete posts imported from this source"
 msgstr "ဤအရင်းအမြစ်မှ တင်သွင်းထားသော ပို့စ်များကိုလည်း ဖျက်မည်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "ထပ်မံ ထုတ်ဝေရန် နေရာ"
 
@@ -603,7 +603,7 @@ msgstr "ငယ်စဉ်ကြီးလိုက်"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0} တွင်"
 
@@ -821,7 +821,7 @@ msgstr "ကင်မရာ မရနိုင်ပါ"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "ပြောင်းလဲထားသော အကြိမ်"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "ချက်အင် လုပ်ရန်"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "ချက်အင်"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "တွဲဖက်ဖိုင် တင်၍ မရပါ"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "ဖိဒ်များ"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ဖိုင်များ"
 
@@ -2383,7 +2383,7 @@ msgstr "အားလုံးကို ဖတ်ပြီးအဖြစ် မ�
 msgid "Mark all read"
 msgstr "အားလုံး ဖတ်ပြီး မှတ်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown ပံ့ပိုးသည်"
 
@@ -2546,7 +2546,6 @@ msgstr "အသစ်ဆုံး"
 msgid "New game"
 msgstr "ဂိမ်းအသစ်"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "လူ သို့မဟုတ် အသိုင်းအဝိုင်း"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "ဓာတ်ပုံနှင့် ဗီဒီယိုများ"
 
@@ -2899,7 +2898,7 @@ msgstr "ကျေးဇူးပြု၍ ထပ်ကြိုးစားပ�
 msgid "Please wait a moment and try again."
 msgstr "ကျေးဇူးပြု၍ ခဏစောင့်ပြီး ထပ်စမ်းကြည့်ပါ။"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "စစ်တမ်း"
@@ -2909,11 +2908,11 @@ msgstr "စစ်တမ်း"
 msgid "Polling every {0}"
 msgstr "{0} တိုင်း စစ်ဆေးနေသည်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "ပို့စ်တင်ရန်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "ပို့စ် အကြောင်းအရာ"
 
@@ -3157,8 +3156,8 @@ msgstr "ဝင်ရောက်ခွင့် ဖယ်ရှားမလာ�
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "ချက်အင် ဖယ်ရှား"
 
@@ -3204,8 +3203,8 @@ msgstr "အရင်းအမြစ် ဖယ်ရှားမလား?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "ခရီးသွားလမ်းကြောင်း ဖယ်ရှား"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "အုပ်စုကို ရွေးပါ"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "တည်နေရာကို ရွေးပါ"
 
@@ -3922,7 +3921,7 @@ msgstr "ကြည့်ရှုရွေးချယ်စရာ ဖွင့�
 msgid "Toggle watched filter"
 msgstr "ကြည့်ရှုနေသော စစ်ထုတ်မှု ဖွင့်/ပိတ်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "ကြီးလွန်းသည်"
 
@@ -3944,7 +3943,7 @@ msgstr "အင်္ဂလိပ်ဘာသာသို့ ဘာသာပြ�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "ခရီးသွားနေသည်"
 

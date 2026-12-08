@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { useAuthStore } from '@mochi/web'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
@@ -17,7 +17,7 @@ import { FeedsLayout } from './feeds-layout'
 const state = vi.hoisted(() => ({
   listeners: [] as Array<(message: Record<string, unknown>) => void>,
   routed: false,
-  /** Lets the new post dialog's code arrive, which waits until then. */
+  /** Lets the new post form's code arrive, which waits until then. */
   release: undefined as unknown as () => void,
   arrived: undefined as unknown as Promise<void>,
 }))
@@ -30,11 +30,11 @@ vi.mock('@/lib/saved', () => ({ loadSaved: vi.fn() }))
 vi.mock('@/features/feeds/components/create-feed-dialog', () => ({
   CreateFeedDialog: () => null,
 }))
-vi.mock('@/features/feeds/components/new-post-dialog', async () => {
+vi.mock('@/features/feeds/components/new-post-form', async () => {
   await state.arrived
   return {
-    NewPostDialog: ({ open }: { open: boolean }) =>
-      open ? <div data-testid='new-post-form' /> : null,
+    NewPostForm: () => <div data-testid='new-post-form' />,
+    NewPostPickers: () => null,
   }
 })
 
@@ -227,10 +227,11 @@ describe('feeds layout', () => {
   })
 })
 
-// The new post dialog's code loads when it is first wanted. Until it is here
-// the dialog opens waiting, so the press that asked for it is answered at once.
+// The new post form's code loads when it is first wanted. Until it is here
+// the dialog opens waiting, so the press that asked for it is answered at once,
+// and the form arrives in that same dialog, which does not open a second time.
 describe('feeds layout new post while its code loads', () => {
-  it('opens the dialog waiting, and the form takes its place once it arrives', async () => {
+  it('opens the dialog waiting, and the form arrives in it', async () => {
     useFeedsStore.setState({
       loaded: true,
       feeds: [
@@ -241,14 +242,14 @@ describe('feeds layout new post while its code loads', () => {
     await act(async () =>
       screen.getByRole('button', { name: 'Open new post' }).click()
     )
-    expect(
-      await screen.findByRole('dialog', { name: 'New post' })
-    ).toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog', { name: 'New post' })
     expect(screen.queryByTestId('new-post-form')).toBeNull()
     state.release()
-    expect(await screen.findByTestId('new-post-form')).toBeInTheDocument()
-    await vi.waitFor(() =>
-      expect(screen.queryByRole('dialog', { name: 'New post' })).toBeNull()
-    )
+    expect(
+      await within(dialog).findByTestId('new-post-form')
+    ).toBeInTheDocument()
+    // THE POINT: the same dialog, not a second one opening in its place.
+    expect(dialog).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'New post' })).toBe(dialog)
   })
 })

@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "ഫീൽഡ് ചേർക്കുക"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "ഫയലുകൾ ചേർക്കുക"
 
@@ -516,7 +516,7 @@ msgstr "സോർട്ട് ചെയ്യാൻ അനുവദിക്ക�
 msgid "Also delete posts imported from this source"
 msgstr "ഈ ഉറവിടത്തിൽ നിന്ന് ഇറക്കുമതി ചെയ്ത പോസ്റ്റുകളും ഇല്ലാതാക്കുക"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "ഇവിടെയും പ്രസിദ്ധീകരിക്കുക"
 
@@ -603,7 +603,7 @@ msgstr "ആരോഹണ ക്രമം"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0}-ൽ"
 
@@ -821,7 +821,7 @@ msgstr "ക്യാമറ ലഭ്യമല്ല"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "മാറ്റിയ ആവർത്തനം"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "ചെക്ക് ഇൻ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "ചെക്ക്-ഇൻ"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "അറ്റാച്ച്മെന്റ് അപ്‌ലോഡ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "ഫീഡുകൾ"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ഫയലുകൾ"
 
@@ -2383,7 +2383,7 @@ msgstr "എല്ലാം വായിച്ചതായി അടയാളപ�
 msgid "Mark all read"
 msgstr "എല്ലാം വായിച്ചതായി അടയാളപ്പെടുത്തുക"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown സപ്പോർട്ടുണ്ട്"
 
@@ -2546,7 +2546,6 @@ msgstr "ഏറ്റവും പുതിയത്"
 msgid "New game"
 msgstr "പുതിയ ഗെയിം"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "വ്യക്തി അല്ലെങ്കിൽ കമ്മ്യൂണിറ്റി"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "ഫോട്ടോകളും വീഡിയോകളും"
 
@@ -2899,7 +2898,7 @@ msgstr "ദയവായി വീണ്ടും ശ്രമിക്കുക.
 msgid "Please wait a moment and try again."
 msgstr "അൽപ്പനേരം കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "വോട്ടെടുപ്പ്"
@@ -2909,11 +2908,11 @@ msgstr "വോട്ടെടുപ്പ്"
 msgid "Polling every {0}"
 msgstr "ഓരോ {0} കൂടുമ്പോഴും പോളിംഗ്"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "പോസ്റ്റ് ചെയ്യുക"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "പോസ്റ്റ് ഉള്ളടക്കം"
 
@@ -3157,8 +3156,8 @@ msgstr "ആക്സസ് നീക്കം ചെയ്യണോ?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "ചെക്ക്-ഇൻ നീക്കം ചെയ്യുക"
 
@@ -3204,8 +3203,8 @@ msgstr "ഉറവിടം നീക്കം ചെയ്യണോ?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "യാത്രാ പാത നീക്കംചെയ്യുക"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "ഗ്രൂപ്പ് തിരഞ്ഞെടുക്കുക"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "സ്ഥലം തിരഞ്ഞെടുക്കുക"
 
@@ -3922,7 +3921,7 @@ msgstr "കാഴ്ച ഓപ്ഷനുകൾ ടോഗിൾ ചെയ്യ
 msgid "Toggle watched filter"
 msgstr "വാച്ച് ചെയ്ത ഫിൽട്ടർ ടോഗിൾ ചെയ്യുക"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "വളരെ വലുത്"
 
@@ -3944,7 +3943,7 @@ msgstr "ഇംഗ്ലീഷിലേക്ക് വിവർത്തനം �
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "യാത്ര ചെയ്യുന്നു"
 

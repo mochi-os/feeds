@@ -9,10 +9,24 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { FeedSummary } from '@/types'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import { NewPostDialog } from './new-post-dialog'
 import { PollEditor } from './post-features'
+
+// The form loads apart from the dialog; asked for once here, so each test's
+// dialog finds it as quickly as a settled page's does.
+beforeAll(async () => {
+  await import('./new-post-form')
+}, 60_000)
 
 vi.mock('@/api/feeds', () => ({
   feedsApi: {
@@ -198,6 +212,60 @@ describe('PollEditor', () => {
     // THE POINT: the default the editor opens with read "1 days".
     expect(screen.getByText('1 day')).toBeTruthy()
     expect(screen.queryByText('1 days')).toBeNull()
+  })
+})
+
+// The dialog is a drawer on a narrow screen, and a phone turned on its side
+// swaps one for the other, remounting all the dialog holds. The draft is kept
+// above it, so the swap loses none of it.
+describe('NewPostDialog turned on its side', () => {
+  const wide = window.innerWidth
+  const width = (value: number) => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value })
+    window.dispatchEvent(new Event('resize'))
+  }
+
+  beforeEach(() => {
+    i18n.load('en', {})
+    i18n.activate('en')
+  })
+
+  afterEach(() => {
+    act(() => width(wide))
+  })
+
+  it('keeps the draft when the dialog becomes a drawer', async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    render(
+      <QueryClientProvider client={client}>
+        <I18nProvider i18n={i18n}>
+          <NewPostDialog
+            feeds={[feed]}
+            onSubmit={vi.fn()}
+            open
+            onOpenChange={() => {}}
+            hideTrigger
+          />
+        </I18nProvider>
+      </QueryClientProvider>
+    )
+    fireEvent.change(await screen.findByLabelText('Post content'), {
+      target: { value: 'A long post' },
+    })
+    expect(document.querySelector('[data-vaul-drawer]')).toBeNull()
+
+    act(() => width(400))
+
+    // CONTROL: the dialog did become a drawer, remounting the form.
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-vaul-drawer]')).not.toBeNull()
+    )
+    // THE POINT: with the draft in it.
+    expect(await screen.findByLabelText('Post content')).toHaveValue(
+      'A long post'
+    )
   })
 })
 

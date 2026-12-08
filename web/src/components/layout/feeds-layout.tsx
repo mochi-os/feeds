@@ -2,41 +2,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { APP_ROUTES } from '@/config/routes'
-import { Trans, useLingui } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react/macro'
 import {
   AuthenticatedLayout,
   MapTilesProvider,
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
   type SidebarData,
   type NavItem,
   onShellMessage,
   naturalCompare,
   isDomainEntityRouting,
   useAuthStore,
-  connectionErrorMessage,
-  lazyPart,
-  toast,
-  useLazyPart,
-  usePreloadWhenIdle,
 } from '@mochi/web'
-import { Bookmark, Loader2, Plus, RefreshCw, Rss, Search } from 'lucide-react'
+import { Bookmark, Plus, RefreshCw, Rss, Search } from 'lucide-react'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { loadSaved } from '@/lib/saved'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
 import { useCreatePost } from '@/hooks/use-create-post'
 import { CreateFeedDialog } from '@/features/feeds/components/create-feed-dialog'
-
-// The new post dialog and what it brings load when it first opens, or once the
-// page has settled, not with every page: the layout imported it with every
-// page, though it only mounts once a feed's New post button opens it.
-const newPostDialog = lazyPart(
-  () => import('@/features/feeds/components/new-post-dialog')
-)
+import { NewPostDialog } from '@/features/feeds/components/new-post-dialog'
 
 function FeedsLayoutInner() {
   const { t } = useLingui()
@@ -107,16 +92,6 @@ function FeedsLayoutInner() {
 
   // Handle new post submission
   const { submit: handleNewPost, progress: createProgress } = useCreatePost()
-
-  usePreloadWhenIdle(newPostDialog)
-
-  // The dialog cannot open without its code. It stays closed and says why,
-  // and the next press asks again.
-  const newPostFailed = useCallback(() => {
-    closeNewPostDialog()
-    toast.error(connectionErrorMessage())
-  }, [closeNewPostDialog])
-  const newPost = useLazyPart(newPostDialog, newPostDialogOpen, newPostFailed)
 
   const sidebarData: SidebarData = useMemo(() => {
     // Show full feed navigation regardless of context
@@ -193,9 +168,10 @@ function FeedsLayoutInner() {
         sidebarData={sidebarData}
         isLoadingSidebar={isLoading && feeds.length === 0}
       />
-      {/* NewPostDialog at layout level so it's always available */}
-      {newPost && dialogFeeds.length > 0 && (
-        <newPost.NewPostDialog
+      {/* NewPostDialog at layout level so it's always available. Its form
+          loads when it first opens, while the dialog shows at once. */}
+      {dialogFeeds.length > 0 && (
+        <NewPostDialog
           feeds={dialogFeeds}
           onSubmit={handleNewPost}
           progress={createProgress}
@@ -205,27 +181,6 @@ function FeedsLayoutInner() {
           }}
           hideTrigger
         />
-      )}
-      {/* Its code still on its way: the dialog shows at once, waiting, so
-          the press is answered, and it can be closed. */}
-      {!newPost && (
-        <ResponsiveDialog
-          open={newPostDialogOpen && dialogFeeds.length > 0}
-          onOpenChange={(open) => {
-            if (!open) closeNewPostDialog()
-          }}
-        >
-          <ResponsiveDialogContent className='flex max-h-[90vh] flex-col sm:max-w-[720px]'>
-            <ResponsiveDialogHeader>
-              <ResponsiveDialogTitle>
-                <Trans>New post</Trans>
-              </ResponsiveDialogTitle>
-            </ResponsiveDialogHeader>
-            <div className='flex justify-center py-8' aria-busy>
-              <Loader2 className='text-muted-foreground size-6 animate-spin' />
-            </div>
-          </ResponsiveDialogContent>
-        </ResponsiveDialog>
       )}
       {/* CreateFeedDialog at layout level so it's always available */}
       <CreateFeedDialog

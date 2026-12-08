@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "መስክ ጨምር"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "ፋይሎችን ጨምር"
 
@@ -516,7 +516,7 @@ msgstr "ደርድር በ ፍቀድ"
 msgid "Also delete posts imported from this source"
 msgstr "ከዚህ ምንጭ የገቡ ልጥፎችንም ሰርዝ"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "በተጨማሪ የሚታተምበት"
 
@@ -603,7 +603,7 @@ msgstr "ከታች ወደ ላይ"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "በ{0}"
 
@@ -821,7 +821,7 @@ msgstr "ካሜራ አይገኝም"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "የተቀየረ ድግግሞሽ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "ግባ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "መግቢያ"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "አባሪ መስቀል አልተሳካም"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "ፊዶች"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ፋይሎች"
 
@@ -2383,7 +2383,7 @@ msgstr "ሁሉንም እንደተነበበ ምልክት አድርግ"
 msgid "Mark all read"
 msgstr "ሁሉንም እንደተነበበ ምልክት አድርግ"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "ማርክዳውን ይደገፋል"
 
@@ -2546,7 +2546,6 @@ msgstr "አዳዲስ"
 msgid "New game"
 msgstr "አዲስ ጨዋታ"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "ሰው ወይም ማህበረሰብ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "ፎቶዎች እና ቪዲዮዎች"
 
@@ -2899,7 +2898,7 @@ msgstr "እባክዎ እንደገና ይሞክሩ።"
 msgid "Please wait a moment and try again."
 msgstr "እባክዎ ትንሽ ይጠብቁና እንደገና ይሞክሩ።"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "የሕዝብ አስተያየት"
@@ -2909,11 +2908,11 @@ msgstr "የሕዝብ አስተያየት"
 msgid "Polling every {0}"
 msgstr "በየ{0} ማጣራት"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "ለጥፍ"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "የልጥፍ ይዘት"
 
@@ -3157,8 +3156,8 @@ msgstr "ድረሳ ይወገድ?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "ቼክ-ኢንን አስወግድ"
 
@@ -3204,8 +3203,8 @@ msgstr "ምንጭ ይወገድ?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "የጉዞ መንገድ አስወግድ"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "ቡድን ይምረጡ"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "ቦታ ምረጥ"
 
@@ -3922,7 +3921,7 @@ msgstr "የእይታ አማራጮችን ቀይር"
 msgid "Toggle watched filter"
 msgstr "የተመለከቱ ማጣሪያ ቀይር"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "በጣም ትልቅ"
 
@@ -3944,7 +3943,7 @@ msgstr "ወደ እንግሊዝኛ ተርጉም፣ እና በነጥቦች አሳ�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "በጉዞ ላይ"
 

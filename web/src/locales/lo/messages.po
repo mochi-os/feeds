@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "ເພີ່ມຊ່ອງຂໍ້ມູນ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "ເພີ່ມໄຟລ໌"
 
@@ -516,7 +516,7 @@ msgstr "ອະນຸຍາດການຈັດລຽງຕາມ"
 msgid "Also delete posts imported from this source"
 msgstr "ລົບໂພສທີ່ນຳເຂົ້າຈາກແຫຼ່ງນີ້ດ້ວຍ"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "ເຜີຍແຜ່ໄປທີ່ດ້ວຍ"
 
@@ -603,7 +603,7 @@ msgstr "ຈາກໜ້ອຍຫາຫຼາຍ"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "ທີ່ {0}"
 
@@ -821,7 +821,7 @@ msgstr "ບໍ່ມີກ້ອງຖ່າຍຮູບ"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "ຄັ້ງທີ່ຖືກປ່ຽນແປງ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "ເຊັກອິນ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "ເຊັກອິນ"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "ອັບໂຫຼດໄຟລ໌ແນບລົ້ມເຫຼວ"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "ຟີດ"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ໄຟລ໌"
 
@@ -2383,7 +2383,7 @@ msgstr "ໝາຍທັງໝົດເປັນອ່ານແລ້ວ"
 msgid "Mark all read"
 msgstr "ໝາຍວ່າອ່ານທັງໝົດແລ້ວ"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "ຮອງຮັບ markdown"
 
@@ -2546,7 +2546,6 @@ msgstr "ໃໝ່ລ່າສຸດ"
 msgid "New game"
 msgstr "ເກມໃໝ່"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "ບຸກຄົນ ຫຼື ຊຸມຊົນ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "ຮູບ ແລະວິດີໂອ"
 
@@ -2899,7 +2898,7 @@ msgstr "ກະລຸນາລອງໃໝ່."
 msgid "Please wait a moment and try again."
 msgstr "ກະລຸນາລໍຖ້າຈັກໜ້ອຍ ແລ້ວລອງໃໝ່ອີກຄັ້ງ."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "ແບບສຳຫຼວດ"
@@ -2909,11 +2908,11 @@ msgstr "ແບບສຳຫຼວດ"
 msgid "Polling every {0}"
 msgstr "ກວດສອບທຸກ {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "ໂພສ"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "ເນື້ອໃນໂພສ"
 
@@ -3157,8 +3156,8 @@ msgstr "ລຶບການເຂົ້າເຖິງ?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "ລຶບການເຊັກອິນ"
 
@@ -3204,8 +3203,8 @@ msgstr "ລຶບແຫຼ່ງ?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "ລຶບເສັ້ນທາງເດີນທາງ"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "ເລືອກກຸ່ມ"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "ເລືອກສະຖານທີ່"
 
@@ -3922,7 +3921,7 @@ msgstr "ສະຫຼັບຕົວເລືອກການເບິ່ງ"
 msgid "Toggle watched filter"
 msgstr "ສະຫຼັບຕົວກອງທີ່ເບິ່ງ"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "ໃຫຍ່ເກີນໄປ"
 
@@ -3944,7 +3943,7 @@ msgstr "ແປເປັນພາສາອັງກິດ, ແລະສະແດ�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "ການເດີນທາງ"
 

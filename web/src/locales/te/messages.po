@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "ఫీల్డ్‌ను జోడించండి"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "ఫైల్‌లను జోడించండి"
 
@@ -516,7 +516,7 @@ msgstr "వీటి ద్వారా క్రమబద్ధీకరణన�
 msgid "Also delete posts imported from this source"
 msgstr "ఈ మూలం నుండి దిగుమతి చేయబడిన పోస్ట్‌లను కూడా తొలగించండి"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "ఇక్కడ కూడా ప్రచురించు"
 
@@ -603,7 +603,7 @@ msgstr "ఆరోహణ"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0} వద్ద"
 
@@ -821,7 +821,7 @@ msgstr "కెమెరా అందుబాటులో లేదు"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "మార్చిన పునరావృత్తి"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "చెక్ ఇన్"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "చెక్-ఇన్"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "జోడింపును అప్‌లోడ్ చేయడంలో విఫలమైంది"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "ఫీడ్‌లు"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ఫైళ్లు"
 
@@ -2383,7 +2383,7 @@ msgstr "అన్నింటినీ చదివినట్లు గుర�
 msgid "Mark all read"
 msgstr "అన్నీ చదివినట్లు గుర్తించండి"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown సపోర్ట్ చేయబడుతుంది"
 
@@ -2546,7 +2546,6 @@ msgstr "సరికొత్తవి"
 msgid "New game"
 msgstr "కొత్త గేమ్"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "వ్యక్తి లేదా సంఘం"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "ఫోటోలు మరియు వీడియోలు"
 
@@ -2899,7 +2898,7 @@ msgstr "దయచేసి మళ్లీ ప్రయత్నించండ�
 msgid "Please wait a moment and try again."
 msgstr "కాసేపు వేచి ఉండి, మళ్లీ ప్రయత్నించండి."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "పోల్"
@@ -2909,11 +2908,11 @@ msgstr "పోల్"
 msgid "Polling every {0}"
 msgstr "ప్రతి {0}కు పోలింగ్"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "పోస్ట్ చేయండి"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "పోస్ట్ కంటెంట్"
 
@@ -3157,8 +3156,8 @@ msgstr "యాక్సెస్‌ను తొలగించాలా?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "చెక్-ఇన్‌ను తొలగించండి"
 
@@ -3204,8 +3203,8 @@ msgstr "సోర్స్‌ను తొలగించాలా?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "ట్రావెల్ రూట్‌ను తొలగించండి"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "గ్రూప్‌ను ఎంచుకోండి"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "స్థానాన్ని ఎంచుకోండి"
 
@@ -3922,7 +3921,7 @@ msgstr "వీక్షణ ఎంపికలను టోగుల్ చేయ
 msgid "Toggle watched filter"
 msgstr "వాచ్ చేసిన ఫిల్టర్‌ను టోగుల్ చేయండి"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "చాలా పెద్దది"
 
@@ -3944,7 +3943,7 @@ msgstr "ఇంగ్లీషుకు అనువదించండి మర�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "ప్రయాణిస్తోంది"
 

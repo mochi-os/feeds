@@ -388,7 +388,7 @@ msgid "Add field"
 msgstr "បន្ថែមប្រអប់"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "បន្ថែមឯកសារ"
 
@@ -516,7 +516,7 @@ msgstr "អនុញ្ញាតការតម្រៀបតាម"
 msgid "Also delete posts imported from this source"
 msgstr "លុបការបង្ហោះដែលបាននាំចូលពីប្រភពនេះផងដែរ"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "បោះផ្សាយទៅផងដែរ"
 
@@ -603,7 +603,7 @@ msgstr "តាមលំដាប់កើន"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "នៅ {0}"
 
@@ -821,7 +821,7 @@ msgstr "កាមេរ៉ាមិនអាចប្រើបាន"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -879,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "ការកើតឡើងដែលបានផ្លាស់ប្តូរ"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "ចុះឈ្មោះចូល"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "ចុះឈ្មោះចូល"
 
@@ -1945,7 +1945,7 @@ msgid "Failed to upload attachment"
 msgstr "បរាជ័យក្នុងការផ្ទុកឡើងឯកសារភ្ជាប់"
 
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -2001,7 +2001,7 @@ msgstr "មតិព័ត៌មាន"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ឯកសារ"
 
@@ -2383,7 +2383,7 @@ msgstr "សម្គាល់ទាំងអស់ថាបានអាន"
 msgid "Mark all read"
 msgstr "សម្គាល់ទាំងអស់បានអាន"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "គាំទ្រ Markdown"
 
@@ -2546,7 +2546,6 @@ msgstr "ថ្មីបំផុត"
 msgid "New game"
 msgstr "ហ្គេមថ្មី"
 
-#: src/components/layout/feeds-layout.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/components/new-post-dialog.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
@@ -2863,7 +2862,7 @@ msgid "Person or community"
 msgstr "មនុស្ស ឬសហគមន៍"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "រូបថត និងវីដេអូ"
 
@@ -2899,7 +2898,7 @@ msgstr "សូមព្យាយាមម្តងទៀត។"
 msgid "Please wait a moment and try again."
 msgstr "សូមរង់ចាំបន្តិច ហើយព្យាយាមម្តងទៀត។"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "ការស្ទង់មតិ"
@@ -2909,11 +2908,11 @@ msgstr "ការស្ទង់មតិ"
 msgid "Polling every {0}"
 msgstr "ស្ទង់រាល់ {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "ប្រកាស"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "មាតិកាប្រកាស"
 
@@ -3157,8 +3156,8 @@ msgstr "យកសិទ្ធិចូលប្រើចេញ?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "យកការចុះឈ្មោះចេញ"
 
@@ -3204,8 +3203,8 @@ msgstr "យកប្រភពចេញ?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "យកផ្លូវធ្វើដំណើរចេញ"
 
@@ -3466,7 +3465,7 @@ msgid "Select group"
 msgstr "ជ្រើសរើសក្រុម"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "ជ្រើសរើសទីតាំង"
 
@@ -3922,7 +3921,7 @@ msgstr "បិទ/បើកជម្រើសទិដ្ឋភាព"
 msgid "Toggle watched filter"
 msgstr "បិទ/បើកតម្រងដែលបានមើល"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "ធំពេក"
 
@@ -3944,7 +3943,7 @@ msgstr "បកប្រែទៅជាភាសាអង់គ្លេស ន�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "កំពុងធ្វើដំណើរ"
 
