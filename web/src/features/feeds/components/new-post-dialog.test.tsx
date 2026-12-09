@@ -20,6 +20,7 @@ import {
   vi,
 } from 'vitest'
 import { NewPostDialog } from './new-post-dialog'
+import { newPostForm } from './new-post-part'
 import { PollEditor } from './post-features'
 
 // The form loads apart from the dialog; asked for once here, so each test's
@@ -266,6 +267,40 @@ describe('NewPostDialog turned on its side', () => {
     expect(await screen.findByLabelText('Post content')).toHaveValue(
       'A long post'
     )
+  })
+
+  // The dialog starts at the post's body, but a drawer gives no field the
+  // focus, so a phone's keyboard does not come up over it the moment it opens.
+  it('opens as a drawer with no field focused', async () => {
+    await newPostForm.load()
+    act(() => width(400))
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    render(
+      <QueryClientProvider client={client}>
+        <I18nProvider i18n={i18n}>
+          <NewPostDialog
+            feeds={[feed]}
+            onSubmit={vi.fn()}
+            open
+            onOpenChange={() => {}}
+            hideTrigger
+          />
+        </I18nProvider>
+      </QueryClientProvider>
+    )
+    const body = await screen.findByLabelText('Post content')
+    // CONTROL: a drawer, holding the form.
+    const drawer = document.querySelector('[data-vaul-drawer]')
+    expect(drawer?.contains(body)).toBe(true)
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    // THE POINT: not the body, nor any other field.
+    expect(
+      document.activeElement?.matches('input, textarea, [contenteditable=true]')
+    ).toBe(false)
   })
 })
 

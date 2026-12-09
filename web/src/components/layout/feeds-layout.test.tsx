@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { useAuthStore } from '@mochi/web'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
@@ -285,5 +285,69 @@ describe('feeds layout new post before any press', () => {
     useFeedsStore.setState({ loaded: true, feeds: [] as never })
     show()
     expect(state.preloaded.has(newPostForm)).toBe(true)
+  })
+})
+
+// Closing leaves the dialog mounted, closed, so its closing animation plays:
+// Radix keeps a closing element in the page until its animation ends.
+describe('feeds layout new post closing', () => {
+  it('keeps the dialog in the page as it closes, for its animation', async () => {
+    const style = document.createElement('style')
+    // As the dialog's animate-in and animate-out classes do: an animation of
+    // its own for each state.
+    style.textContent =
+      '[role=dialog][data-state=open] { animation-name: opening; }' +
+      '[role=dialog][data-state=closed] { animation-name: closing; }'
+    document.head.append(style)
+    // Radix reads the animation from the computed style it took as the
+    // element mounted. A browser's is live; jsdom's is a snapshot, so the
+    // animation name is read afresh here. jsdom has no CSS.escape either,
+    // which Radix matches an ending animation's name with.
+    vi.stubGlobal('CSS', { escape: (name: string) => name })
+    const computed = window.getComputedStyle.bind(window)
+    const live = vi
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((element, pseudo) => {
+        const styles = computed(element, pseudo)
+        return new Proxy(styles, {
+          get: (target, key) => {
+            if (key === 'animationName') return computed(element).animationName
+            const value = Reflect.get(target, key)
+            return typeof value === 'function' ? value.bind(target) : value
+          },
+        })
+      })
+    try {
+      useFeedsStore.setState({
+        loaded: true,
+        feeds: [
+          { id: 'f1', fingerprint: 'f1', name: 'Mine', unreadPosts: 0 },
+        ] as never,
+      })
+      show()
+      await act(async () =>
+        screen.getByRole('button', { name: 'Open new post' }).click()
+      )
+      const dialog = await screen.findByRole('dialog', { name: 'New post' })
+
+      fireEvent.keyDown(dialog, { key: 'Escape' })
+
+      // THE POINT: still in the page, closed, while it animates out.
+      await vi.waitFor(() =>
+        expect(dialog).toHaveAttribute('data-state', 'closed')
+      )
+      expect(dialog).toBeInTheDocument()
+      // jsdom has no AnimationEvent to carry the name.
+      const ended = new Event('animationend', { bubbles: true })
+      Object.defineProperty(ended, 'animationName', { value: 'closing' })
+      act(() => {
+        dialog.dispatchEvent(ended)
+      })
+      await vi.waitFor(() => expect(dialog).not.toBeInTheDocument())
+    } finally {
+      live.mockRestore()
+      vi.unstubAllGlobals()
+      style.remove()
+    }
   })
 })

@@ -35,9 +35,10 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     setNewPostDialogOpen(true)
   }, [])
 
+  // The feed stays named after closing, which keeps the dialog mounted while
+  // it animates out; the next opening names its own.
   const closeNewPostDialog = useCallback(() => {
     setNewPostDialogOpen(false)
-    setNewPostFeedId(null)
   }, [])
 
   const openCreateFeedDialog = useCallback(() => {

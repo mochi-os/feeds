@@ -11,6 +11,7 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { newPostForm } from '@/features/feeds/components/new-post-part'
 import { SharePage } from './share-page'
 
 const state = vi.hoisted(() => ({
@@ -142,6 +143,23 @@ describe('the share address', () => {
     expect(screen.getByText('Feed')).toBeTruthy()
     expect(screen.queryByText('Someone else')).toBeNull()
     expect(state.submit).not.toHaveBeenCalled()
+  })
+
+  // The feed picker comes first, and a picker with the focus takes typed
+  // letters as a search: the first keys of the post would choose another
+  // feed instead of reaching the body.
+  it('starts at the post, not the feed picker', async () => {
+    // As the share route's loader does, the form is here as the page opens.
+    await newPostForm.load()
+    show()
+    const body = await screen.findByLabelText('Post content')
+    // CONTROL: the picker is there, ahead of the body.
+    const picker = screen.getByLabelText('Feed')
+    expect(
+      picker.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    // THE POINT: the body has the focus.
+    await waitFor(() => expect(document.activeElement).toBe(body))
   })
 
   it("posts to the chosen feed and opens that feed's page", async () => {

@@ -29,6 +29,8 @@ import {
 } from './new-post-draft'
 import { newPostForm } from './new-post-part'
 
+const DRAWER = '[data-slot=drawer-content]'
+
 export type { NewPostInput } from './new-post-draft'
 
 type NewPostDialogProps = {
@@ -167,6 +169,18 @@ export function NewPostDialog({
         )}
         <ResponsiveDialogContent
           ref={content}
+          // The post's body takes the focus as the dialog opens, ahead of the
+          // feed picker the share page shows first: a picker with the focus
+          // takes typed letters as a search, choosing another feed instead
+          // of writing the post. The drawer focuses nothing, as before, so a
+          // phone's keyboard does not come up over it.
+          onOpenAutoFocus={(focus) => {
+            const body =
+              content.current?.querySelector<HTMLElement>('#new-post-body')
+            if (!body || content.current?.matches(DRAWER)) return
+            focus.preventDefault()
+            body.focus()
+          }}
           className='flex max-h-[90vh] flex-col sm:max-w-[720px]'
         >
           <ResponsiveDialogHeader>
