@@ -36,7 +36,7 @@ function FeedsLayoutInner() {
   const isLoggedIn = useAuthStore((state) => state.isAuthenticated)
   const {
     newPostDialogOpen,
-    newPostFeedId,
+    newPostFeed,
     closeNewPostDialog,
     createFeedDialogOpen,
     openCreateFeedDialog,
@@ -79,18 +79,22 @@ function FeedsLayoutInner() {
     if (isLoggedIn && !isDomainEntityRouting()) void loadSaved()
   }, [isLoggedIn])
 
-  // The feed whose "New post" was clicked, for NewPostDialog
+  // The feed whose New post was pressed, for NewPostDialog: the sidebar's
+  // record where it holds one, else the page's own. The sidebar may not have
+  // the feed yet (still loading, or a feed just made), and the dialog must
+  // open on the press, not later when the list catches up.
   const dialogFeeds = useMemo(() => {
-    if (!newPostFeedId) return []
-    // Match on id, fingerprint, or stripped id (URL params might use fingerprint)
-    const feed = feeds.find(
-      (f) =>
-        f.id === newPostFeedId ||
-        f.fingerprint === newPostFeedId ||
-        f.id.replace(/^feeds\//, '') === newPostFeedId
+    if (!newPostFeed) return []
+    // The sidebar's list and a feed page may write an id with or without its
+    // feeds/ prefix, so the bare ids and the fingerprints are compared too.
+    const bare = (id: string) => id.replace(/^feeds\//, '')
+    const held = feeds.find(
+      (feed) =>
+        bare(feed.id) === bare(newPostFeed.id) ||
+        (!!feed.fingerprint && feed.fingerprint === newPostFeed.fingerprint)
     )
-    return feed ? [feed] : []
-  }, [feeds, newPostFeedId])
+    return [held ?? newPostFeed]
+  }, [feeds, newPostFeed])
 
   // Handle new post submission
   const { submit: handleNewPost, progress: createProgress } = useCreatePost()

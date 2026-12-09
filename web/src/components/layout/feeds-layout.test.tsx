@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { FeedSummary } from '@/types'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { useAuthStore } from '@mochi/web'
@@ -70,7 +71,17 @@ vi.mock('@mochi/web', async (original) => {
               </li>
             ))}
           <li>
-            <button type='button' onClick={() => openNewPostDialog('f1')}>
+            <button
+              type='button'
+              onClick={() =>
+                openNewPostDialog({
+                  id: 'f1',
+                  fingerprint: 'f1',
+                  name: 'Mine',
+                  unreadPosts: 0,
+                } as FeedSummary)
+              }
+            >
               Open new post
             </button>
           </li>
@@ -349,5 +360,21 @@ describe('feeds layout new post closing', () => {
       vi.unstubAllGlobals()
       style.remove()
     }
+  })
+})
+
+// New post on a feed page opens with the page's own record of the feed, so a
+// press before the sidebar's list holds the feed (still loading, or a feed
+// just made) opens the dialog then, not later by itself when the list does.
+describe('feeds layout new post for a feed the sidebar does not hold', () => {
+  it("opens at once with the page's feed", async () => {
+    useFeedsStore.setState({ loaded: true, feeds: [] as never })
+    show()
+    await act(async () =>
+      screen.getByRole('button', { name: 'Open new post' }).click()
+    )
+    expect(
+      await screen.findByRole('dialog', { name: 'New post' })
+    ).toBeInTheDocument()
   })
 })

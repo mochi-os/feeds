@@ -48,6 +48,7 @@ import {
   createAppClient,
   getAppPath,
   shellSaveBlob,
+  STALL,
   toast,
   type PostPoll,
   type TransferProgress,
@@ -534,6 +535,7 @@ const createPost = async (
       'Content-Type': undefined,
     },
     timeout: 0,
+    idle: STALL,
     onUploadProgress: onProgress,
   })
 
@@ -604,6 +606,7 @@ const editPost = async (
       'Content-Type': undefined,
     },
     timeout: 0,
+    idle: STALL,
     onUploadProgress: onProgress,
   })
 
@@ -661,6 +664,7 @@ const createComment = async (
     FormData
   >(endpoints.feeds.comment.create(payload.feed, payload.post), formData, {
     timeout: 0,
+    idle: STALL,
     onUploadProgress: onProgress,
   })
 

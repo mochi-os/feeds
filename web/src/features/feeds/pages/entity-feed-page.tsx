@@ -511,7 +511,7 @@ export function EntityFeedPage({
               <Button
                 variant='ghost'
                 size='sm'
-                onClick={() => openNewPostDialog(feed.id)}
+                onClick={() => openNewPostDialog(feedSummary)}
               >
                 <SquarePen className='size-4 md:me-2' />
                 <span className='hidden md:inline'>
@@ -659,7 +659,7 @@ export function EntityFeedPage({
                         <Trans>View all posts</Trans>
                       </Button>
                     ) : isLoggedIn && canPost ? (
-                      <Button onClick={() => openNewPostDialog(feed.id)}>
+                      <Button onClick={() => openNewPostDialog(feedSummary)}>
                         <Plus className='me-2 size-4' />
                         <Trans>Create the first post</Trans>
                       </Button>

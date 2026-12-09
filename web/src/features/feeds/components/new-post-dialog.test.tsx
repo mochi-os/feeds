@@ -140,7 +140,7 @@ describe('NewPostDialog closing', () => {
     i18n.activate('en')
   })
 
-  const show = (onOpenChange = vi.fn()) => {
+  const show = (onOpenChange = vi.fn(), onSubmit = vi.fn()) => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
@@ -149,7 +149,7 @@ describe('NewPostDialog closing', () => {
         <I18nProvider i18n={i18n}>
           <NewPostDialog
             feeds={[feed]}
-            onSubmit={vi.fn()}
+            onSubmit={onSubmit}
             open
             onOpenChange={onOpenChange}
             hideTrigger
@@ -174,6 +174,29 @@ describe('NewPostDialog closing', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  // The dialog stays mounted between openings, so a failed send's retry must
+  // go with the draft it was for.
+  it("drops a failed send's retry with the draft it discards", async () => {
+    const onOpenChange = show(
+      vi.fn(),
+      vi.fn().mockRejectedValue(new Error('refused'))
+    )
+    fireEvent.change(await screen.findByLabelText('Post content'), {
+      target: { value: 'A long post' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Post' }))
+    // CONTROL: the send failed, and the composer offers to try again.
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard' }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+
+    // THE POINT: the next opening starts afresh.
+    expect(screen.getByLabelText('Post content')).toHaveValue('')
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
   })
 
   it('closes at once when there is nothing to lose', async () => {

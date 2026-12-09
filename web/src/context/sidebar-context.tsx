@@ -9,13 +9,15 @@ import {
   useCallback,
   type ReactNode,
 } from 'react'
+import type { FeedSummary } from '@/types'
 
 type SidebarContextValue = {
   feedId: string | null
   setFeedId: (id: string | null) => void
   newPostDialogOpen: boolean
-  newPostFeedId: string | null
-  openNewPostDialog: (feedId: string) => void
+  /** The feed whose New post was pressed, as the page that pressed it holds it */
+  newPostFeed: FeedSummary | null
+  openNewPostDialog: (feed: FeedSummary) => void
   closeNewPostDialog: () => void
   createFeedDialogOpen: boolean
   openCreateFeedDialog: () => void
@@ -27,11 +29,11 @@ const SidebarContext = createContext<SidebarContextValue | null>(null)
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [feedId, setFeedId] = useState<string | null>(null)
   const [newPostDialogOpen, setNewPostDialogOpen] = useState(false)
-  const [newPostFeedId, setNewPostFeedId] = useState<string | null>(null)
+  const [newPostFeed, setNewPostFeed] = useState<FeedSummary | null>(null)
   const [createFeedDialogOpen, setCreateFeedDialogOpen] = useState(false)
 
-  const openNewPostDialog = useCallback((targetFeedId: string) => {
-    setNewPostFeedId(targetFeedId)
+  const openNewPostDialog = useCallback((feed: FeedSummary) => {
+    setNewPostFeed(feed)
     setNewPostDialogOpen(true)
   }, [])
 
@@ -55,7 +57,7 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
         feedId,
         setFeedId,
         newPostDialogOpen,
-        newPostFeedId,
+        newPostFeed,
         openNewPostDialog,
         closeNewPostDialog,
         createFeedDialogOpen,

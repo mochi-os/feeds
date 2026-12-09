@@ -18,6 +18,7 @@ vi.mock('@mochi/web', async (importOriginal) => ({
   toast: { warning },
 }))
 
+import { STALL } from '@mochi/web'
 import { feedsApi } from './feeds'
 
 // The order fields of the one post edit sent, as the server reads them.
@@ -138,6 +139,31 @@ describe('feedsApi.addSource', () => {
 // Imports work within the server's budget and book the rest, so the client
 // sets no limit of its own: a limit shorter than the budget reported a failure
 // for an import that went on to finish.
+// A post or comment holds its dialog or composer until it settles, so a
+// connection lost without word must not keep it waiting: each gives up once
+// nothing has been heard of it for STALL.
+describe('uploads give up on a connection gone silent', () => {
+  beforeEach(() => {
+    post.mockReset()
+    post.mockResolvedValue({ data: { id: 'x', success: true } })
+  })
+
+  it('createPost', async () => {
+    await feedsApi.createPost({ feed: 'f', body: 'b' })
+    expect(post.mock.calls[0][2]).toMatchObject({ idle: STALL })
+  })
+
+  it('editPost', async () => {
+    await feedsApi.editPost({ feed: 'f', post: 'p', body: 'b' })
+    expect(post.mock.calls[0][2]).toMatchObject({ idle: STALL })
+  })
+
+  it('createComment', async () => {
+    await feedsApi.createComment({ feed: 'f', post: 'p', body: 'b' })
+    expect(post.mock.calls[0][2]).toMatchObject({ idle: STALL })
+  })
+})
+
 describe('imports wait for the server', () => {
   beforeEach(() => {
     post.mockReset()

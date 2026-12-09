@@ -132,7 +132,10 @@ export function NewPostDialog({
     ),
     hasFiles: form.files.length > 0,
     onDiscard: () => {
+      // A failed send's retry goes with its draft: the dialog stays mounted
+      // between openings, and the next starts afresh.
       setForm(clearedDraft)
+      setFailed(false)
       setIsOpen(false)
     },
     locked: isSubmitting,
