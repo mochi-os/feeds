@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FeedSummary } from '@/types'
 import { Trans } from '@lingui/react/macro'
 import {
@@ -13,11 +13,10 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
   connectionErrorMessage,
-  lazyPart,
   toast,
   useDiscardGuard,
+  useFocusOnArrival,
   useLazyPart,
-  usePreloadWhenIdle,
   type Upload,
 } from '@mochi/web'
 import { FilePlus2, Loader2 } from 'lucide-react'
@@ -28,12 +27,9 @@ import {
   type NewPostInput,
   type PlacePickerMode,
 } from './new-post-draft'
+import { newPostForm } from './new-post-part'
 
 export type { NewPostInput } from './new-post-draft'
-
-// The form and what it brings load when the dialog first opens, or once the
-// page has settled, not with every page.
-const newPostForm = lazyPart(() => import('./new-post-form'))
 
 type NewPostDialogProps = {
   feeds: FeedSummary[]
@@ -66,8 +62,6 @@ export function NewPostDialog({
   // Use controlled state if provided, otherwise use internal state
   const isOpen = open !== undefined ? open : internalOpen
   const setIsOpen = onOpenChange ?? setInternalOpen
-
-  usePreloadWhenIdle(newPostForm)
 
   // The draft lives here, above the dialog: ResponsiveDialog swaps its root
   // between a dialog and a drawer as the width crosses its breakpoint (a phone
@@ -120,6 +114,8 @@ export function NewPostDialog({
     toast.error(connectionErrorMessage())
   }, [setIsOpen])
   const loaded = useLazyPart(newPostForm, isOpen, loadFailed)
+  const content = useRef<HTMLDivElement>(null)
+  useFocusOnArrival(content, loaded)
 
   // Closing the dialog throws the draft away, so every way out of it - Escape,
   // the close button, Cancel, a drag down on the mobile drawer - asks first
@@ -169,7 +165,10 @@ export function NewPostDialog({
             </Button>
           </ResponsiveDialogTrigger>
         )}
-        <ResponsiveDialogContent className='flex max-h-[90vh] flex-col sm:max-w-[720px]'>
+        <ResponsiveDialogContent
+          ref={content}
+          className='flex max-h-[90vh] flex-col sm:max-w-[720px]'
+        >
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle>
               <Trans>New post</Trans>

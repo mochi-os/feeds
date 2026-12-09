@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { loadSaved } from '@/lib/saved'
+import { newPostForm } from '@/features/feeds/components/new-post-part'
 import { FeedsLayout } from './feeds-layout'
 
 const state = vi.hoisted(() => ({
@@ -20,6 +21,8 @@ const state = vi.hoisted(() => ({
   /** Lets the new post form's code arrive, which waits until then. */
   release: undefined as unknown as () => void,
   arrived: undefined as unknown as Promise<void>,
+  /** The parts asked for once the page has settled. */
+  preloaded: new Set<unknown>(),
 }))
 state.arrived = new Promise<void>((resolve) => {
   state.release = resolve
@@ -33,7 +36,11 @@ vi.mock('@/features/feeds/components/create-feed-dialog', () => ({
 vi.mock('@/features/feeds/components/new-post-form', async () => {
   await state.arrived
   return {
-    NewPostForm: () => <div data-testid='new-post-form' />,
+    NewPostForm: () => (
+      <div data-testid='new-post-form'>
+        <textarea aria-label='Post content' />
+      </div>
+    ),
     NewPostPickers: () => null,
   }
 })
@@ -71,6 +78,9 @@ vi.mock('@mochi/web', async (original) => {
       )
     },
     isDomainEntityRouting: () => state.routed,
+    usePreloadWhenIdle: (part: unknown) => {
+      state.preloaded.add(part)
+    },
     MapTilesProvider: ({ children }: { children: ReactNode }) => children,
     onShellMessage: (listener: (message: Record<string, unknown>) => void) => {
       state.listeners.push(listener)
@@ -244,12 +254,36 @@ describe('feeds layout new post while its code loads', () => {
     )
     const dialog = await screen.findByRole('dialog', { name: 'New post' })
     expect(screen.queryByTestId('new-post-form')).toBeNull()
+    // CONTROL: waiting, the dialog gave the focus to its close button.
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(dialog).getByRole('button', { name: 'Close' })
+      )
+    )
     state.release()
     expect(
       await within(dialog).findByTestId('new-post-form')
     ).toBeInTheDocument()
+    // The form takes the focus as it arrives, so typing goes into it.
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(dialog).getByLabelText('Post content')
+      )
+    )
     // THE POINT: the same dialog, not a second one opening in its place.
     expect(dialog).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'New post' })).toBe(dialog)
+  })
+})
+
+// The dialog mounts only once a feed's New post names it, so the layout asks
+// for the form itself once the page has settled, to have it for the first
+// press.
+describe('feeds layout new post before any press', () => {
+  it('asks for the form once the page has settled', () => {
+    state.preloaded.clear()
+    useFeedsStore.setState({ loaded: true, feeds: [] as never })
+    show()
+    expect(state.preloaded.has(newPostForm)).toBe(true)
   })
 })

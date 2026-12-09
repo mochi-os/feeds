@@ -6,6 +6,7 @@
 // /feeds/share, where another app's "Post to a feed" lands: the new post
 // dialog filled in from the address, posting only when the user posts.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Route } from '@/routes/_authenticated/share'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -222,5 +223,17 @@ describe('the share address', () => {
     expect(screen.queryByLabelText('Post content')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Create a new feed' }))
     expect(state.create).toHaveBeenCalledTimes(1)
+  })
+})
+
+// The page is the new post dialog, so its form loads with the page, before it
+// shows: a load that fails is the page's error, with the shared text still in
+// the address, not a dialog that closes and goes back without it.
+describe('share route', () => {
+  it('loads the new post form with the page', async () => {
+    const loader = Route.options.loader as unknown as
+      (() => Promise<unknown>) | undefined
+    expect(loader).toBeDefined()
+    expect(await loader!()).toHaveProperty('NewPostForm')
   })
 })
