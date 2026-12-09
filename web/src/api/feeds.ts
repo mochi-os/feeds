@@ -526,7 +526,12 @@ const createPost = async (
   if (payload.mentions) {
     formData.append('mentions', JSON.stringify(payload.mentions))
   }
+  if (payload.id) {
+    formData.append('id', payload.id)
+  }
 
+  // Safe to send again under its id, so its answer is waited for no longer
+  // than a connection gone silent deserves.
   const response = await client.post<
     CreatePostResponse | CreatePostResponse['data'],
     FormData
@@ -536,6 +541,7 @@ const createPost = async (
     },
     timeout: 0,
     idle: STALL,
+    answer: payload.id ? STALL : undefined,
     onUploadProgress: onProgress,
   })
 
@@ -607,6 +613,9 @@ const editPost = async (
     },
     timeout: 0,
     idle: STALL,
+    // An edit is the same however often it is sent: one with no new files,
+    // whose answer does not come, is given up on and can be sent again.
+    answer: payload.files?.length ? undefined : STALL,
     onUploadProgress: onProgress,
   })
 
@@ -665,6 +674,8 @@ const createComment = async (
   >(endpoints.feeds.comment.create(payload.feed, payload.post), formData, {
     timeout: 0,
     idle: STALL,
+    // Safe to send again under its id (see createPost).
+    answer: payload.id ? STALL : undefined,
     onUploadProgress: onProgress,
   })
 

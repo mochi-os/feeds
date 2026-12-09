@@ -25,6 +25,25 @@ export function patchCachedPost(
   }
 }
 
+/** Every copy of a post the caches hold: in the lists, and its own page. */
+export function cachedPosts(
+  queryClient: QueryClient,
+  postId: string
+): FeedPost[] {
+  const copies: FeedPost[] = []
+  for (const [, lists] of queryClient.getQueriesData<Lists>({
+    queryKey: ['posts'],
+  }))
+    for (const page of lists?.pages ?? [])
+      for (const post of page?.posts ?? [])
+        if (post.id === postId) copies.push(post)
+  for (const [, single] of queryClient.getQueriesData<Single>({
+    queryKey: ['feeds', 'single-post'],
+  }))
+    if (single?.post?.id === postId) copies.push(single.post)
+  return copies
+}
+
 /**
  * Where a post is cached, for a change shown on the click that goes back
  * field by field if the server refuses it: every list that holds it, and the

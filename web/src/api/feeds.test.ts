@@ -164,6 +164,52 @@ describe('uploads give up on a connection gone silent', () => {
   })
 })
 
+// A create carrying the id its sender minted is safe to send again (the
+// server answers a repeat with what the first made), so the wait for its
+// answer is bounded too; one without an id is not, and is not bounded.
+describe('creates sent under an id', () => {
+  beforeEach(() => {
+    post.mockReset()
+    post.mockResolvedValue({ data: { id: 'x' } })
+  })
+
+  it('sends the post its id, and bounds the wait for the answer', async () => {
+    await feedsApi.createPost({ feed: 'f', body: 'b', id: 'a'.repeat(32) })
+    expect((post.mock.calls[0][1] as FormData).get('id')).toBe('a'.repeat(32))
+    expect(post.mock.calls[0][2]).toMatchObject({ answer: STALL })
+  })
+
+  it('bounds the answer of a comment sent under its id', async () => {
+    await feedsApi.createComment({
+      feed: 'f',
+      post: 'p',
+      body: 'b',
+      id: 'c'.repeat(32),
+    })
+    expect(post.mock.calls[0][2]).toMatchObject({ answer: STALL })
+  })
+
+  // An edit is the same however often it is sent: one adding no files is
+  // bounded as a create under its id is; one adding files is not.
+  it('bounds the answer of an edit that adds no files, not one that does', async () => {
+    await feedsApi.editPost({ feed: 'f', post: 'p', body: 'b' })
+    expect(post.mock.calls[0][2]).toMatchObject({ answer: STALL })
+    await feedsApi.editPost({
+      feed: 'f',
+      post: 'p',
+      body: 'b',
+      files: [new File(['a'], 'a.txt')],
+    })
+    expect(post.mock.calls[1][2].answer).toBeUndefined()
+  })
+
+  it('leaves a create without an id unbounded', async () => {
+    await feedsApi.createPost({ feed: 'f', body: 'b' })
+    expect((post.mock.calls[0][1] as FormData).has('id')).toBe(false)
+    expect(post.mock.calls[0][2].answer).toBeUndefined()
+  })
+})
+
 describe('imports wait for the server', () => {
   beforeEach(() => {
     post.mockReset()

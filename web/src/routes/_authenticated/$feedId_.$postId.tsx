@@ -226,7 +226,9 @@ function SinglePostPage() {
         toast.success(t`Post updated`)
         return true
       } catch (error) {
-        toast.error(attachmentError(error, t`Failed to edit post`))
+        toast.error(
+          attachmentError(error, t`Failed to edit post`, files?.length ?? 0)
+        )
         return false
       }
     },

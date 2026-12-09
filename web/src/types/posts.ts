@@ -216,6 +216,9 @@ export interface CreatePostRequest {
   poll?: PostPollInput
   // The ids of the people picked as mentioned in the body (mentionIds)
   mentions?: string[]
+  // The id the post is made under (useResend): sent again with the same
+  // content, the server answers with the post the first send made.
+  id?: string
 }
 
 export interface CreatePostResponse {

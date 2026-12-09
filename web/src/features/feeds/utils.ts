@@ -576,13 +576,6 @@ export function extractImgAttrs(html: string | undefined): {
   }
 }
 
-// A new comment's id, which the server keeps as the comment's own: 32 lowercase
-// hex digits, the shape the server checks a client-chosen id against.
-export const randomId = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-    byte.toString(16).padStart(2, '0')
-  ).join('')
-
 export function updateCommentTree(
   comments: FeedComment[],
   targetId: string,
@@ -608,19 +601,40 @@ export function updateCommentTree(
   return changed ? next : comments
 }
 
+/**
+ * Whether a comment, or a reply at any depth, has this id; with made, only a
+ * copy the server answered with, not one shown while it is sent.
+ */
+export function commentInTree(
+  comments: FeedComment[],
+  id: string,
+  made = false
+): boolean {
+  return comments.some(
+    (comment) =>
+      (comment.id === id && !(made && comment.sending)) ||
+      commentInTree(comment.replies ?? [], id, made)
+  )
+}
+
+/**
+ * Takes back the copy a send showed: the one it marked, not another under
+ * its id. A copy the server has since answered with is the comment made, and
+ * stays.
+ */
 export function removeCommentFromTree(
   comments: FeedComment[],
-  targetId: string
+  send: string
 ): FeedComment[] {
   let changed = false
 
   const next = comments.flatMap<FeedComment>((comment) => {
-    if (comment.id === targetId) {
+    if (comment.sending === send) {
       changed = true
       return []
     }
     if (comment.replies?.length) {
-      const replies = removeCommentFromTree(comment.replies, targetId)
+      const replies = removeCommentFromTree(comment.replies, send)
       if (replies !== comment.replies) {
         changed = true
         return [{ ...comment, replies }]

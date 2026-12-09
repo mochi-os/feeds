@@ -7,17 +7,20 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { FeedComment, FeedPost, ReactionId } from '@/types'
 import { useLingui } from '@lingui/react/macro'
 import {
+  fileKey,
   getErrorMessage,
+  mintId,
   toast,
-  useAttachmentError,
-  useUploadProgress,
   type Upload,
+  useAttachmentError,
+  useResend,
+  useUploadProgress,
 } from '@mochi/web'
 import { feedsApi } from '@/api/feeds'
 import { startCommentReaction } from '@/features/feeds/comment-reaction'
 import { createReactionCounts } from '@/features/feeds/constants'
-import { randomId, removeCommentFromTree } from '@/features/feeds/utils'
-import { patchCachedPost } from './posts-cache'
+import { commentInTree, removeCommentFromTree } from '@/features/feeds/utils'
+import { cachedPosts, patchCachedPost } from './posts-cache'
 
 export type UseCommentActionsOptions = {
   /** A list page's own copy of its posts. The post's own page has none: it
@@ -85,12 +88,24 @@ export function useCommentActions({
   // The server's reason for a refusal - a block, a file over the limit, a
   // feed that is gone - as the post's own page shows it.
   const attachmentError = useAttachmentError()
+  // A comment whose answer was lost was most likely made: the same comment
+  // sent again goes under the same id, and the server answers with it.
+  const resend = useResend()
+  // Shown as the server has it, the comment the id names was made: the same
+  // comment sent again is a new one.
+  const shown = useCallback(
+    (postId: string) => (id: string) =>
+      cachedPosts(queryClient, postId).some((post) =>
+        commentInTree(post.comments, id, true)
+      ),
+    [queryClient]
+  )
 
   const rollbackComment = useCallback(
     (
       feedId: string,
       postId: string,
-      commentId: string,
+      sent: string,
       draft: string,
       parentId?: string
     ) => {
@@ -100,7 +115,7 @@ export function useCommentActions({
           post.id === postId
             ? {
                 ...post,
-                comments: removeCommentFromTree(post.comments, commentId),
+                comments: removeCommentFromTree(post.comments, sent),
               }
             : post
         )
@@ -108,7 +123,7 @@ export function useCommentActions({
       })
       patchCachedPost(queryClient, postId, (post) => ({
         ...post,
-        comments: removeCommentFromTree(post.comments, commentId),
+        comments: removeCommentFromTree(post.comments, sent),
       }))
       // Replies carry their own draft inside the thread, so only a top-level
       // comment restores here — and only when the user has not already typed
@@ -134,8 +149,16 @@ export function useCommentActions({
       const draft = (body ?? commentDrafts[postId])?.trim()
       if (!draft) return
 
+      const sent = {
+        feed: feedId,
+        post: postId,
+        body: draft,
+        files: files?.map(fileKey) ?? [],
+        attachment,
+        mentions,
+      }
       const comment: FeedComment = {
-        id: randomId(),
+        id: resend.id(sent, shown(postId)),
         subscriberId: currentUserId ?? '',
         author: currentUserName || t`You`,
         created: Math.floor(Date.now() / 1000),
@@ -144,12 +167,13 @@ export function useCommentActions({
         userReaction: null,
         replies: [],
         attachment,
+        sending: mintId(),
       }
 
       setPostsByFeed?.((current) => {
         const posts = current[feedId] ?? []
         const updated = posts.map((post) =>
-          post.id === postId
+          post.id === postId && !commentInTree(post.comments, comment.id)
             ? { ...post, comments: [comment, ...post.comments] }
             : post
         )
@@ -186,11 +210,14 @@ export function useCommentActions({
           await feedsApi.createComment(payload)
         }
       } catch (error) {
-        rollbackComment(feedId, postId, comment.id, draft)
-        toast.error(attachmentError(error, t`Failed to add comment`))
+        rollbackComment(feedId, postId, comment.sending!, draft)
+        toast.error(
+          attachmentError(error, t`Failed to add comment`, files?.length ?? 0)
+        )
         // Rethrow so the composer keeps the attachments staged for a retry.
         throw error
       }
+      resend.done(sent)
       // Refetch to show server-saved attachments, and the resolved anchor
       // name for a comment written about an image.
       if (refresh) {
@@ -211,6 +238,8 @@ export function useCommentActions({
       rollbackComment,
       upload,
       attachmentError,
+      resend,
+      shown,
       t,
     ]
   )
@@ -224,8 +253,16 @@ export function useCommentActions({
       files?: File[],
       mentions?: string[]
     ) => {
+      const sent = {
+        feed: feedId,
+        post: postId,
+        parent: parentCommentId,
+        body,
+        files: files?.map(fileKey) ?? [],
+        mentions,
+      }
       const reply: FeedComment = {
-        id: randomId(),
+        id: resend.id(sent, shown(postId)),
         subscriberId: currentUserId ?? '',
         author: currentUserName || t`You`,
         created: Math.floor(Date.now() / 1000),
@@ -233,6 +270,7 @@ export function useCommentActions({
         reactions: createReactionCounts(),
         userReaction: null,
         replies: [],
+        sending: mintId(),
       }
 
       // Helper to recursively add reply to the correct comment
@@ -285,10 +323,13 @@ export function useCommentActions({
           await feedsApi.createComment(payload)
         }
       } catch (error) {
-        rollbackComment(feedId, postId, reply.id, body, parentCommentId)
-        toast.error(attachmentError(error, t`Failed to add reply`))
+        rollbackComment(feedId, postId, reply.sending!, body, parentCommentId)
+        toast.error(
+          attachmentError(error, t`Failed to add reply`, files?.length ?? 0)
+        )
         throw error
       }
+      resend.done(sent)
       // Refetch to show server-saved attachments
       if (refresh) {
         await refresh()
@@ -306,6 +347,8 @@ export function useCommentActions({
       rollbackComment,
       upload,
       attachmentError,
+      resend,
+      shown,
       t,
     ]
   )

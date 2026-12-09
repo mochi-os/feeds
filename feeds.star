@@ -4744,15 +4744,49 @@ def source_copy(source, original):
 # into the feeds that take this one as a source. mentions is the ids the
 # writer picked as mentioned (mention_ids), None from a client that sends
 # none. Answers (post id, attachments, None), or (None, None, failure).
-def post_create(feed, user_id, user_name, body, data, features, accounts, save, format="markdown", unsent=None, mentions=None):
+def post_create(feed, user_id, user_name, body, data, features, accounts, save, format="markdown", unsent=None, mentions=None, given=None):
 	feed_id = feed["id"]
-	post_uid = mochi.uid()
-	if identifier_held(post_uid):
-		return None, None, (500, "errors.duplicate_id")
+	post_uid = identifier(given)
+	chosen = post_uid == given
 
+	# A post sent again under the id its writer's client chose: while the
+	# first is still under way it is told to wait; once that one has made the
+	# post, it is answered as the first was, and nothing is done twice. Any
+	# other holder of the id refuses it. The post's files are saved before its
+	# row, so a create that failed saving them leaves no row to be answered
+	# with, and a resend makes the post afresh.
+	if chosen and creating(post_uid):
+		return None, None, (409, "errors.still_sending")
+	if identifier_held(post_uid):
+		if chosen and post_repeat(post_uid, feed_id, user_id):
+			# What its copies went without, as the first answered it.
+			lines = mochi.cache.read("unsent/" + post_uid)
+			if lines and unsent != None:
+				unsent.extend(json.decode(str(lines)))
+			return post_uid, attachment_list(post_uid), None
+		return None, None, (409, "errors.duplicate_id")
+	if not chosen:
+		return post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, unsent, mentions)
+	mochi.cache.write("creating/" + post_uid, "1")
+	made = post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, unsent, mentions)
+	# Kept for a resend whose first answer was lost, to answer as it did.
+	if unsent:
+		mochi.cache.write("unsent/" + post_uid, json.encode(unsent))
+	mochi.cache.delete("creating/" + post_uid)
+	return made
+
+# post_make writes the post post_create has cleared to be made, under
+# post_uid. Answers as post_create does.
+def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, unsent, mentions):
+	feed_id = feed["id"]
 	now = mochi.time.now()
 	data_value = json.encode(data) if data else ""
 	mmdd = compute_mmdd(now)
+
+	# The files first: a failure saving them leaves no post to be answered
+	# with.
+	attachments = kept(post_uid) or save(post_uid)
+
 	# Unread for its writer too, like anyone's: a feed shown unread only lists
 	# it until it has been on screen.
 	mochi.db.execute("insert into posts (id, feed, body, data, format, created, updated, mmdd, author, mentions) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -4762,12 +4796,6 @@ def post_create(feed, user_id, user_name, body, data, features, accounts, save, 
 		mochi.db.execute("update posts set " + clause + " where id=?", *(values + [post_uid]))
 	mochi.db.commit.fire("posts", "insert", post_uid)
 	set_feed_updated(feed_id)
-
-	# Get subscribers for notification
-	subscribers = mochi.db.rows("select id from subscribers where feed=? and id!=?", feed_id, user_id)
-
-	# Save any uploaded attachments locally
-	attachments = save(post_uid)
 
 	# Copies on the accounts the feed publishes to, or those the writer chose
 	# for this post; subscribers learn of them with the post (decision 31).
@@ -4888,9 +4916,14 @@ def action_post_create(a):
         data = dict(data) if data else {}
         data["quote"] = quote
 
+    # A file that cannot be saved is refused before anything is begun.
+    if not attachment_fits(a):
+        a.error.label(413, "errors.upload_too_large")
+        return
+
     # What a copy on another network went without, for the client to say.
     unsent = []
-    post_uid, attachments, failure = post_create(feed, user_id, a.user.identity.name, body, data, features, accounts, lambda post: attachment_save(a, post, captions=captions), unsent=unsent, mentions=mention_ids(a.input("mentions")))
+    post_uid, attachments, failure = post_create(feed, user_id, a.user.identity.name, body, data, features, accounts, lambda post: attachment_save(a, post, captions=captions), unsent=unsent, mentions=mention_ids(a.input("mentions")), given=a.input("id"))
     if failure:
         fail(a, failure)
         return
@@ -5828,13 +5861,46 @@ def notify_mentions(feed_id, post_id, body, author_id, author_name, comment="", 
 			{"post": post_id, "comment": comment, "title": post_excerpt, "excerpt": excerpt, "author": author_name, "url": url}
 		)
 
-# comment_identifier(given) -> the id a comment the user writes takes: the one
-# their client chose, so its optimistic copy stays in step, when it is in the
-# shape this server mints; else a new one.
-def comment_identifier(given):
+# identifier(given) -> the id a post or comment the user writes takes: the one
+# their client chose, so its optimistic copy stays in step and a resend finds
+# what the first made, when it is in the shape this server mints; else a new
+# one.
+def identifier(given):
 	if given and mochi.text.valid(given, "id"):
 		return given
 	return mochi.uid()
+
+# CREATING is how long, in seconds, a create under the id its writer's
+# client chose holds the id against a resend: longer than a create can run
+# (core's Starlark time limit, 300 seconds unless an operator sets another),
+# so a marker lapses only once its create has ended.
+CREATING = 330
+
+# creating(id) -> whether a create under id is under way here. A resend whose
+# first is still working is told to wait rather than answered before the
+# first knows its outcome, or doing its work twice.
+def creating(id):
+	age = mochi.cache.age("creating/" + id)
+	return age != None and age < CREATING
+
+# kept(id, kind) -> the files a create under id that died after saving them
+# kept, which a resend takes as its own: a set is saved whole or not at all,
+# and a resend under the id sends the same files. Saving them again would
+# give the item each twice, and clearing them could take the files of a twin
+# sent alongside.
+def kept(id, kind="object"):
+	return attachment_list(id, kind=kind)
+
+# post_repeat(id, feed, author) -> whether id names a post this author already
+# made in this feed: a create sent again after its answer was lost.
+def post_repeat(id, feed, author):
+	return mochi.db.exists("select 1 from posts where id=? and feed=? and author=?", id, feed, author)
+
+# comment_repeat(id, feed, post, subscriber) -> whether id names a comment this
+# subscriber already left on this post: a create sent again after its answer
+# was lost, answered as the first was rather than refused or made twice.
+def comment_repeat(id, feed, post, subscriber):
+	return mochi.db.exists("select 1 from comments where id=? and feed=? and post=? and subscriber=?", id, feed, post, subscriber)
 
 # segment_valid(value) -> whether an id another server chose can stand as one
 # segment of a request path: letters, digits, "_" and "-". Every client puts
@@ -5862,8 +5928,24 @@ def segment_valid(value):
 # one; writer is the account an app wrote the comment as, which answers on
 # its network; mentions is the ids the writer picked as mentioned
 # (mention_ids), None from a client that sends none. Answers ({id, feed,
-# post}, None) or (None, failure).
+# post}, None) or (None, failure). A comment sent again under the id its
+# writer's client chose is told to wait while the first is still under way
+# (see post_create); each path answers it as the first was once that one has
+# made it.
 def comment_create(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made=None, writer="", mentions=None):
+	chosen = bool(input_id) and identifier(input_id) == input_id
+	if not chosen:
+		return comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions)
+	if creating(input_id):
+		return None, (409, "errors.still_sending")
+	mochi.cache.write("creating/" + input_id, "1")
+	result, failure = comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions)
+	mochi.cache.delete("creating/" + input_id)
+	return result, failure
+
+# comment_make writes the comment comment_create has cleared to be made.
+# Answers as comment_create does.
+def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions):
 	# Get local feed data if available
 	feed = None
 	if feed_id and (mochi.text.valid(feed_id, "entity") or mochi.text.valid(feed_id, "fingerprint")):
@@ -5891,17 +5973,19 @@ def comment_create(feed_id, post_id, parent_id, user_id, user_name, body, anchor
 		if anchor_input and not anchor:
 			return None, (400, "errors.attachment_not_found")
 
-		uid = comment_identifier(input_id)
+		uid = identifier(input_id)
 		if identifier_held(uid):
+			if input_id and comment_repeat(uid, feed_id, post_id, user_id):
+				return {"id": uid, "feed": feed_visible(feed, is_feed_owner(user_id, feed)), "post": post_id}, None
 			return None, (409, "errors.duplicate_id")
 
 		now = mochi.time.now()
+		# The files first, as a post's are (post_make).
+		attachments = kept(uid, "comment") or save(uid)
 		mochi.db.execute("insert into comments (id, feed, post, parent, subscriber, name, body, created, attachment, mentions) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 			uid, feed_id, post_id, parent_id, user_id, user_name, body, now, anchor, mention_stored(mentions))
 		mochi.db.commit.fire("comments", "insert", uid)
 
-		# Save comment attachments locally
-		attachments = save(uid)
 		# The replies from the commenter's own accounts, wherever the post or
 		# the comment answered is on another network.
 		copies = reply_publish(post_id, parent_id, uid, body, account, made, writer)
@@ -5940,9 +6024,13 @@ def comment_create(feed_id, post_id, parent_id, user_id, user_name, body, anchor
 	if not mochi.text.valid(post_id, "id"):
 		return None, (400, "errors.invalid_post_id")
 
-	# Generate comment ID locally (similar to forums pattern)
-	uid = comment_identifier(input_id)
-	if identifier_held(uid):
+	# Generate comment ID locally (similar to forums pattern). A comment sent
+	# again whose copy is here already, kept by a send the owner did not
+	# answer, goes to the owner again: the owner holds the comment, or not,
+	# and answers a repeat with what it holds.
+	uid = identifier(input_id)
+	own = identifier_held(uid)
+	if own and not (input_id and comment_repeat(uid, target_feed_id, post_id, user_id)):
 		return None, (409, "errors.duplicate_id")
 	now = mochi.time.now()
 
@@ -5958,7 +6046,14 @@ def comment_create(feed_id, post_id, parent_id, user_id, user_name, body, anchor
 	# never subscribed does not hold - the insert failed the foreign key and
 	# the request was never sent - and an owner who refuses must leave no
 	# copy behind, so a refusal deletes it again.
-	attachments = save(uid)
+	# A resend after a lost answer finds the files the first attempt kept for
+	# the owner to pull: they are sent again as they are, not saved a second
+	# time. What that attempt made, its files, its replies elsewhere and its
+	# copy here, may be the comment the owner took: a resend that fails
+	# leaves them as they are.
+	earlier = kept(uid, "comment")
+	attachments = earlier or save(uid)
+	published = mochi.db.exists("select 1 from replies where comment=?", uid)
 	held = bool(feed) and mochi.db.exists("select id from posts where id=? and feed=?", post_id, target_feed_id)
 	if held:
 		mochi.db.execute("insert or ignore into comments ( id, feed, post, parent, subscriber, name, body, created, attachment, mentions ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )",
@@ -5985,11 +6080,20 @@ def comment_create(feed_id, post_id, parent_id, user_id, user_name, body, anchor
 	# entity with "invalid from header".
 	response = mochi.remote.request(target_feed_id, "feeds", "comment/add", submit_data)
 	if response.get("error"):
-		attachment_clear(uid, kind="comment")  # attachment-ok: the comment this call just made, unwound when the owner refused it
-		reply_delete(uid)
-		if held:
-			mochi.db.execute("delete from comments where id=? and feed=?", uid, target_feed_id)
 		mochi.log.info("comment_create: remote request failed: %s", response.get("error"))
+		# No answer came once the request had gone: the owner may have taken
+		# the comment, and be pulling its files through the copy here. All of
+		# it stays, for a resend to settle with the owner.
+		if response.get("transport") and response.get("code") == 504:
+			return None, remote_failure(response, 502)
+		if not earlier:
+			attachment_clear(uid, kind="comment")  # attachment-ok: the comment this call just made, unwound when the owner refused it
+		if not published:
+			reply_delete(uid)
+		# The copy here goes where this send made it, or where the owner said
+		# no: an earlier send's stays while the owner was not reached.
+		if held and (not own or not response.get("transport")):
+			mochi.db.execute("delete from comments where id=? and feed=?", uid, target_feed_id)
 		return None, remote_failure(response, 502)
 
 	# The local copy is the one a subscriber sees: the owner's comment/create
@@ -6019,6 +6123,11 @@ def action_comment_create(a):
 
     if not mochi.text.valid(body, "text"):
         a.error.label(400, "errors.invalid_body")
+        return
+
+    # A file that cannot be saved is refused before anything is begun.
+    if not attachment_fits(a):
+        a.error.label(413, "errors.upload_too_large")
         return
 
     result, failure = comment_create(feed_id, post_id, parent_id, user_id, a.user.identity.name, body, anchor_input, a.input("account", ""), a.input("id"), lambda comment: attachment_save(a, comment, kind="comment"), mentions=mention_ids(a.input("mentions")))
@@ -9732,6 +9841,11 @@ def event_comment_add(e):
 		return
 	uid = input_id or mochi.uid()
 	if identifier_held(uid):
+		# The same comment sent again by its commenter, the first answer lost:
+		# answered as the first was, not refused or stored twice.
+		if input_id and comment_repeat(uid, feed_id, post_id, commenter_id):
+			e.stream.write({"id": uid})
+			return
 		e.stream.write({"error": "errors.duplicate_id"})
 		return
 

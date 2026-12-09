@@ -66,6 +66,9 @@ export interface FeedComment {
   attachmentCaption?: string
   // The ids the comment's writer picked as mentioned, which an edit keeps.
   mentions?: string[]
+  // A copy shown before the server has answered: the send that showed it,
+  // which takes it back if it fails. The server's copy has none.
+  sending?: string
 }
 
 // Create comment
