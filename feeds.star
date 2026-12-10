@@ -12145,6 +12145,14 @@ def post_link(feed_id, post_id):
 		return ""
 	return base + post_url(feed_id, post_id)
 
+def post_link_for(feed_id, post_id, acc):
+	"""The address a copy of a post on an account links back to: for an
+	account hosted here, the post on the account's own domain, which serves it
+	and names no other domain of this server's; else post_link."""
+	if acc and acc.get("hosted") and acc.get("domain"):
+		return "https://" + acc["domain"] + post_url(feed_id, post_id)
+	return post_link(feed_id, post_id)
+
 def sourced_text(source, text):
 	"""A sourced post as it goes out under the user's own account: the
 	source's name first (decision 30)."""
@@ -12369,12 +12377,12 @@ def publish_post(feed, post_id, body, format, attachments, accounts=None, source
 		data = json.decode(post.get("data", "") or "{}", {})
 		quote = data.get("quote") if type(data) == "dict" else None
 	text = publish_text(body, format)
-	link = post_link(feed_id, post_id)
 	copies = []
 	for row in rows:
 		acc = publish_account(row["account"])
 		if not acc:
 			continue
+		link = post_link_for(feed_id, post_id, acc)
 		if source and number(row.get("created", 0)) > number(source.get("created", 0)):
 			continue
 		if features["visibility"] != "public" and acc["type"] not in ("fediverse", "mastodon"):
@@ -12406,11 +12414,11 @@ def publish_update(feed, post_id, body, format, attachments, post=None, unsent=N
 		return copies_present(post_id)
 	features = post_features(post if post else (mochi.db.row("select * from posts where id=?", post_id) or {}))
 	text = publish_text(body, format)
-	link = post_link(feed["id"], post_id)
 	for row in rows:
 		acc = publish_account(row["account"])
 		if not acc:
 			continue
+		link = post_link_for(feed["id"], post_id, acc)
 		if hosted_fediverse(acc):
 			object = fediverse_note(acc, feed, post_id, body, format, link, attachments, None, features)
 		else:
@@ -13534,7 +13542,7 @@ def function_activitypub_object(context, account, id):
 	acc = mochi.account.get(account)
 	if not acc:
 		return None
-	return fediverse_note(acc, feed, post["id"], post["body"], post.get("format", "markdown"), post_link(feed["id"], post["id"]), attachment_list(post["id"]), source, post_features(post))
+	return fediverse_note(acc, feed, post["id"], post["body"], post.get("format", "markdown"), post_link_for(feed["id"], post["id"], acc), attachment_list(post["id"]), source, post_features(post))
 
 def function_featured(context, account):
 	"""The objects a hosted account pins, for the fediverse's featured
