@@ -13,6 +13,7 @@
 	"functions": {
 		"list": {"function": "function_list", "permission": "feeds/read"},
 		"create": {"function": "function_create", "permission": "feeds/write"},
+		"delete": {"function": "function_delete", "permission": "feeds/write"},
 		// An object a feed published as a hosted fediverse account, asked for
 		// by core's ActivityPub engine when another server fetches it.
 		"activitypub/object": {"function": "function_activitypub_object"},

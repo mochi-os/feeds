@@ -87,4 +87,5 @@ test:
 	bash test/test_feeds.sh
 	bash test/test_feeds_dual.sh
 	bash test/test_feeds_nonsub.sh
+	bash test/test_feeds_service.sh
 	bash test/test_sources_transform.sh

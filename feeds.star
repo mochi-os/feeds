@@ -3997,7 +3997,8 @@ def feed_create(creator, creator_name, name, privacy, memories):
     return entity
 
 # Service functions, for the login app's consent page (decision 42): the
-# user's own feeds, and a feed made to be a hosted account's home feed. A
+# user's own feeds, a feed made to be a hosted account's home feed, and that
+# feed deleted again when the sign-in it was made for does not go through. A
 # service function runs as the calling user with no request, so the identity
 # is read from the entities the user owns.
 
@@ -4030,6 +4031,20 @@ def function_create(context, name, privacy="public", account=""):
         publish_add(entity, account, mochi.time.now())
         ensure_account_jobs()
     return {"id": entity, "name": name, "fingerprint": mochi.entity.fingerprint(entity) or ""}
+
+def function_delete(context, feed):
+    """Delete a feed of the caller's own, as the web page's delete does. Answers
+    True, or False for a feed that is not the caller's."""
+    if type(feed) != "string" or not mochi.text.valid(feed, "entity"):
+        return False
+    identity = service_identity()
+    if not identity:
+        return False
+    feed_data = feed_find(feed)
+    if not feed_data or not is_feed_owner(identity["id"], feed_data):
+        return False
+    feed_delete(feed, identity["id"])
+    return True
 
 def action_search(a): # feeds_search
 	if not a.user.identity.id:
@@ -5613,6 +5628,13 @@ def action_delete(a):
 		a.error.label(403, "errors.not_feed_owner")
 		return
 
+	feed_delete(feed_id, user_id)
+	return {"data": {"success": True}}
+
+# Delete a feed the user owns, which the caller has checked, and everything of
+# it: its subscribers told, its copies on other networks, files, sources, rows,
+# access rules and entity.
+def feed_delete(feed_id, user_id):
 	# Notify subscribers that feed is being deleted (before removing subscriber list)
 	broadcast_event(feed_id, "deleted", {"feed": feed_id})
 
@@ -5625,9 +5647,9 @@ def action_delete(a):
 	# The files of every post and comment: the library sweep only removes
 	# files with no row, so the rows must go here.
 	for post in mochi.db.rows("select id from posts where feed=?", feed_id) or []:
-		attachment_clear(post["id"])
+		attachment_clear(post["id"])  # attachment-ok: callers delete a feed they checked the user owns (action_delete, function_delete)
 	for comment in mochi.db.rows("select id from comments where feed=?", feed_id) or []:
-		attachment_clear(comment["id"], kind="comment")
+		attachment_clear(comment["id"], kind="comment")  # attachment-ok: as above
 
 	# Each source goes as a removed one does, so what it follows or reads
 	# outside is ended rather than left delivering to a feed that is gone.
@@ -5645,8 +5667,6 @@ def action_delete(a):
 	# Its access rules, and its entity in the directory.
 	mochi.access.clear.resource("feed/" + feed_id)
 	mochi.entity.delete(feed_id)
-
-	return {"data": {"success": True}}
 
 # Rename a feed
 def action_rename(a):
