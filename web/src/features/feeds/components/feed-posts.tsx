@@ -1159,6 +1159,29 @@ export function FeedPosts({
       {posts.map((post) => {
         const hasRssTitle = Boolean(post.data?.rss?.title)
         const rssTitle = hasRssTitle ? getRssTitle(post) : ''
+        const showPostActions =
+          readOnly ||
+          canReact ||
+          canComment ||
+          isFeedOwner ||
+          post.isOwner ||
+          usePerPostPermissions ||
+          Boolean(post.boosts) ||
+          post.copies?.some(openable)
+        const sharePost = (
+          <CommentShareButton
+            getUrl={() =>
+              absoluteRouteUrl(router, {
+                to: '/$feedId/$postId',
+                params: {
+                  feedId: post.feedFingerprint ?? post.feedId,
+                  postId: post.id,
+                },
+              })
+            }
+            className='text-muted-foreground hover:text-foreground hover:bg-foreground/10 inline-flex size-7 items-center justify-center rounded-full transition-colors [&>svg]:size-4'
+          />
+        )
         // Built once per post: the lightbox comments panel and the inline
         // comment list share the same thread props, so allocate them once
         // instead of rebuilding ~15 closures per call, three times per post.
@@ -1816,17 +1839,11 @@ export function FeedPosts({
                     </div>
                   )}
 
-                {/* Actions row - always visible */}
-                {/* For aggregate view (usePerPostPermissions), check post.permissions; otherwise use component permissions */}
+                {editingPost?.id !== post.id && !showPostActions && (
+                  <div className='mt-4 flex'>{sharePost}</div>
+                )}
                 {editingPost?.id !== post.id &&
-                  (readOnly ||
-                    canReact ||
-                    canComment ||
-                    isFeedOwner ||
-                    post.isOwner ||
-                    usePerPostPermissions ||
-                    !!post.boosts ||
-                    !!post.copies?.some(openable)) &&
+                  showPostActions &&
                   (() => {
                     // A post's copies on other networks, each opened from its
                     // menu, below the owner's own items.
@@ -1984,19 +2001,7 @@ export function FeedPosts({
                                 )}
 
                               {/* After Comment, where each comment has its own Share. */}
-                              <CommentShareButton
-                                getUrl={() =>
-                                  absoluteRouteUrl(router, {
-                                    to: '/$feedId/$postId',
-                                    params: {
-                                      feedId:
-                                        post.feedFingerprint ?? post.feedId,
-                                      postId: post.id,
-                                    },
-                                  })
-                                }
-                                className='text-muted-foreground hover:text-foreground hover:bg-foreground/10 inline-flex size-7 items-center justify-center rounded-full transition-colors [&>svg]:size-4'
-                              />
+                              {sharePost}
                             </ActionPillActions>
                           </ActionPill>
                           {isLoggedIn && (

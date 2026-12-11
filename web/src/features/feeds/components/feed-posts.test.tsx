@@ -32,8 +32,12 @@ import { FeedPosts } from './feed-posts'
 const mockNavigate = vi.fn()
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => mockNavigate,
-  // A post's thread builds its comments' share addresses from the router.
-  useRouter: () => ({}),
+  useRouter: () => ({
+    buildLocation: ({ params }: { params: Record<string, string> }) => ({
+      publicHref: `/feeds/${params.feedId}/${params.postId}`,
+    }),
+    history: { createHref: (href: string) => href },
+  }),
   // The timestamp permalink renders a Link; there is no router in this test,
   // so it stands in as a plain anchor. The assertions below are about the
   // card's own click handler, not about where the Link points.
@@ -194,6 +198,19 @@ function card(id = 'post-1'): HTMLElement {
   expect(element).not.toBeNull()
   return element!
 }
+
+it('shares a view-only post without exposing comment or owner actions', async () => {
+  const user = userEvent.setup()
+  const item = { ...post(), isOwner: false }
+  renderPosts([item], undefined, false)
+  const actions = within(card())
+  await user.click(actions.getByRole('button', { name: 'Share' }))
+  expect(await navigator.clipboard.readText()).toBe(
+    `${window.location.origin}/feeds/abcdef123/post-1`
+  )
+  expect(actions.queryByRole('button', { name: 'Comment' })).toBeNull()
+  expect(actions.queryByRole('button', { name: 'More options' })).toBeNull()
+})
 
 /** Enter edit mode the way the user does: More options → Edit. */
 async function openEdit(id = 'post-1') {
