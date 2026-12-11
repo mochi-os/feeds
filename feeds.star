@@ -4033,8 +4033,12 @@ def function_create(context, name, privacy="public", account=""):
     return {"id": entity, "name": name, "fingerprint": mochi.entity.fingerprint(entity) or ""}
 
 def function_delete(context, feed):
-    """Delete a feed of the caller's own, as the web page's delete does. Answers
-    True, or False for a feed that is not the caller's."""
+    """Delete a feed of the caller's own that nothing has used yet - no post,
+    no subscriber but its owner - as the web page's delete does: what a page
+    that made one for a step that then went no further removes. A used feed is
+    deleted on its own page only, so an app holding feeds/write cannot take a
+    person's feeds with their posts. Answers True, or False for a feed that is
+    not the caller's or has been used."""
     if type(feed) != "string" or not mochi.text.valid(feed, "entity"):
         return False
     identity = service_identity()
@@ -4042,6 +4046,8 @@ def function_delete(context, feed):
         return False
     feed_data = feed_find(feed)
     if not feed_data or not is_feed_owner(identity["id"], feed_data):
+        return False
+    if mochi.db.exists("select 1 from posts where feed=?", feed) or mochi.db.exists("select 1 from subscribers where feed=? and id!=?", feed, identity["id"]):
         return False
     feed_delete(feed, identity["id"])
     return True
@@ -4844,7 +4850,7 @@ def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts
 			continue
 		mochi.db.commit.fire("posts", "insert", copy["id"])
 		set_feed_updated(source["feed"])
-		publish_sourced(source["feed"], copy["id"], copy["body"], copy["format"], {"remote": post_uid, "name": feed.get("name", ""), "link": post_link(feed_id, post_uid), "network": "mochi", "created": now, "transformed": copy["transformed"]})
+		publish_sourced(source["feed"], copy["id"], copy["body"], copy["format"], {"remote": post_uid, "feed": feed_id, "name": feed.get("name", ""), "link": post_link(feed_id, post_uid), "network": "mochi", "created": now, "transformed": copy["transformed"]})
 
 	# Schedule AI tagging
 	if feed.get("ai_mode", ""):
@@ -12389,10 +12395,17 @@ def publish_post(feed, post_id, body, format, attachments, accounts=None, source
 			continue
 		if mochi.db.exists("select 1 from copies where post=? and account=?", post_id, acc["id"]):
 			continue
+		# A post another of the user's feeds brought links to it as the
+		# account's own copies do: on the account's domain where it is hosted
+		# here, never through the host the post was made on.
+		sourced = source
+		if source and source.get("network") == "mochi" and source.get("feed") and source.get("remote"):
+			sourced = dict(source)
+			sourced["link"] = post_link_for(source["feed"], source["remote"], acc)
 		if hosted_fediverse(acc):
-			object = fediverse_note(acc, feed, post_id, body, format, link, attachments, source, features)
+			object = fediverse_note(acc, feed, post_id, body, format, link, attachments, sourced, features)
 		else:
-			object = publish_object(acc, text, link, attachments, source, features, quote, unsent)
+			object = publish_object(acc, text, link, attachments, sourced, features, quote, unsent)
 		# A sourced post may wait for the relay's budget on a hosted Bluesky
 		# account (decision 30).
 		result = mochi.account.object.create(acc["id"], object, key=post_id + "|" + acc["id"], sourced=bool(source))

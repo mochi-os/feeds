@@ -25,6 +25,7 @@ FAILED=0
 GRANTED=()
 MINE=""
 THEIRS=""
+USED=""
 
 pass() {
     echo "[PASS] $1"
@@ -78,6 +79,9 @@ cleanup() {
     fi
     if [ -n "$MINE" ] && [ "$(held admin "$MINE")" == "[True]" ]; then
         "$CURL" -a admin -X POST "/feeds/$MINE/-/delete" > /dev/null
+    fi
+    if [ -n "$USED" ]; then
+        "$CURL" -a admin -X POST "/feeds/$USED/-/delete" > /dev/null
     fi
     for permission in "${GRANTED[@]}"; do
         "$CURL" -a admin -X POST -d "app=test&permission=$permission&enabled=false" "/apps/-/permissions/set" > /dev/null
@@ -137,6 +141,58 @@ if [ "$(echo "$RESULT" | json "d['result']")" == "False" ]; then
 else
     fail "An id that is no feed is refused" "$RESULT"
 fi
+
+echo ""
+echo "--- A feed of the caller's own that has been used ---"
+
+RESULT=$(service create "Service test used feed")
+USED=$(echo "$RESULT" | json "d['result']['id']")
+if [ -n "$USED" ]; then
+    pass "The service makes a feed (id: $USED)"
+else
+    fail "The service makes a feed" "$RESULT"
+fi
+
+POSTED=$("$CURL" -a admin -X POST -F "body=Kept by its owner" "/feeds/$USED/-/post/create" | json "d['data']['id']")
+if [ -n "$POSTED" ]; then
+    pass "A post is made in it"
+else
+    fail "A post is made in it" "no post id"
+fi
+
+RESULT=$(service delete "$USED")
+if [ "$(echo "$RESULT" | json "d['result']")" == "False" ]; then
+    pass "The service refuses to delete a feed with a post"
+else
+    fail "The service refuses to delete a feed with a post" "$RESULT"
+fi
+
+if [ "$(listed "$USED")" == "True" ] && [ "$(held admin "$USED")" == "[True]" ]; then
+    pass "The used feed stays, with its owner"
+else
+    fail "The used feed stays" "listed $(listed "$USED"), held $(held admin "$USED")"
+fi
+"$CURL" -a admin -X POST "/feeds/$USED/-/delete" > /dev/null
+USED=""
+
+RESULT=$(service create "Service test followed feed")
+USED=$(echo "$RESULT" | json "d['result']['id']")
+"$CURL" -a user -X POST "/feeds/$USED/-/subscribe" > /dev/null
+if [ "$(held user "$USED")" == "[False]" ]; then
+    pass "Another user subscribes to a new feed of the caller's"
+else
+    fail "Another user subscribes to a new feed of the caller's" "held $(held user "$USED")"
+fi
+
+RESULT=$(service delete "$USED")
+if [ "$(echo "$RESULT" | json "d['result']")" == "False" ] && [ "$(held admin "$USED")" == "[True]" ]; then
+    pass "The service refuses to delete a feed with another subscriber, and it stays"
+else
+    fail "The service refuses to delete a feed with another subscriber" "$RESULT, held $(held admin "$USED")"
+fi
+"$CURL" -a user -X POST "/feeds/$USED/-/unsubscribe" > /dev/null
+"$CURL" -a admin -X POST "/feeds/$USED/-/delete" > /dev/null
+USED=""
 
 echo ""
 echo "--- A feed of someone else's ---"
