@@ -11277,10 +11277,15 @@ def action_notifications_set(a):
 
 # The link a notification about a post opens.
 def post_url(feed_id, post_id):
+	return "/feeds" + post_path(feed_id, post_id)
+
+def post_path(feed_id, post_id):
+	"""A post's path under the app's own: /<feed>/<post>, the feed's alone
+	for no post, and nothing for a feed with no fingerprint."""
 	fingerprint = mochi.entity.fingerprint(feed_id)
 	if not fingerprint:
-		return "/feeds"
-	return "/feeds/" + fingerprint + "/" + post_id if post_id else "/feeds/" + fingerprint
+		return ""
+	return "/" + fingerprint + "/" + post_id if post_id else "/" + fingerprint
 
 # Follow a post in a feed we hold, so every reply and reaction in it notifies.
 def follow(feed_id, post_id):
@@ -12153,10 +12158,15 @@ def post_link(feed_id, post_id):
 
 def post_link_for(feed_id, post_id, acc):
 	"""The address a copy of a post on an account links back to: for an
-	account hosted here, the post on the account's own domain, which serves it
-	and names no other domain of this server's; else post_link."""
+	account hosted here, the post where this app answers on the account's own
+	domain (mochi.app.address), which names no other domain of this server's,
+	or nothing where that domain sends the app's paths elsewhere; else
+	post_link."""
 	if acc and acc.get("hosted") and acc.get("domain"):
-		return "https://" + acc["domain"] + post_url(feed_id, post_id)
+		address = mochi.app.address(acc["domain"])
+		if not address:
+			return ""
+		return address + post_path(feed_id, post_id)
 	return post_link(feed_id, post_id)
 
 def sourced_text(source, text):
@@ -13388,14 +13398,20 @@ FEDIVERSE_LIMITS = {"images": MASTODON_ATTACHMENTS, "video": 1, "image_bytes": M
 FEDIVERSE_PUBLIC = "https://www.w3.org/ns/activitystreams#Public"
 
 def fediverse_base(acc=None):
-	"""The address a published post's links start from: the hosted account's
-	own, where its Note is served - a server may have no address of its own
-	and serve only its people's domains - else this server's public address,
-	else nothing."""
-	parts = str((acc or {}).get("url", "") or "").split("/")
-	if len(parts) > 2 and parts[0] in ("https:", "http:") and parts[2]:
-		return parts[0] + "//" + parts[2]
-	return mochi.server.url()
+	"""Where this app answers for a published post's links: on a hosted
+	account's own domain, where its Note is served - a server may have no
+	address of its own and serve only its people's domains - as a request
+	there reaches the app (mochi.app.address), and nothing where that domain
+	sends the app's paths elsewhere, as another domain of this server's would
+	show the two share it; else under this server's public address, else
+	nothing."""
+	acc = acc or {}
+	if acc.get("hosted") and acc.get("domain"):
+		return mochi.app.address(acc["domain"])
+	base = mochi.server.url()
+	if not base:
+		return ""
+	return base + "/feeds"
 
 def fediverse_tags_base(acc=None):
 	"""Where a hashtag link in a published post leads: the feed search where
@@ -13403,7 +13419,7 @@ def fediverse_tags_base(acc=None):
 	base = fediverse_base(acc)
 	if not base:
 		return ""
-	return base + "/feeds/search?q=%23"
+	return base + "/search?q=%23"
 
 def fediverse_attachment(feed_id, att, variant="", acc=None):
 	"""An attachment as a Document in a Note: its public address where the
@@ -13413,7 +13429,7 @@ def fediverse_attachment(feed_id, att, variant="", acc=None):
 	fingerprint = mochi.entity.fingerprint(feed_id)
 	if not base or not fingerprint:
 		return None
-	url = base + "/feeds/" + fingerprint + "/-/attachments/" + att["id"]
+	url = base + "/" + fingerprint + "/-/attachments/" + att["id"]
 	if variant:
 		url += "/" + variant
 	document = {"type": "Document", "mediaType": mochi.file.type(att.get("name", "")), "url": url}
@@ -13865,7 +13881,7 @@ def reply_note(acc, comment_id, place, body, feed):
 	target = place_id(place)
 	if not target or not target.startswith("http"):
 		return None
-	note = {"type": "Note", "content": mochi.text.fediverse(fediverse_plain(body), tags=fediverse_tags_base())["html"], "inReplyTo": target, "sensitive": False}
+	note = {"type": "Note", "content": mochi.text.fediverse(fediverse_plain(body), tags=fediverse_tags_base(acc))["html"], "inReplyTo": target, "sensitive": False}
 	if feed:
 		note["mochi:comment"] = comment_id
 		note["mochi:digest"] = reply_digest(feed, comment_id)
