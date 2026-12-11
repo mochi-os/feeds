@@ -51,6 +51,7 @@ msgstr "(wena)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[akusethiwe]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {umuntu #} other {abantu #}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {Umphumela #} other {Imiphumela #}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {Umphumela #} other {Imiphumela #}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# kukhethiwe} other {# kukhethiwe}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {eminyakeni engu-# edlule namuhla} other {eminyakeni engu-# edlule namuhla}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,23 +115,35 @@ msgstr "{0, plural, one {+# elifakiwe} other {+# afakiwe}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Kwengezwe umthombo ongu-# kuze kube manje; eminye izolandela} other {Kwengezwe imithombo engu-# kuze kube manje; eminye izolandela}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Kwengezwe umthombo ongu-#} other {Kwengezwe imithombo engu-#}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "izinsuku ezingu-{0}"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Kususwe ikhophi engu-#} other {Kususwe amakhophi angu-#}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "amahora angu-{0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Kungeniswe okuthunyelwe okungu-# kuze kube manje; okunye kuzolandela} other {Kungeniswe okuthunyelwe okungu-# kuze kube manje; okunye kuzolandela}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "imizuzu engu-{0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Kungeniswe okuthunyelwe okungu-#} other {Kungeniswe okuthunyelwe okungu-#}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Ifidi ishicilele okuthunyelwe okungu-# lapho. Kuzohlala khona ngaphandle uma ukususa.} other {Ifidi ishicilele okuthunyelwe okungu-# lapho. Kuzohlala khona ngaphandle uma ukususa.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +176,16 @@ msgstr "{count, plural, one {#mzu} other {#mzu}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#vk} other {#vk}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Kulethwe okuthunyelwe okusha okungu-#} other {Kulethwe okuthunyelwe okusha okungu-#}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Umthombo wengeziwe (kungenisiwe okuthunyelwe okungu-#)} other {Umthombo wengeziwe (kungenisiwe okuthunyelwe okungu-#)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {usuku olungu-#} other {# izinsuku}}"
 
@@ -172,21 +194,17 @@ msgstr "{d, plural, one {usuku olungu-#} other {# izinsuku}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, kusukela ku-{from} kuya ku-{to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Igama le-{entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "kusukela ku-{from} kuya ku-{to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {ihora elingu-#} other {# amahora}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {umzuzu ongu-#} other {# imizuzu}}"
 
@@ -198,7 +216,11 @@ msgstr "{opponentName} unikeze idrowu"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Bonisa okunye okuphawuliwe oku-# kulokhu okuthunyelwe} other {Bonisa okunye okuphawuliwe oku-# kulokhu okuthunyelwe}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Buka okunye ukuphawula okungu-#} other {Buka okunye ukuphawula okungu-#}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {umzuzwana ongu-#} other {# imizuzwana}}"
 
@@ -366,7 +388,7 @@ msgid "Add field"
 msgstr "Engeza inkambu"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Engeza amafayela"
 
@@ -423,13 +445,6 @@ msgstr "Engeza ezazisweni ezikhona"
 msgid "Add view"
 msgstr "Engeza umbukiso"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Kwengezwe imithombo engu-{0} kuze kube manje; eminye izolandela"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "Vuma"
@@ -474,7 +489,6 @@ msgstr "Yonke imibono"
 msgid "All day"
 msgstr "Usuku lonke"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "Onke amafidi"
@@ -487,10 +501,6 @@ msgstr "Konke kumakwe njengokufundiwe"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "Vumela"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Vumela noma ubani ukusesha {entityLabel}"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -506,13 +516,18 @@ msgstr "Vumela ukuhlunga nge"
 msgid "Also delete posts imported from this source"
 msgstr "Phinde ususe okuthunyelwe okungenisiwe kulo mthombo"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Shicilela futhi ku"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "Mangele"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "I-amber"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -588,7 +603,7 @@ msgstr "Ukukhuphuka"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "ku-{0}"
 
@@ -682,6 +697,11 @@ msgstr "Ibhena ibuyekeziwe"
 msgid "Binary file not shown"
 msgstr "Ifayela le-binary alibonisiwe"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Mnyama"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -697,13 +717,16 @@ msgid "Block {author}?"
 msgstr "Vimba u-{author}?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Vimbela u-{name}"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "Vimbela u-{name}?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Vimbela ilungu"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -724,6 +747,11 @@ msgstr "Kuvinjelwe ukuya esixhumanisini esingathembekile"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Iyavimba"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Luhlaza okwesibhakabhaka"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -793,7 +821,7 @@ msgstr "Ikhamera ayitholakali"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -851,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "Isenzeko esishintshiwe"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Ngena"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Ukungena"
 
@@ -889,9 +917,15 @@ msgstr "Khetha i-akhawunti"
 msgid "Choose language"
 msgstr "Khetha ulimi"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Iklasi"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -900,7 +934,6 @@ msgstr "Khetha ulimi"
 msgid "Clear"
 msgstr "Sula"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -930,13 +963,9 @@ msgstr "Vala"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Vala ukuzulazula"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Vala iphaneli"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1074,10 +1103,6 @@ msgstr "Okuqukethwe akushintshiwe"
 msgid "Content warning"
 msgstr "Isexwayiso sokuqukethwe"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Ulwazi nemininingwane yomongo."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1108,7 +1133,7 @@ msgstr "Kukopishiwe"
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
-msgstr "Kukopishelwe kwi-clipboard"
+msgstr "Kukopishelwe ku-clipboard"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1202,16 +1227,13 @@ msgstr "Ayikwazanga ukuqinisekisa ngaleyo akhawunti. Sicela uzame futhi."
 msgid "Create"
 msgstr "Dala"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Dala {entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "Dala ifidi entsha"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "Dala ifidi"
@@ -1247,14 +1269,15 @@ msgstr "Ukwethembeka"
 msgid "Credibility prompt"
 msgstr "Isikhuthazi sokuthembeka"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Indawo yamanje"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Okuzenzelwe"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Sayani"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1380,11 +1403,6 @@ msgstr "Susa i-akhawunti yakho eservereni endala"
 msgid "Deleted"
 msgstr "Kususiwe"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Kususwe amakhophi angu-{0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Kususiwe {field}"
@@ -1400,10 +1418,6 @@ msgstr "Ukwehla"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Incazelo"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Iphaneli Yemininingwane"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1480,6 +1494,10 @@ msgstr "Landa"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "Ukulanda kuhlulekile"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Iphindwe ngu"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1603,18 +1621,16 @@ msgid "Failed to add account"
 msgstr "Kuhlulekile ukungeza i-akhawunti"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Kuhlulekile ukungeza ukuphawula. Sicela uzame futhi."
+msgid "Failed to add comment"
+msgstr "Kuhlulekile ukungeza ukuphawula"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "Kuhlulekile ukungeza umthombo wezinkumbulo"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Kuhlulekile ukungeza impendulo. Sicela uzame futhi."
+msgid "Failed to add reply"
+msgstr "Kuhlulekile ukungeza impendulo"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1655,7 +1671,12 @@ msgstr "Kuhlulekile ukukopisha"
 msgid "Failed to create feed"
 msgstr "Kuhlulekile ukudala ifidi"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Kuhlulekile ukudala into"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Kuhlulekile ukudala isixhumanisi"
@@ -1850,10 +1871,6 @@ msgstr "Kuhlulekile ukulondoloza okuthunyelwe"
 msgid "Failed to save prompt"
 msgstr "Kuhlulekile ukulondoloza umyalo"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Kuhlulekile ukulondoloza ukusabela. Sicela uzame futhi."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1910,9 +1927,8 @@ msgstr "Kuhlulekile ukubuyekeza ukuphawula"
 msgid "Failed to update credibility"
 msgstr "Kuhlulekile ukubuyekeza ukwethembeka"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Kuhlulekile ukubuyekeza ukusabela"
 
@@ -1928,14 +1944,8 @@ msgstr "Kuhlulekile ukubuyekeza ukubuka"
 msgid "Failed to upload attachment"
 msgstr "Kuhlulekile ukulayisha okunanyathiselwe"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "ifidi"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,15 +1997,11 @@ msgstr "Ifidi ayitholakali"
 msgid "Feeds"
 msgstr "Amafidi"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Kulethwe {count, plural, one {# okuthunyelwe okusha} other {# okuthunyelwe okusha}}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Amafayela"
 
@@ -2103,6 +2109,11 @@ msgstr "Kusukela endikimbeni"
 msgid "Go back"
 msgstr "Buyela"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Luhlaza"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Iqembu"
@@ -2121,6 +2132,10 @@ msgstr "Iqembu: {0}"
 msgid "Hashtag"
 msgstr "I-hashtag"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Ikhodi ye-hex"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "Fihla okuthunyelwe"
@@ -2137,7 +2152,6 @@ msgstr "Umlando"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "Ikhaya"
 
@@ -2146,6 +2160,8 @@ msgid "Hot"
 msgstr "Okushisayo"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "I-ID"
 
@@ -2178,21 +2194,11 @@ msgstr "Ngenisa abalandelwayo kusuka efayeleni"
 msgid "Import posts"
 msgstr "Ngenisa okuthunyelwe"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Kungeniswe okungu-{0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Kungeniswe okungu-{0} kuze kube manje; okunye kuzolandela"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Kungeniswa abalandelwayo abangu-{0}; sekwengezwe abangu-{1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Kungeniswa {0, plural, one {olandelwayo ongu-#} other {abalandelwayo abangu-#}}; sekwengezwe {1, plural, one {ongu-#} other {abangu-#}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2287,6 +2293,10 @@ msgstr "Shiya ukuphawula"
 msgid "Leave empty to disable."
 msgstr "Shiya kungenalutho ukuze uvimbele."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Izinhlamvu, izinombolo, izihlukanisi namadashi angaphansi kuphela"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Izinhlamvu, izinombolo, izikhala, ohayifeni namaslashi kuphela"
@@ -2300,6 +2310,8 @@ msgid "Like"
 msgstr "Yithanda"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Izixhumanisi"
@@ -2371,7 +2383,7 @@ msgstr "Maka konke njengokufundiwe"
 msgid "Mark all read"
 msgstr "Maka konke njengokufundiwe"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "I-Markdown iyasekelwa"
 
@@ -2400,6 +2412,7 @@ msgstr "Izinkumbulo"
 msgid "Memories source added"
 msgstr "Umthombo wezinkumbulo wengeziwe"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Imenyu"
@@ -2441,10 +2454,20 @@ msgstr "UMsombuluko"
 msgid "Month"
 msgstr "Inyanga"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Izinyathelo ezengeziwe"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "Eziningi izinketho"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Hambisa ku"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2479,6 +2502,7 @@ msgstr "Uthuliswe"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2629,10 +2653,6 @@ msgstr "Akukho okuthunyelwe okwamanje"
 msgid "No results found"
 msgstr "Ayikho imiphumela etholakele"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Imiphumela ayitholakali."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "Ayikho imithombo"
@@ -2661,6 +2681,7 @@ msgstr "Akukho ukubukwa"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2730,16 +2751,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Inombolo"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Kuvuliwe"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Ngalolu suku, eminyakeni engu-{0} {1, plural, one {edlule} other {edlule}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Kulesi sithombe"
@@ -2756,7 +2767,6 @@ msgstr "Vula izenzo"
 msgid "Open menu"
 msgstr "Vula imenyu"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Vula ukuzulazula"
@@ -2797,6 +2807,11 @@ msgstr "Igama lenketho"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Izinketho"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Orenji"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2847,7 +2862,7 @@ msgid "Person or community"
 msgstr "Umuntu noma umphakathi"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Izithombe namavidiyo"
 
@@ -2858,6 +2873,11 @@ msgstr "Ibinzana elizofihlwa"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "Phina okuthunyelwe"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Phinki"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2878,7 +2898,7 @@ msgstr "Sicela uzame futhi."
 msgid "Please wait a moment and try again."
 msgstr "Sicela ulinde isikhashana bese uzama futhi."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Inhlolovo"
@@ -2888,11 +2908,11 @@ msgstr "Inhlolovo"
 msgid "Polling every {0}"
 msgstr "Iyahlola njalo {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Thumela"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Okuqukethwe kokuthunyelwe"
 
@@ -2963,6 +2983,10 @@ msgstr "Ubumfihlo"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "Iyacutshungulwa…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Isikhuthazi sisethwe kabusha kokuzenzakalelayo"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -3044,6 +3068,11 @@ msgstr "Ukuqopha kuhlulekile. Sicela uzame futhi."
 msgid "Recording produced no audio"
 msgstr "Okuqoshiwe akunamsindo"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Bomvu"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Iqondisa kabusha ekungeneni."
@@ -3085,6 +3114,7 @@ msgstr "Isikhumbuzi"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3099,14 +3129,7 @@ msgstr "Khipha"
 msgid "Remove {0}"
 msgstr "Khipha {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Susa isihlungi se-{0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3133,8 +3156,8 @@ msgstr "Khipha ukufinyelela?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Khipha ukungena"
 
@@ -3157,6 +3180,10 @@ msgstr "Khipha into"
 msgid "Remove link"
 msgstr "Susa isixhumanisi"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Khipha ilungu"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3176,8 +3203,8 @@ msgstr "Susa umthombo?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Khipha indlela yokuhamba"
 
@@ -3213,6 +3240,7 @@ msgstr "Iyaphindwa"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3224,7 +3252,7 @@ msgid "Reply from another network"
 msgstr "Phendula usuka kwenye inethiwekhi"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3275,6 +3303,10 @@ msgstr ""
 msgid "Retry"
 msgstr "Zama futhi"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Zama futhi ukulayisha amafidi"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Hoxisa"
@@ -3305,13 +3337,10 @@ msgid "RSS access revoked"
 msgstr "Ukufinyelela kwe-RSS kubuyiselwe"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "Ifidi ye-RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "I-URL ye-RSS ikopishelwe kubhodi"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3365,12 +3394,10 @@ msgstr "Isikhuthazi samaphuzu"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Sesha"
 
@@ -3442,7 +3469,7 @@ msgid "Select group"
 msgstr "Khetha iqembu"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Khetha indawo"
 
@@ -3586,6 +3613,11 @@ msgstr "Kuyaphunywa..."
 msgid "Single line of text only"
 msgstr "Umugqa owodwa wombhalo kuphela"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Mpunga we-slate"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3664,24 +3696,11 @@ msgstr "Hambisa impendulo"
 msgid "Subscribe"
 msgstr "Bhalisa"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Bhalisela ukuthola izibuyekezo"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Bhalisela ukuthola izibuyekezo kulo mfutho"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Kubhalisiwe"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Umfutho obhalisile"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3755,6 +3774,11 @@ msgstr "Hoxisa ukukhuthaza"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "Thepha ibhukhimakhi kunoma yikuphi okuthunyelwe ukuze ukulondoloze lapha ukuze ukubuke kamuva."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Luhlaza-bhlowu"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3793,11 +3817,6 @@ msgstr "Ikhamera isivele isetshenziswa"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Isicelo sekhamera asiphendulwanga"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Ifidi ishicilele okuthunyelwe okungu-{0} lapho. Kuzohlala khona ngaphandle uma ukususa."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3898,13 +3917,6 @@ msgstr "Kuya"
 msgid "Toggle section"
 msgstr "Vula/vala isigaba"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Shintsha i-sidebar"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Guqula izinketho zokubuka"
@@ -3913,7 +3925,7 @@ msgstr "Guqula izinketho zokubuka"
 msgid "Toggle watched filter"
 msgstr "Shintsha isefa ebhekiwe"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "Kukhulu kakhulu"
 
@@ -3935,7 +3947,7 @@ msgstr "Humushela esiNgisini, futhi ukubonise njengamaphuzu amancane."
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Kuyahanjwa"
 
@@ -3956,10 +3968,6 @@ msgstr "ULwesibili"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Uhlobo"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Thayipha umyalo noma sesha"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3983,8 +3991,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Ayikwazi ukuqondisa kabusha ekungeneni. Sicela uzame futhi."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Ayikwazi ukuvumelanisa nesevisi yemifutho. Ibonisa idatha egciniwe."
+msgid "Unable to sync with the feeds service"
+msgstr "Ayikwazi ukuvumelanisa nesevisi yamafidi"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4013,9 +4021,10 @@ msgstr "I-United States"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4125,10 +4134,6 @@ msgstr "Isithombe esincane sevidiyo"
 msgid "Video viewer: {0}"
 msgstr "Isibonisi sevidiyo: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Buka okunye {remaining} ukuphawula"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4154,6 +4159,11 @@ msgstr "Bukela kuphela"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "Buka isithombe okuphawulwe ngaso lapha"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Nsomi"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4183,7 +4193,6 @@ msgid "Watch"
 msgstr "Buka"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Kubhekiwe"
 
@@ -4200,6 +4209,11 @@ msgstr "Sithumele ikhodi yokuqinisekisa ku-<0>{0}</0>. Faka ikhodi ngezansi ukuz
 msgid "Wednesday"
 msgstr "ULwesithathu"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Mhlophe"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Unyaka"
@@ -4208,8 +4222,6 @@ msgstr "Unyaka"
 msgid "Yes"
 msgstr "Yebo"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

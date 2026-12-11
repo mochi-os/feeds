@@ -51,6 +51,7 @@ msgstr "(anda)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[tidak ditetapkan]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# orang} other {# orang}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# hasil} other {# hasil}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# hasil} other {# hasil}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# dipilih} other {# dipilih}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, other {# tahun lalu pada hari ini}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,23 +115,35 @@ msgstr "{0, plural, other {+# bersarang}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, other {Setakat ini # sumber ditambah; selebihnya menyusul}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# sumber ditambah} other {# sumber ditambah}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} hari"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, other {# salinan dipadam}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} jam"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, other {Setakat ini # hantaran diimport; selebihnya menyusul}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} minit"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, other {# hantaran diimport}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, other {Suapan ini menerbitkan # hantaran di sana. Hantaran itu kekal melainkan anda memadamnya.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +176,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#mgg} other {#mgg}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, other {# hantaran baharu diambil}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, other {Sumber ditambah (# siaran diimport)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, other {# hari}}"
 
@@ -172,21 +194,17 @@ msgstr "{d, plural, other {# hari}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} hingga {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Nama {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "{from} hingga {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {# jam}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {# minit}}"
 
@@ -198,7 +216,11 @@ msgstr "{opponentName} menawarkan seri"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Tunjukkan # komen lain pada kiriman ini} other {Tunjukkan # komen lain pada kiriman ini}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, other {Lihat # komen lagi}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, other {# saat}}"
 
@@ -366,7 +388,7 @@ msgid "Add field"
 msgstr "Tambah medan"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Tambah fail"
 
@@ -423,13 +445,6 @@ msgstr "Tambah ke pemberitahuan sedia ada"
 msgid "Add view"
 msgstr "Tambah paparan"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Setakat ini {0} sumber ditambah; selebihnya menyusul"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "Setuju"
@@ -474,7 +489,6 @@ msgstr "Semua komen"
 msgid "All day"
 msgstr "Sepanjang hari"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "Semua suapan"
@@ -487,10 +501,6 @@ msgstr "Semua ditanda sebagai dibaca"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "Benarkan"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Benarkan sesiapa sahaja mencari {entityLabel}"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -506,13 +516,18 @@ msgstr "Benarkan susun mengikut"
 msgid "Also delete posts imported from this source"
 msgstr "Padam juga pos yang diimport daripada sumber ini"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Terbitkan juga ke"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "Terkejut"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Ambar"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -588,7 +603,7 @@ msgstr "Menaik"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "pada {0}"
 
@@ -682,6 +697,11 @@ msgstr "Sepanduk dikemas kini"
 msgid "Binary file not shown"
 msgstr "Fail binari tidak ditunjukkan"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Hitam"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -697,13 +717,16 @@ msgid "Block {author}?"
 msgstr "Sekat {author}?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Sekat {name}"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "Sekat {name}?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Sekat ahli"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -724,6 +747,11 @@ msgstr "Navigasi ke pautan tidak dipercayai disekat"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Sekat"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Biru"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -793,7 +821,7 @@ msgstr "Kamera tidak tersedia"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -851,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "Ulangan yang diubah"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Daftar masuk"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Daftar masuk"
 
@@ -889,9 +917,15 @@ msgstr "Pilih akaun"
 msgid "Choose language"
 msgstr "Pilih bahasa"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Kelas"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -900,7 +934,6 @@ msgstr "Pilih bahasa"
 msgid "Clear"
 msgstr "Kosongkan"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -930,13 +963,9 @@ msgstr "Tutup"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Tutup navigasi"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Tutup panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1074,10 +1103,6 @@ msgstr "Kandungan tidak diubah suai"
 msgid "Content warning"
 msgstr "Amaran kandungan"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Maklumat dan butiran konteks."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1202,16 +1227,13 @@ msgstr "Tidak dapat mengesahkan dengan akaun itu. Sila cuba lagi."
 msgid "Create"
 msgstr "Cipta"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Cipta {entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "Cipta suapan baharu"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "Cipta suapan"
@@ -1247,14 +1269,15 @@ msgstr "Kredibiliti"
 msgid "Credibility prompt"
 msgstr "Gesaan kebolehpercayaan"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Lokasi semasa"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Tersuai"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Sian"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1380,11 +1403,6 @@ msgstr "Padamkan akaun anda di pelayan lama"
 msgid "Deleted"
 msgstr "Dipadamkan"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} salinan dipadam"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} dipadamkan"
@@ -1400,10 +1418,6 @@ msgstr "Menurun"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Penerangan"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Panel Butiran"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1480,6 +1494,10 @@ msgstr "Muat turun"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "Muat turun gagal"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Diduakan oleh"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1603,18 +1621,16 @@ msgid "Failed to add account"
 msgstr "Gagal menambah akaun"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Gagal menambah komen. Sila cuba lagi."
+msgid "Failed to add comment"
+msgstr "Gagal menambah komen"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "Gagal menambah sumber memori"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Gagal menambah balasan. Sila cuba lagi."
+msgid "Failed to add reply"
+msgstr "Gagal menambah balasan"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1655,7 +1671,12 @@ msgstr "Gagal menyalin"
 msgid "Failed to create feed"
 msgstr "Gagal mencipta suapan"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Gagal mencipta item"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Gagal mencipta pautan"
@@ -1850,10 +1871,6 @@ msgstr "Gagal menyimpan siaran"
 msgid "Failed to save prompt"
 msgstr "Gagal menyimpan gesaan"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Gagal menyimpan reaksi. Sila cuba lagi."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1910,9 +1927,8 @@ msgstr "Gagal mengemas kini komen"
 msgid "Failed to update credibility"
 msgstr "Gagal mengemas kini kredibiliti"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Gagal mengemas kini reaksi"
 
@@ -1928,14 +1944,8 @@ msgstr "Gagal mengemas kini pemantauan"
 msgid "Failed to upload attachment"
 msgstr "Gagal memuat naik lampiran"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "suapan"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,15 +1997,11 @@ msgstr "Suapan tidak tersedia"
 msgid "Feeds"
 msgstr "Suapan"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Diambil {count} catatan baharu"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Fail"
 
@@ -2103,6 +2109,11 @@ msgstr "Daripada tema"
 msgid "Go back"
 msgstr "Kembali"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Hijau"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Kumpulan"
@@ -2121,6 +2132,10 @@ msgstr "Kumpulan: {0}"
 msgid "Hashtag"
 msgstr "Tanda pagar"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Kod heks"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "Sembunyikan hantaran"
@@ -2137,7 +2152,6 @@ msgstr "Sejarah"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "Laman utama"
 
@@ -2146,6 +2160,8 @@ msgid "Hot"
 msgstr "Panas"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2178,21 +2194,11 @@ msgstr "Import akaun yang diikuti daripada fail"
 msgid "Import posts"
 msgstr "Import hantaran"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} diimport"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Setakat ini {0} diimport; selebihnya menyusul"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Mengimport {0} akaun yang diikuti; {1} ditambah setakat ini"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Mengimport {0, plural, other {# akaun yang diikuti}}; {1, plural, other {# ditambah setakat ini}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2287,6 +2293,10 @@ msgstr "Tinggalkan komen"
 msgid "Leave empty to disable."
 msgstr "Biarkan kosong untuk melumpuhkan."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Huruf, nombor, sempang dan garis bawah sahaja"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Huruf, nombor, ruang, sengkang dan garis miring sahaja"
@@ -2300,6 +2310,8 @@ msgid "Like"
 msgstr "Suka"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Pautan"
@@ -2371,7 +2383,7 @@ msgstr "Tanda semua sebagai dibaca"
 msgid "Mark all read"
 msgstr "Tanda semua dibaca"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown disokong"
 
@@ -2400,6 +2412,7 @@ msgstr "Memori"
 msgid "Memories source added"
 msgstr "Sumber memori ditambah"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menu"
@@ -2441,10 +2454,20 @@ msgstr "Isnin"
 msgid "Month"
 msgstr "Bulan"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Lebih banyak tindakan"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "Lagi pilihan"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Alih ke"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2479,6 +2502,7 @@ msgstr "Dibisukan"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2629,10 +2653,6 @@ msgstr "Tiada hantaran lagi"
 msgid "No results found"
 msgstr "Tiada hasil dijumpai"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Tiada keputusan dijumpai."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "Tiada sumber"
@@ -2661,6 +2681,7 @@ msgstr "Tiada paparan"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2730,16 +2751,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Nombor"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Hidup"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Pada hari ini, {0} {1, plural, one {tahun} other {tahun}} yang lalu · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Pada imej ini"
@@ -2756,7 +2767,6 @@ msgstr "Buka tindakan"
 msgid "Open menu"
 msgstr "Buka menu"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Buka navigasi"
@@ -2797,6 +2807,11 @@ msgstr "Nama pilihan"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Pilihan"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Oren"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2847,7 +2862,7 @@ msgid "Person or community"
 msgstr "Orang atau komuniti"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Foto dan video"
 
@@ -2858,6 +2873,11 @@ msgstr "Frasa untuk disembunyikan"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "Semat hantaran"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Merah jambu"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2878,7 +2898,7 @@ msgstr "Sila cuba lagi."
 msgid "Please wait a moment and try again."
 msgstr "Sila tunggu sebentar dan cuba lagi."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Undian"
@@ -2888,11 +2908,11 @@ msgstr "Undian"
 msgid "Polling every {0}"
 msgstr "Tinjau setiap {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Hantar"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Kandungan hantaran"
 
@@ -2963,6 +2983,10 @@ msgstr "Privasi"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "Memproses…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Gesaan ditetapkan semula kepada lalai"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -3044,6 +3068,11 @@ msgstr "Rakaman gagal. Sila cuba lagi."
 msgid "Recording produced no audio"
 msgstr "Rakaman tiada bunyi"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Merah"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Melencongkan ke log masuk."
@@ -3085,6 +3114,7 @@ msgstr "Peringatan"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3099,14 +3129,7 @@ msgstr "Alih keluar"
 msgid "Remove {0}"
 msgstr "Alih keluar {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Buang penapis {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3133,8 +3156,8 @@ msgstr "Alih keluar akses?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Alih keluar daftar masuk"
 
@@ -3157,6 +3180,10 @@ msgstr "Alih keluar item"
 msgid "Remove link"
 msgstr "Alih keluar pautan"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Alih keluar ahli"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3176,8 +3203,8 @@ msgstr "Alih keluar sumber?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Alih keluar laluan perjalanan"
 
@@ -3213,6 +3240,7 @@ msgstr "Berulang"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3224,7 +3252,7 @@ msgid "Reply from another network"
 msgstr "Balas daripada rangkaian lain"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3275,6 +3303,10 @@ msgstr ""
 msgid "Retry"
 msgstr "Cuba lagi"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Cuba semula muat suapan"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Tarik balik"
@@ -3305,13 +3337,10 @@ msgid "RSS access revoked"
 msgstr "Akses RSS ditarik balik"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "Suapan RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL RSS disalin ke papan keratan"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3365,12 +3394,10 @@ msgstr "Gesaan skor"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Cari"
 
@@ -3442,7 +3469,7 @@ msgid "Select group"
 msgstr "Pilih kumpulan"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Pilih lokasi"
 
@@ -3586,6 +3613,11 @@ msgstr "Sedang log keluar..."
 msgid "Single line of text only"
 msgstr "Satu baris teks sahaja"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Kelabu batu loh"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3664,24 +3696,11 @@ msgstr "Hantar balasan"
 msgid "Subscribe"
 msgstr "Langgan"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Langgan untuk mendapatkan kemas kini"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Langgan untuk mendapatkan kemas kini dari suapan ini"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Telah dilanggan"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Suapan dilanggan"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3755,6 +3774,11 @@ msgstr "Tarik balik perkongsian"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "Ketik penanda buku pada mana-mana siaran untuk menyimpannya di sini untuk kemudian."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Hijau kebiruan"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3793,11 +3817,6 @@ msgstr "Kamera sudah digunakan"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Permintaan kamera tidak dijawab"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Suapan ini menerbitkan {0} hantaran di sana. Hantaran itu kekal melainkan anda memadamnya."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3898,13 +3917,6 @@ msgstr "Ke"
 msgid "Toggle section"
 msgstr "Togol bahagian"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Togol bar sisi"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Togol pilihan paparan"
@@ -3913,7 +3925,7 @@ msgstr "Togol pilihan paparan"
 msgid "Toggle watched filter"
 msgstr "Togol penapis dipantau"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "Terlalu besar"
 
@@ -3935,7 +3947,7 @@ msgstr "Terjemah ke bahasa Inggeris, dan tunjukkan sebagai poin senarai."
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Sedang dalam perjalanan"
 
@@ -3956,10 +3968,6 @@ msgstr "Selasa"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Jenis"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Taip arahan atau cari"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3983,8 +3991,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Tidak dapat mengubah hala ke log masuk. Sila cuba lagi."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Tidak dapat menyegerakkan dengan perkhidmatan suapan. Memaparkan data tercache."
+msgid "Unable to sync with the feeds service"
+msgstr "Tidak dapat menyegerakkan dengan perkhidmatan suapan"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4013,9 +4021,10 @@ msgstr "Amerika Syarikat"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4125,10 +4134,6 @@ msgstr "Imej kecil video"
 msgid "Video viewer: {0}"
 msgstr "Pemapar video: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Lihat {remaining} komen lagi"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4154,6 +4159,11 @@ msgstr "Lihat sahaja"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "Lihat imej yang dimaksudkan komen ini"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Ungu"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4183,7 +4193,6 @@ msgid "Watch"
 msgstr "Perhati"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Dipantau"
 
@@ -4200,6 +4209,11 @@ msgstr "Kami menghantar kod pengesahan ke <0>{0}</0>. Masukkan kod di bawah untu
 msgid "Wednesday"
 msgstr "Rabu"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Putih"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Tahun"
@@ -4208,8 +4222,6 @@ msgstr "Tahun"
 msgid "Yes"
 msgstr "Ya"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

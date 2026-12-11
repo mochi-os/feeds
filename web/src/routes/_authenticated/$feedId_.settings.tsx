@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { parseFeedParams } from '@/config/routes'
-import { useFeeds } from '@/hooks'
-import type { Feed, FeedSummary } from '@/types'
+import { useRoutedFeed } from '@/hooks/use-routed-feed'
+import type { FeedSummary } from '@/types'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Button,
@@ -46,6 +46,7 @@ import {
   type AiPromptType,
   DISALLOWED_NAME_CHARS,
   MemberList,
+  paramShapes,
   tryPath,
 } from '@mochi/web'
 import {
@@ -58,7 +59,6 @@ import {
   Trash2,
   UserMinus,
 } from 'lucide-react'
-import { mapFeedsToSummaries } from '@/api/adapters'
 import endpoints from '@/api/endpoints'
 import { feedsApi, type AccessRule } from '@/api/feeds'
 import { FiltersSection } from '@/features/feeds/components/filters-section'
@@ -66,13 +66,9 @@ import {
   PublishingSection,
   usePublishOffered,
 } from '@/features/feeds/components/publishing-section'
+import { toError } from '@/features/feeds/utils'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { useSidebarContext } from '@/context/sidebar-context'
-
-function toError(error: unknown, fallback: string): Error {
-  if (error instanceof Error) return error
-  return new Error(fallback)
-}
 
 type TabId = 'general' | 'publish' | 'access'
 
@@ -122,38 +118,26 @@ function FeedSettingsPage() {
   const navigate = useNavigate()
   const navigateSettings = Route.useNavigate()
   const { tab } = Route.useSearch()
-  const getCachedFeed = useFeedsStore((state) => state.getCachedFeed)
   const refreshSidebar = useFeedsStore((state) => state.refresh)
-  const cachedFeed = getCachedFeed(feedId)
 
   const setActiveTab = (newTab: TabId) => {
     void navigateSettings({ search: { tab: newTab }, replace: true })
   }
   const goBackToFeed = () => navigate({ to: '/$feedId', params: { feedId } })
-  const [remoteFeed, setRemoteFeed] = useState<FeedSummary | null>(
-    cachedFeed ?? null
-  )
-  const [isLoadingRemote, setIsLoadingRemote] = useState(false)
-  const [remoteFeedError, setRemoteFeedError] = useState<Error | null>(null)
-  const [remoteFeedNotFound, setRemoteFeedNotFound] = useState(false)
   const [isSubscribing, setIsSubscribing] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [showUnsubscribeDialog, setShowUnsubscribeDialog] = useState(false)
-  const fetchedRemoteRef = useRef<string | null>(null)
-  const [remoteRetryCount, setRemoteRetryCount] = useState(0)
 
-  const { feeds, setFeeds, isLoadingFeeds, refreshFeedsFromApi, mountedRef } =
-    useFeeds({})
-
-  const localFeed = useMemo(
-    () =>
-      feeds.find((feed) => feed.id === feedId || feed.fingerprint === feedId) ??
-      null,
-    [feeds, feedId]
-  )
-
-  const selectedFeed = localFeed ?? remoteFeed
+  const {
+    feed: selectedFeed,
+    isLoading: isLoadingFeed,
+    error: remoteFeedError,
+    notFound: remoteFeedNotFound,
+    retry: retryRemoteFeedLookup,
+    setFeeds,
+    refreshFeedsFromApi,
+  } = useRoutedFeed(feedId, t`Failed to load feed settings`)
 
   // Update page title when feed is loaded
   const title = selectedFeed?.name
@@ -167,79 +151,6 @@ function FeedSettingsPage() {
     setFeedId(feedId)
     return () => setFeedId(null)
   }, [feedId, setFeedId])
-
-  // Fetch feed from remote if not found locally
-  useEffect(() => {
-    if (localFeed) {
-      setRemoteFeedError(null)
-      setRemoteFeedNotFound(false)
-      return
-    }
-    if (isLoadingFeeds || fetchedRemoteRef.current === feedId) {
-      return
-    }
-
-    fetchedRemoteRef.current = feedId
-    setIsLoadingRemote(true)
-    setRemoteFeedError(null)
-    setRemoteFeedNotFound(false)
-
-    feedsApi
-      .get(feedId, { server: cachedFeed?.server })
-      .then((response) => {
-        if (!mountedRef.current) return
-        const feed = response.data?.feed
-        if (feed && 'id' in feed && feed.id) {
-          const mapped = mapFeedsToSummaries([feed as Feed], new Set())
-          if (mapped[0]) {
-            setRemoteFeed({ ...mapped[0], server: cachedFeed?.server })
-            return
-          }
-        }
-        setRemoteFeed(null)
-        setRemoteFeedNotFound(true)
-      })
-      .catch((error: unknown) => {
-        if (!mountedRef.current) return
-        const status = (error as { response?: { status?: number } })?.response
-          ?.status
-        if (status === 400 && cachedFeed) {
-          setRemoteFeed(cachedFeed)
-          return
-        }
-        if (status === 403 || status === 404) {
-          setRemoteFeed(null)
-          setRemoteFeedNotFound(true)
-          return
-        }
-        setRemoteFeedError(toError(error, t`Failed to load feed settings`))
-      })
-      .finally(() => {
-        if (mountedRef.current) {
-          setIsLoadingRemote(false)
-        }
-      })
-  }, [
-    feedId,
-    localFeed,
-    cachedFeed,
-    isLoadingFeeds,
-    mountedRef,
-    remoteRetryCount,
-    t,
-  ])
-
-  const retryRemoteFeedLookup = useCallback(() => {
-    fetchedRemoteRef.current = null
-    setRemoteFeed(cachedFeed ?? null)
-    setRemoteFeedError(null)
-    setRemoteFeedNotFound(false)
-    setRemoteRetryCount((c) => c + 1)
-  }, [cachedFeed])
-
-  useEffect(() => {
-    void refreshFeedsFromApi()
-  }, [refreshFeedsFromApi])
 
   const handleUnsubscribe = useCallback(async () => {
     if (!selectedFeed || isSubscribing) return
@@ -325,7 +236,7 @@ function FeedSettingsPage() {
   }
   const tabs: Tab[] = (shown.tabs ?? []).map((id) => ({ id, ...labels[id] }))
 
-  if (((isLoadingFeeds || isLoadingRemote) && !selectedFeed) || !shown.tabs) {
+  if (isLoadingFeed || !shown.tabs) {
     return (
       <>
         <PageHeader
@@ -1142,13 +1053,17 @@ export function SubscribersSection({
 
   const busy = removeSubscriber.isPending || blockSubscriber.isPending
   const name = pending?.name ?? ''
-  // A member whose id cannot be one path segment (one on the fediverse is
-  // named by a URL) has no asset address, and the row shows their initials:
-  // an empty src draws no image and an absent style fetches none.
+  // The route serves a Mochi member only, so one on another network (a
+  // fediverse member is named by a web address) has no asset address, and the
+  // row shows their initials: an empty src draws no image and an absent style
+  // fetches none.
   const assetUrl = (id: string, asset: 'avatar' | 'style') =>
-    tryPath(
-      () => `${getAppPath()}/${endpoints.feeds.memberAsset(feedId, id, asset)}`
-    )
+    paramShapes.entity.test(id)
+      ? tryPath(
+          () =>
+            `${getAppPath()}/${endpoints.feeds.memberAsset(feedId, id, asset)}`
+        )
+      : undefined
 
   return (
     <Section title={t`Subscribers`}>

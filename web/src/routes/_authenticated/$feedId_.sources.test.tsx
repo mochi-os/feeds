@@ -18,6 +18,7 @@ import {
 
 const state = vi.hoisted(() => ({
   addSource: vi.fn(),
+  pollSource: vi.fn(),
   importFollows: vi.fn(),
   getSources: vi.fn(),
   blueskyAccounts: vi.fn(),
@@ -33,6 +34,7 @@ const state = vi.hoisted(() => ({
 vi.mock('@/api/feeds', () => ({
   feedsApi: {
     addSource: state.addSource,
+    pollSource: state.pollSource,
     importFollows: state.importFollows,
     getSources: state.getSources,
     blueskyAccounts: state.blueskyAccounts,
@@ -252,6 +254,78 @@ describe('Import follows from a file', () => {
     )
     await waitFor(() => expect((add as HTMLButtonElement).disabled).toBe(false))
     expect(add.querySelector('.animate-spin')).toBeNull()
+  })
+
+  // Each count a plural of its own, so one reads in the singular.
+  it('says an import still running with each count in its own plural', async () => {
+    state.importFollows.mockResolvedValue({ imported: 1, more: true, total: 1 })
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const { container } = render(
+      <QueryClientProvider client={client}>
+        <I18nProvider i18n={i18n}>
+          <SourcesPanel feedId='f1' />
+        </I18nProvider>
+      </QueryClientProvider>
+    )
+    await screen.findByRole('button', { name: 'Add source' })
+    const input = container.querySelector('input[type=file]') as HTMLInputElement
+    const file = new File(['x'], 'following_accounts.csv', { type: 'text/csv' })
+    Object.defineProperty(file, 'text', { value: () => Promise.resolve('x') })
+    fireEvent.change(input, { target: { files: [file] } })
+    await waitFor(() =>
+      expect(state.success).toHaveBeenCalledWith(
+        'Importing 1 follow; 1 added so far',
+        { id: 'progress' }
+      )
+    )
+  })
+})
+
+describe('Refreshing a source', () => {
+  beforeEach(() => {
+    i18n.load('en', {})
+    i18n.activate('en')
+    state.getSources.mockReset().mockResolvedValue({
+      data: {
+        sources: [
+          {
+            id: 's1',
+            type: 'rss',
+            name: 'News',
+            url: 'https://news.example/rss',
+            fetched: 0,
+            interval: 3600,
+          },
+        ],
+      },
+    })
+    state.pollSource.mockReset()
+    state.success.mockReset()
+  })
+
+  it.each([
+    [1, 'Fetched 1 new post'],
+    [3, 'Fetched 3 new posts'],
+  ])('says %i new posts fetched in its own plural', async (fetched, said) => {
+    state.pollSource.mockResolvedValue({ data: { fetched } })
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    render(
+      <QueryClientProvider client={client}>
+        <I18nProvider i18n={i18n}>
+          <SourcesPanel feedId='f1' />
+        </I18nProvider>
+      </QueryClientProvider>
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Refresh source' })
+    )
+    await waitFor(() => expect(state.success).toHaveBeenCalledWith(said))
+    // The polling interval reads in its own plural too.
+    expect(screen.getByText(/Polling every 1 hour/)).toBeTruthy()
   })
 })
 

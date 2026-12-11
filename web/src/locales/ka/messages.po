@@ -51,6 +51,7 @@ msgstr "(თქვენ)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[არ არის მითითებული]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# ადამიანი} other {# ადამია
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# შედეგი} other {# შედეგი}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# შედეგი} other {# შედეგი}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# მონიშნული} other {# მონიშნული}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {დღეს # წლის წინ} other {დღეს # წლის წინ}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,23 +115,35 @@ msgstr "{0, plural, one {+# ჩადგმული} other {+# ჩადგმ�
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {ჯერჯერობით დაემატა # წყარო; დანარჩენი მოგვიანებით} other {ჯერჯერობით დაემატა # წყარო; დანარჩენი მოგვიანებით}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {დაემატა # წყარო} other {დაემატა # წყარო}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} დღე"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {წაიშალა # ასლი} other {წაიშალა # ასლი}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} საათი"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {ჯერჯერობით იმპორტირებულია # პოსტი; დანარჩენი მოგვიანებით} other {ჯერჯერობით იმპორტირებულია # პოსტი; დანარჩენი მოგვიანებით}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} წუთი"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {იმპორტირებულია # პოსტი} other {იმპორტირებულია # პოსტი}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {არხმა იქ # პოსტი გამოაქვეყნა. ის დარჩება, თუ არ წაშლით.} other {არხმა იქ # პოსტი გამოაქვეყნა. ისინი დარჩება, თუ არ წაშლით.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +176,16 @@ msgstr "{count, plural, one {#წთ} other {#წთ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#კვ} other {#კვ}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {მიღებულია # ახალი პოსტი} other {მიღებულია # ახალი პოსტი}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {წყარო დაემატა (იმპორტირებულია # პოსტი)} other {წყარო დაემატა (იმპორტირებულია # პოსტი)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, other {# დღე}}"
 
@@ -172,21 +194,17 @@ msgstr "{d, plural, other {# დღე}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from}-დან {to}-მდე"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}-ის სახელი"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "{from}-დან {to}-მდე"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {# საათი}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {# წუთი}}"
 
@@ -198,7 +216,11 @@ msgstr "{opponentName}-მა ფრე შემოგთავაზათ"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ამ პოსტის კიდევ # კომენტარის ჩვენება} other {ამ პოსტის კიდევ # კომენტარის ჩვენება}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {კიდევ # კომენტარის ნახვა} other {კიდევ # კომენტარის ნახვა}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, other {# წამი}}"
 
@@ -366,7 +388,7 @@ msgid "Add field"
 msgstr "ველის დამატება"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "ფაილების დამატება"
 
@@ -423,13 +445,6 @@ msgstr "არსებულ შეტყობინებებში და�
 msgid "Add view"
 msgstr "ხედის დამატება"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ჯერჯერობით დაემატა {0} წყარო; დანარჩენი მოგვიანებით დაემატება"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "ვეთანხმები"
@@ -474,7 +489,6 @@ msgstr "ყველა კომენტარი"
 msgid "All day"
 msgstr "მთელი დღე"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "ყველა feed"
@@ -487,10 +501,6 @@ msgstr "ყველაფერი წაკითხულად მოინ�
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "დაშვება"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "ყველას შეეძლოს მოძებნოს {entityLabel}"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -506,13 +516,18 @@ msgstr "დახარისხების დაშვება"
 msgid "Also delete posts imported from this source"
 msgstr "ასევე წაშალე ამ წყაროდან იმპორტირებული პოსტები"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "ასევე გამოქვეყნდეს"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "გაოცებული"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "ქარვისფერი"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -588,7 +603,7 @@ msgstr "ზრდადობით"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0}-ზე"
 
@@ -682,6 +697,11 @@ msgstr "ბანერი განახლდა"
 msgid "Binary file not shown"
 msgstr "ორობითი ფაილი არ არის ნაჩვენები"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "შავი"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -697,13 +717,16 @@ msgid "Block {author}?"
 msgstr "დაიბლოკოს {author}?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name}-ის დაბლოკვა"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "დაიბლოკოს {name}?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "წევრის დაბლოკვა"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -724,6 +747,11 @@ msgstr "დაბლოკილია უსანდო ბმულზე ნ
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "ბლოკები"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "ლურჯი"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -793,7 +821,7 @@ msgstr "კამერა მიუწვდომელია"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -851,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "შეცვლილი გამეორება"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "შემოწმება"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "შემოწმება"
 
@@ -889,9 +917,15 @@ msgstr "აირჩიეთ ანგარიში"
 msgid "Choose language"
 msgstr "აირჩიეთ ენა"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "კლასი"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -900,7 +934,6 @@ msgstr "აირჩიეთ ენა"
 msgid "Clear"
 msgstr "გასუფთავება"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -930,13 +963,9 @@ msgstr "დახურვა"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "ნავიგაციის დახურვა"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "პანელის დახურვა"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1074,10 +1103,6 @@ msgstr "შიგთავსი არ შეცვლილა"
 msgid "Content warning"
 msgstr "გაფრთხილება შინაარსზე"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "კონტექსტური ინფორმაცია და დეტალები."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1202,16 +1227,13 @@ msgstr "ამ ანგარიშით ვერ მოხერხდა �
 msgid "Create"
 msgstr "შექმნა"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel}-ის შექმნა"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "ახალი არხის შექმნა"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "არხის შექმნა"
@@ -1247,14 +1269,15 @@ msgstr "სანდოობა"
 msgid "Credibility prompt"
 msgstr "სანდოობის მოთხოვნა"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "მიმდინარე მდებარეობა"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "მორგებული"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "ციანი"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1380,11 +1403,6 @@ msgstr "წაშალეთ თქვენი ანგარიში ძვ
 msgid "Deleted"
 msgstr "წაიშალა"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "წაიშალა {0} ასლი"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "წაიშალა {field}"
@@ -1400,10 +1418,6 @@ msgstr "კლებადობით"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "აღწერა"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "დეტალების პანელი"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1480,6 +1494,10 @@ msgstr "ჩამოტვირთვა"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "ჩამოტვირთვა ვერ მოხერხდა"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "დუბლირებულია"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1603,18 +1621,16 @@ msgid "Failed to add account"
 msgstr "ანგარიშის დამატება ვერ მოხერხდა"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "კომენტარის დამატება ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა."
+msgid "Failed to add comment"
+msgstr "კომენტარის დამატება ვერ მოხერხდა"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "მეხსიერების წყაროს დამატება ვერ მოხერხდა"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "პასუხის დამატება ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა."
+msgid "Failed to add reply"
+msgstr "პასუხის დამატება ვერ მოხერხდა"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1655,7 +1671,12 @@ msgstr "კოპირება ვერ მოხერხდა"
 msgid "Failed to create feed"
 msgstr "არხის შექმნა ვერ მოხერხდა"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "ელემენტის შექმნა ვერ მოხერხდა"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ბმულის შექმნა ვერ მოხერხდა"
@@ -1850,10 +1871,6 @@ msgstr "პოსტის შენახვა ვერ მოხერხდ
 msgid "Failed to save prompt"
 msgstr "მოთხოვნის შენახვა ვერ მოხერხდა"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "რეაქციის შენახვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1910,9 +1927,8 @@ msgstr "კომენტარის განახლება ვერ მ
 msgid "Failed to update credibility"
 msgstr "სანდოობის განახლება ვერ მოხერხდა"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "რეაქციის განახლება ვერ მოხერხდა"
 
@@ -1928,14 +1944,8 @@ msgstr "თვალყურის დევნების განახლ�
 msgid "Failed to upload attachment"
 msgstr "დანართის ატვირთვა ვერ მოხერხდა"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "არხი"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,15 +1997,11 @@ msgstr "არხი მიუწვდომელია"
 msgid "Feeds"
 msgstr "არხები"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "მიღებულია {count} ახალი პოსტი"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ფაილები"
 
@@ -2103,6 +2109,11 @@ msgstr "თემიდან"
 msgid "Go back"
 msgstr "უკან"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "მწვანე"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "ჯგუფი"
@@ -2121,6 +2132,10 @@ msgstr "ჯგუფი: {0}"
 msgid "Hashtag"
 msgstr "ჰეშთეგი"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "თექვსმეტობითი კოდი"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "პოსტის დამალვა"
@@ -2137,7 +2152,6 @@ msgstr "ისტორია"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "მთავარი"
 
@@ -2146,6 +2160,8 @@ msgid "Hot"
 msgstr "ცხელი"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2178,21 +2194,11 @@ msgstr "გამოწერების იმპორტი ფაილი�
 msgid "Import posts"
 msgstr "პოსტების იმპორტი"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "იმპორტირებულია {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ჯერჯერობით იმპორტირებულია {0}; დანარჩენი მოგვიანებით"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "მიმდინარეობს {0} გამოწერის იმპორტი; ჯერჯერობით დაემატა {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "მიმდინარეობს {0, plural, one {# გამოწერის} other {# გამოწერის}} იმპორტი; {1, plural, one {ჯერჯერობით დაემატა #} other {ჯერჯერობით დაემატა #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2287,6 +2293,10 @@ msgstr "დატოვეთ კომენტარი"
 msgid "Leave empty to disable."
 msgstr "დატოვეთ ცარიელი გამოსართავად."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "მხოლოდ ასოები, ციფრები, დეფისები და ქვედა ტირეები"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "მხოლოდ ასოები, ციფრები, ჰარეები, დეფისები და დახრილი ხაზები"
@@ -2300,6 +2310,8 @@ msgid "Like"
 msgstr "მოწონება"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "ბმულები"
@@ -2371,7 +2383,7 @@ msgstr "ყველას წაკითხულად მონიშვნ�
 msgid "Mark all read"
 msgstr "ყველას წაკითხულად მონიშვნა"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown მხარდაჭერილია"
 
@@ -2400,6 +2412,7 @@ msgstr "მოგონებები"
 msgid "Memories source added"
 msgstr "მოგონებების წყარო დაემატა"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "მენიუ"
@@ -2441,10 +2454,20 @@ msgstr "ორშაბათი"
 msgid "Month"
 msgstr "თვე"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "მეტი მოქმედება"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "მეტი ვარიანტი"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "გადატანა"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2479,6 +2502,7 @@ msgstr "დადუმებული"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2629,10 +2653,6 @@ msgstr "პოსტები ჯერ არ არის"
 msgid "No results found"
 msgstr "შედეგები ვერ მოიძებნა"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "შედეგები ვერ მოიძებნა."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "წყაროები არ არის"
@@ -2661,6 +2681,7 @@ msgstr "ნახვები არ არის"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2730,16 +2751,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "ნომერი"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "ჩართული"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ამ დღეს, {0} {1, plural, other {წლის}} წინ · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ამ სურათზე"
@@ -2756,7 +2767,6 @@ msgstr "მოქმედებების გახსნა"
 msgid "Open menu"
 msgstr "მენიუს გახსნა"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "ნავიგაციის გახსნა"
@@ -2797,6 +2807,11 @@ msgstr "ვარიანტის სახელი"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "ვარიანტები"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "ნარინჯისფერი"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2847,7 +2862,7 @@ msgid "Person or community"
 msgstr "პიროვნება ან საზოგადოება"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "ფოტოები და ვიდეოები"
 
@@ -2858,6 +2873,11 @@ msgstr "დასამალი ფრაზა"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "პოსტის მიმაგრება"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ვარდისფერი"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2878,7 +2898,7 @@ msgstr "გთხოვთ, კიდევ სცადეთ."
 msgid "Please wait a moment and try again."
 msgstr "გთხოვთ, ცოტა ხნით მოიცადოთ და ხელახლა სცადოთ."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "გამოკითხვა"
@@ -2888,11 +2908,11 @@ msgstr "გამოკითხვა"
 msgid "Polling every {0}"
 msgstr "გამოკითხვა ყოველ {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "გამოქვეყნება"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "პოსტის შინაარსი"
 
@@ -2963,6 +2983,10 @@ msgstr "კონფიდენციალურობა"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "მუშავდება…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "მოთხოვნა ნაგულისხმევზე გადაყენდა"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -3044,6 +3068,11 @@ msgstr "ჩაწერა ვერ მოხერხდა. სცადე�
 msgid "Recording produced no audio"
 msgstr "ჩანაწერი ხმას არ შეიცავს"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "წითელი"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "შესვლის გვერდზე გადამისამართება."
@@ -3085,6 +3114,7 @@ msgstr "შეხსენება"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3099,14 +3129,7 @@ msgstr "წაშლა"
 msgid "Remove {0}"
 msgstr "{0}-ის წაშლა"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} ფილტრის წაშლა"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3133,8 +3156,8 @@ msgstr "წვდომის წაშლა?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "შემოწმების წაშლა"
 
@@ -3157,6 +3180,10 @@ msgstr "ნივთის წაშლა"
 msgid "Remove link"
 msgstr "ბმულის წაშლა"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "წევრის წაშლა"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3176,8 +3203,8 @@ msgstr "წყაროს წაშლა?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "სამოგზაურო მარშრუტის წაშლა"
 
@@ -3213,6 +3240,7 @@ msgstr "მეორდება"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3224,7 +3252,7 @@ msgid "Reply from another network"
 msgstr "უპასუხე სხვა ქსელიდან"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3275,6 +3303,10 @@ msgstr ""
 msgid "Retry"
 msgstr "ხელახლა ცდა"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "არხების ჩატვირთვის ხელახლა ცდა"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "გაწვევა"
@@ -3305,13 +3337,10 @@ msgid "RSS access revoked"
 msgstr "RSS წვდომა გაწვეულია"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS ფიდი"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL დაკოპირდა"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3365,12 +3394,10 @@ msgstr "ქულის მოთხოვნა"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "ძიება"
 
@@ -3442,7 +3469,7 @@ msgid "Select group"
 msgstr "აირჩიეთ ჯგუფი"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "აირჩიეთ მდებარეობა"
 
@@ -3586,6 +3613,11 @@ msgstr "გასვლა მიმდინარეობს..."
 msgid "Single line of text only"
 msgstr "მხოლოდ ერთი სტრიქონი ტექსტი"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "ფიქლისფერი"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3664,24 +3696,11 @@ msgstr "პასუხის გაგზავნა"
 msgid "Subscribe"
 msgstr "გამოწერა"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "განახლებების მისაღებად გამოიწერე"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "ამ ფიდიდან განახლებების მისაღებად გამოიწერე"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "გამოწერილი"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "გამოწერილი ფიდი"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3755,6 +3774,11 @@ msgstr "გაზიარების გაუქმება"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "შესანახად აქ მოგვიანებისთვის შეეხეთ ნებისმიერი პოსტის სანიშნეს."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "მოლურჯო-მწვანე"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3793,11 +3817,6 @@ msgstr "კამერა უკვე გამოიყენება"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "კამერის მოთხოვნას პასუხი არ მოჰყვა"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "არხმა იქ {0} პოსტი გამოაქვეყნა. ისინი დარჩება, თუ არ წაშლით."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3898,13 +3917,6 @@ msgstr "სად"
 msgid "Toggle section"
 msgstr "სექციის გადართვა"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "გვერდითი ზოლის გადართვა"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "ხედის ვარიანტების გადართვა"
@@ -3913,7 +3925,7 @@ msgstr "ხედის ვარიანტების გადართვ�
 msgid "Toggle watched filter"
 msgstr "ყურადღების ფილტრის გადართვა"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "ძალიან დიდი"
 
@@ -3935,7 +3947,7 @@ msgstr "თარგმნეთ ინგლისურად და აჩვ
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "მოგზაურობა"
 
@@ -3956,10 +3968,6 @@ msgstr "სამშაბათი"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "ტიპი"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "აკრიფეთ ბრძანება ან მოძებნეთ"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3983,8 +3991,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "შესვლის გვერდზე გადამისამართება ვერ ხერხდება. გთხოვთ, სცადოთ ხელახლა."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "არხების სერვისთან სინქრონიზაცია ვერ ხერხდება. ნაჩვენებია ქეშირებული მონაცემები."
+msgid "Unable to sync with the feeds service"
+msgstr "არხების სერვისთან სინქრონიზაცია ვერ ხერხდება"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4013,9 +4021,10 @@ msgstr "შეერთებული შტატები"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4125,10 +4134,6 @@ msgstr "ვიდეოს მინიატურა"
 msgid "Video viewer: {0}"
 msgstr "ვიდეოს მნახველი: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "კიდევ {remaining} კომენტარის ნახვა"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4154,6 +4159,11 @@ msgstr "მხოლოდ ნახვა"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "იხილეთ სურათი, რომელსაც ეს კომენტარი ეხება"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "იისფერი"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4183,7 +4193,6 @@ msgid "Watch"
 msgstr "თვალყურის დევნება"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "თვალყურის ქვეშ"
 
@@ -4200,6 +4209,11 @@ msgstr "გავაგზავნეთ დამადასტურებ�
 msgid "Wednesday"
 msgstr "ოთხშაბათი"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "თეთრი"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "წელი"
@@ -4208,8 +4222,6 @@ msgstr "წელი"
 msgid "Yes"
 msgstr "დიახ"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

@@ -105,8 +105,8 @@ export function useFeedsWebsocket(
       if (data.type === 'post/create') {
         useFeedsStore.getState().adjustUnread(data.feed, 1)
 
-        // Queue the new post behind a "new posts available" pill rather than
-        // injecting it into the list under the reader.
+        // Count the new post in the page header rather than injecting it into
+        // the list under the reader.
         if (onNewPostRef.current) {
           onNewPostRef.current(data.post, data.feed)
           onUpdateRef.current?.(data.feed)

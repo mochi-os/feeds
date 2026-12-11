@@ -51,6 +51,7 @@ msgstr "(شما)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[تنظیم نشده]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# نفر} other {# نفر}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# نتیجه} other {# نتیجه}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# نتیجه} other {# نتیجه}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# انتخاب‌شده} other {# انتخاب‌شده}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {امروز # سال پیش} other {امروز # سال پیش}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,23 +115,35 @@ msgstr "{0, plural, one {+# تودرتو} other {+# تودرتو}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {تاکنون # منبع افزوده شد؛ بقیه در پی می‌آیند} other {تاکنون # منبع افزوده شد؛ بقیه در پی می‌آیند}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# منبع افزوده شد} other {# منبع افزوده شد}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} روز"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# نسخه حذف شد} other {# نسخه حذف شد}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} ساعت"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {تاکنون # پست وارد شد؛ بقیه در پی می‌آیند} other {تاکنون # پست وارد شد؛ بقیه در پی می‌آیند}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} دقیقه"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# پست وارد شد} other {# پست وارد شد}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {فید # پست در آنجا منتشر کرده است. تا وقتی حذفش نکنید، باقی می‌ماند.} other {فید # پست در آنجا منتشر کرده است. تا وقتی حذفشان نکنید، باقی می‌مانند.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +176,16 @@ msgstr "{count, plural, one {#د} other {#د}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ه} other {#ه}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# پست جدید دریافت شد} other {# پست جدید دریافت شد}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {منبع افزوده شد (# پست وارد شد)} other {منبع افزوده شد (# پست وارد شد)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# روز} other {# روز}}"
 
@@ -172,21 +194,17 @@ msgstr "{d, plural, one {# روز} other {# روز}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}، {from} تا {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "نام {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "{from} تا {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# ساعت} other {# ساعت}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# دقیقه} other {# دقیقه}}"
 
@@ -198,7 +216,11 @@ msgstr "{opponentName} پیشنهاد مساوی داد"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {# نظر دیگر دربارهٔ این پست را نشان بده} other {# نظر دیگر دربارهٔ این پست را نشان بده}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {نمایش # نظر دیگر} other {نمایش # نظر دیگر}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# ثانیه} other {# ثانیه}}"
 
@@ -366,7 +388,7 @@ msgid "Add field"
 msgstr "افزودن فیلد"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "افزودن فایل"
 
@@ -423,13 +445,6 @@ msgstr "افزودن به اعلان‌های موجود"
 msgid "Add view"
 msgstr "افزودن نما"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "تاکنون {0} منبع افزوده شد؛ بقیه در پی می‌آیند"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "موافقم"
@@ -474,7 +489,6 @@ msgstr "همه نظرها"
 msgid "All day"
 msgstr "تمام‌روز"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "همهٔ فیدها"
@@ -487,10 +501,6 @@ msgstr "همه به‌عنوان خوانده‌شده علامت‌گذاری �
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "اجازه"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "به همه اجازه بده {entityLabel} را جستجو کنند"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -506,13 +516,18 @@ msgstr "اجازهٔ مرتب‌سازی بر اساس"
 msgid "Also delete posts imported from this source"
 msgstr "پست‌های وارد‌شده از این منبع را نیز حذف کن"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "همچنین انتشار در"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "شگفت‌زده"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "کهربایی"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -588,7 +603,7 @@ msgstr "صعودی"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "در {0}"
 
@@ -682,6 +697,11 @@ msgstr "بنر به‌روزرسانی شد"
 msgid "Binary file not shown"
 msgstr "فایل دودویی نمایش داده نمی‌شود"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "سیاه"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -697,13 +717,16 @@ msgid "Block {author}?"
 msgstr "{author} مسدود شود؟"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "مسدود کردن {name}"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "{name} مسدود شود؟"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "مسدود کردن عضو"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -724,6 +747,11 @@ msgstr "هدایت به پیوند نامعتبر مسدود شد"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "بلوک‌ها"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "آبی"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -793,7 +821,7 @@ msgstr "دوربین در دسترس نیست"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -851,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "رخداد تغییریافته"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "ورود"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "ورود"
 
@@ -889,9 +917,15 @@ msgstr "یک حساب انتخاب کنید"
 msgid "Choose language"
 msgstr "انتخاب زبان"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "کلاس"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -900,7 +934,6 @@ msgstr "انتخاب زبان"
 msgid "Clear"
 msgstr "پاک کردن"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -930,13 +963,9 @@ msgstr "بستن"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "بستن منوی پیمایش"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "بستن پنل"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1074,10 +1103,6 @@ msgstr "محتوا تغییری نکرده است"
 msgid "Content warning"
 msgstr "هشدار محتوا"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "اطلاعات زمینه‌ای و جزئیات."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1202,16 +1227,13 @@ msgstr "تأیید با آن حساب ممکن نشد. لطفاً دوباره �
 msgid "Create"
 msgstr "ساختن"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "ایجاد {entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "ساخت فید جدید"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "ساخت فید"
@@ -1247,14 +1269,15 @@ msgstr "اعتبار"
 msgid "Credibility prompt"
 msgstr "پرسش اعتبار"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "موقعیت فعلی"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "سفارشی"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "فیروزه‌ای"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1380,11 +1403,6 @@ msgstr "حساب کاربری خود را در سرور قدیمی حذف کنی
 msgid "Deleted"
 msgstr "حذف شد"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} نسخه حذف شد"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} حذف شد"
@@ -1400,10 +1418,6 @@ msgstr "نزولی"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "توضیحات"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "پنل جزئیات"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1480,6 +1494,10 @@ msgstr "دانلود"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "دانلود ناموفق بود"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "تکرارشده توسط"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1603,18 +1621,16 @@ msgid "Failed to add account"
 msgstr "افزودن حساب ناموفق بود"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "افزودن دیدگاه ناموفق بود. لطفاً دوباره تلاش کنید."
+msgid "Failed to add comment"
+msgstr "افزودن نظر ناموفق بود"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "افزودن منبع خاطرات ناموفق بود"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "افزودن پاسخ ناموفق بود. لطفاً دوباره تلاش کنید."
+msgid "Failed to add reply"
+msgstr "افزودن پاسخ ناموفق بود"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1655,7 +1671,12 @@ msgstr "کپی ناموفق بود"
 msgid "Failed to create feed"
 msgstr "ایجاد فید ناموفق بود"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "ایجاد مورد ناموفق بود"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ایجاد لینک ناموفق بود"
@@ -1850,10 +1871,6 @@ msgstr "ذخیره پست ناموفق بود"
 msgid "Failed to save prompt"
 msgstr "ذخیره پرامپت ناموفق بود"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "ذخیره واکنش ناموفق بود. لطفاً دوباره تلاش کنید."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1910,9 +1927,8 @@ msgstr "به‌روزرسانی دیدگاه ناموفق بود"
 msgid "Failed to update credibility"
 msgstr "به‌روزرسانی اعتبار ناموفق بود"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "به‌روزرسانی واکنش ناموفق بود"
 
@@ -1928,14 +1944,8 @@ msgstr "به‌روزرسانی دنبال‌کردن ناموفق بود"
 msgid "Failed to upload attachment"
 msgstr "بارگذاری پیوست ناموفق بود"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "خوراک"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,15 +1997,11 @@ msgstr "فید در دسترس نیست"
 msgid "Feeds"
 msgstr "خوراک‌ها"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} پست جدید دریافت شد"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "فایل‌ها"
 
@@ -2103,6 +2109,11 @@ msgstr "از تم"
 msgid "Go back"
 msgstr "بازگشت"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "سبز"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "گروه"
@@ -2121,6 +2132,10 @@ msgstr "گروه: {0}"
 msgid "Hashtag"
 msgstr "هشتگ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "کد هگز"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "پنهان کردن پست"
@@ -2137,7 +2152,6 @@ msgstr "تاریخچه"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "خانه"
 
@@ -2146,6 +2160,8 @@ msgid "Hot"
 msgstr "داغ"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "شناسه"
 
@@ -2178,21 +2194,11 @@ msgstr "وارد کردن دنبال‌شده‌ها از فایل"
 msgid "Import posts"
 msgstr "وارد کردن پست‌ها"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} مورد وارد شد"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "تاکنون {0} مورد وارد شد؛ بقیه در پی می‌آیند"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "در حال وارد کردن {0} دنبال‌شده؛ تاکنون {1} مورد افزوده شد"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "در حال وارد کردن {0, plural, one {# دنبال‌شده} other {# دنبال‌شده}}؛ تاکنون {1, plural, one {# مورد افزوده شد} other {# مورد افزوده شد}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2287,6 +2293,10 @@ msgstr "یک دیدگاه بگذارید"
 msgid "Leave empty to disable."
 msgstr "برای غیرفعال‌سازی خالی بگذارید."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "فقط حروف، اعداد، خط تیره و زیرخط"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "فقط حروف، اعداد، فاصله، خط تیره و اسلش"
@@ -2300,6 +2310,8 @@ msgid "Like"
 msgstr "پسندیدن"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "لینک‌ها"
@@ -2371,7 +2383,7 @@ msgstr "علامت‌گذاری همه به‌عنوان خوانده‌شده"
 msgid "Mark all read"
 msgstr "علامت‌گذاری همه خوانده‌شده"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown پشتیبانی می‌شود"
 
@@ -2400,6 +2412,7 @@ msgstr "خاطرات"
 msgid "Memories source added"
 msgstr "منبع خاطرات افزوده شد"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "منو"
@@ -2441,10 +2454,20 @@ msgstr "دوشنبه"
 msgid "Month"
 msgstr "ماه"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "اقدامات بیشتر"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "گزینه‌های بیشتر"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "انتقال به"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2479,6 +2502,7 @@ msgstr "بی‌صدا"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2629,10 +2653,6 @@ msgstr "هنوز پستی وجود ندارد"
 msgid "No results found"
 msgstr "نتیجه‌ای یافت نشد"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "نتیجه‌ای یافت نشد."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "هیچ منبعی وجود ندارد"
@@ -2661,6 +2681,7 @@ msgstr "بدون بازدید"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2730,16 +2751,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "شماره"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "روشن"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "در همین روز، {0} {1, plural, one {سال} other {سال}} پیش · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "دربارهٔ این تصویر"
@@ -2756,7 +2767,6 @@ msgstr "باز کردن عملیات"
 msgid "Open menu"
 msgstr "باز کردن منو"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "باز کردن ناوبری"
@@ -2797,6 +2807,11 @@ msgstr "نام گزینه"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "گزینه‌ها"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "نارنجی"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2847,7 +2862,7 @@ msgid "Person or community"
 msgstr "شخص یا جامعه"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "عکس‌ها و ویدیوها"
 
@@ -2858,6 +2873,11 @@ msgstr "عبارت برای پنهان کردن"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "سنجاق کردن پست"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "صورتی"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2878,7 +2898,7 @@ msgstr "لطفاً دوباره تلاش کنید."
 msgid "Please wait a moment and try again."
 msgstr "لطفاً چند لحظه صبر کنید و دوباره امتحان کنید."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "نظرسنجی"
@@ -2888,11 +2908,11 @@ msgstr "نظرسنجی"
 msgid "Polling every {0}"
 msgstr "نظرسنجی هر {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "ارسال"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "محتوای پست"
 
@@ -2963,6 +2983,10 @@ msgstr "حریم خصوصی"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "در حال پردازش…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "پرامپت به پیش‌فرض بازنشانی شد"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -3044,6 +3068,11 @@ msgstr "ضبط ناموفق بود. لطفاً دوباره تلاش کنید."
 msgid "Recording produced no audio"
 msgstr "ضبط صدایی ندارد"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "قرمز"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "در حال تغییر مسیر به ورود."
@@ -3085,6 +3114,7 @@ msgstr "یادآور"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3099,14 +3129,7 @@ msgstr "حذف"
 msgid "Remove {0}"
 msgstr "حذف {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "حذف فیلتر {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3133,8 +3156,8 @@ msgstr "حذف دسترسی؟"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "حذف چک-این"
 
@@ -3157,6 +3180,10 @@ msgstr "حذف آیتم"
 msgid "Remove link"
 msgstr "حذف پیوند"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "حذف عضو"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3176,8 +3203,8 @@ msgstr "حذف منبع؟"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "حذف مسیر سفر"
 
@@ -3213,6 +3240,7 @@ msgstr "تکرار می‌شود"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3224,7 +3252,7 @@ msgid "Reply from another network"
 msgstr "پاسخ از شبکه‌ای دیگر"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3275,6 +3303,10 @@ msgstr ""
 msgid "Retry"
 msgstr "تلاش دوباره"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "تلاش مجدد بارگذاری فیدها"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "ابطال"
@@ -3305,13 +3337,10 @@ msgid "RSS access revoked"
 msgstr "دسترسی RSS ابطال شد"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "فید RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL RSS در کلیپ‌بورد کپی شد"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3365,12 +3394,10 @@ msgstr "پرامپت امتیاز"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "جست‌وجو"
 
@@ -3442,7 +3469,7 @@ msgid "Select group"
 msgstr "انتخاب گروه"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "انتخاب موقعیت"
 
@@ -3586,6 +3613,11 @@ msgstr "در حال خروج..."
 msgid "Single line of text only"
 msgstr "فقط یک خط متن"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "خاکستری تخته‌سنگی"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3664,24 +3696,11 @@ msgstr "ثبت پاسخ"
 msgid "Subscribe"
 msgstr "اشتراک"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "برای دریافت به‌روزرسانی‌ها مشترک شوید"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "برای دریافت به‌روزرسانی‌ها از این فید مشترک شوید"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "مشترک شد"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "فید مشترک‌شده"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3755,6 +3774,11 @@ msgstr "پس گرفتن بازنشر"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "برای ذخیره هر پست در اینجا برای بعد، روی نشانک آن ضربه بزنید."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "سبزآبی"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3793,11 +3817,6 @@ msgstr "دوربین در حال حاضر در حال استفاده است"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "درخواست دوربین پاسخ داده نشد"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "فید {0} پست در آنجا منتشر کرده است. تا وقتی حذفشان نکنید، باقی می‌مانند."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3898,13 +3917,6 @@ msgstr "به"
 msgid "Toggle section"
 msgstr "تغییر وضعیت بخش"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "تغییر وضعیت نوار کناری"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "تغییر وضعیت گزینه‌های نما"
@@ -3913,7 +3925,7 @@ msgstr "تغییر وضعیت گزینه‌های نما"
 msgid "Toggle watched filter"
 msgstr "تغییر وضعیت فیلتر تماشاشده"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "بیش از حد بزرگ"
 
@@ -3935,7 +3947,7 @@ msgstr "به انگلیسی ترجمه کنید و به‌صورت فهرست ن
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "در حال سفر"
 
@@ -3956,10 +3968,6 @@ msgstr "سه‌شنبه"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "نوع"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "یک فرمان تایپ کنید یا جست‌وجو کنید"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3983,8 +3991,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "ریدایرکت به ورود ممکن نیست. لطفاً دوباره تلاش کنید."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "همگام‌سازی با سرویس فیدها ممکن نیست. داده‌های ذخیره‌شده نمایش داده می‌شود."
+msgid "Unable to sync with the feeds service"
+msgstr "همگام‌سازی با سرویس فیدها ممکن نیست"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4013,9 +4021,10 @@ msgstr "ایالات متحده"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4125,10 +4134,6 @@ msgstr "بندانگشتی ویدیو"
 msgid "Video viewer: {0}"
 msgstr "نمایشگر ویدیو: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "نمایش {remaining} نظر دیگر"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4154,6 +4159,11 @@ msgstr "فقط نمایش"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "تصویری را که این نظر دربارهٔ آن است ببینید"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "بنفش"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4183,7 +4193,6 @@ msgid "Watch"
 msgstr "تماشا"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "تماشا شد"
 
@@ -4200,6 +4209,11 @@ msgstr "کد تأیید را به <0>{0}</0> ارسال کردیم. برای ت�
 msgid "Wednesday"
 msgstr "چهارشنبه"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "سفید"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "سال"
@@ -4208,8 +4222,6 @@ msgstr "سال"
 msgid "Yes"
 msgstr "بله"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

@@ -51,6 +51,7 @@ msgstr "(int)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[mhux issettjat]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# persuna} two {# persuni} few {# persuni} many {# pers
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# riżultat} two {# riżultati} few {# riżultati} many {# riżultat} other {# riżultat}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# riżultat} two {# riżultati} few {# riżultati} many
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# magħżul} few {# magħżula} many {# magħżula} other {# magħżula}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {# sena ilu llum} two {# snin ilu llum} few {# snin ilu llum} many {# sena ilu llum} other {# sena ilu llum}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,23 +115,35 @@ msgstr "{0, plural, one {+# innestjat} few {+# innestjati} many {+# innestjati} 
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {S’issa miżjud # sors; il-bqija ġejjin} two {S’issa miżjuda # sorsi; il-bqija ġejjin} few {S’issa miżjuda # sorsi; il-bqija ġejjin} many {S’issa miżjud # sors; il-bqija ġejjin} other {S’issa miżjud # sors; il-bqija ġejjin}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# sors miżjud} two {# sorsi miżjuda} few {# sorsi miżjuda} many {# sors miżjud} other {# sors miżjud}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ijiem"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Imħassra # kopja} two {Imħassra # kopji} few {Imħassra # kopji} many {Imħassra # kopja} other {Imħassra # kopja}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} sigħat"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {S’issa importat # post; il-bqija ġejjin} two {S’issa importati # posts; il-bqija ġejjin} few {S’issa importati # posts; il-bqija ġejjin} many {S’issa importat # post; il-bqija ġejjin} other {S’issa importat # post; il-bqija ġejjin}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} minuti"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Importat # post} two {Importati # posts} few {Importati # posts} many {Importat # post} other {Importat # post}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Il-feed ippubblika # post hemmhekk. Jibqa’ sakemm ma tħassrux.} two {Il-feed ippubblika # posts hemmhekk. Jibqgħu sakemm ma tħassarhomx.} few {Il-feed ippubblika # posts hemmhekk. Jibqgħu sakemm ma tħassarhomx.} many {Il-feed ippubblika # post hemmhekk. Jibqgħu sakemm ma tħassarhomx.} other {Il-feed ippubblika # post hemmhekk. Jibqgħu sakemm ma tħassarhomx.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +176,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ġim} other {#ġim}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Inġabar # post ġdid} two {Inġabru # posts ġodda} few {Inġabru # posts ġodda} many {Inġabru # post ġdid} other {Inġabru # post ġdid}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Sors miżjud (# post impurtat)} two {Sors miżjud (# posts impurtati)} few {Sors miżjud (# posts impurtati)} many {Sors miżjud (# post impurtati)} other {Sors miżjud (# post impurtati)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# jum} two {jumejn} few {# jiem} many {# jum} other {# jum}}"
 
@@ -172,21 +194,17 @@ msgstr "{d, plural, one {# jum} two {jumejn} few {# jiem} many {# jum} other {# 
 msgid "{day}, {from} to {to}"
 msgstr "{day}, minn {from} sa {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Isem ta' {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "minn {from} sa {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# siegħa} two {sagħtejn} few {# sigħat} many {# siegħa} other {# siegħa}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minuta} two {# minuti} few {# minuti} many {# minuta} other {# minuta}}"
 
@@ -198,7 +216,11 @@ msgstr "{opponentName} offra draw"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Uri kumment ieħor fuq dan il-post} two {Uri # kummenti oħra fuq dan il-post} few {Uri # kummenti oħra fuq dan il-post} many {Uri # kumment ieħor fuq dan il-post} other {Uri # kumment ieħor fuq dan il-post}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Ara # kumment ieħor} two {Ara # kummenti oħra} few {Ara # kummenti oħra} many {Ara # kumment ieħor} other {Ara # kumment ieħor}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekonda} two {# sekondi} few {# sekondi} many {# sekonda} other {# sekonda}}"
 
@@ -366,7 +388,7 @@ msgid "Add field"
 msgstr "Żid kamp"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Żid files"
 
@@ -423,13 +445,6 @@ msgstr "Żid man-notifiki eżistenti"
 msgid "Add view"
 msgstr "Żid view"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "S'issa żdiedu {0} sorsi; il-bqija ġejjin"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "Naqbel"
@@ -474,7 +489,6 @@ msgstr "Il-kummenti kollha"
 msgid "All day"
 msgstr "Il-ġurnata kollha"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "Il-feeds kollha"
@@ -487,10 +501,6 @@ msgstr "Kollha mmarkati bħala maqruwa"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "Ippermetti"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Ħalli lil kulħadd ifittex {entityLabel}"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -506,13 +516,18 @@ msgstr "Ippermetti ssortjar bi"
 msgid "Also delete posts imported from this source"
 msgstr "Ħassar ukoll posts importati minn dan is-sors"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Ippubblika wkoll fuq"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "Mistagħġeb"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Ambra"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -588,7 +603,7 @@ msgstr "Axxendenti"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "fuq {0}"
 
@@ -682,6 +697,11 @@ msgstr "Banner aġġornat"
 msgid "Binary file not shown"
 msgstr "Il-fajl binarju mhux muri"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Iswed"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -697,13 +717,16 @@ msgid "Block {author}?"
 msgstr "Timblokka lil {author}?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Imblokka lil {name}"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "Timblokka lil {name}?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Imblokka membru"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -724,6 +747,11 @@ msgstr "Navigazzjoni mblokkata lejn link mhux fdat"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Jimblokka"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Blu"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -793,7 +821,7 @@ msgstr "Il-kamera mhix disponibbli"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -851,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "Okkorrenza mibdula"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Check-in"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Check-in"
 
@@ -889,9 +917,15 @@ msgstr "Agħżel kont"
 msgid "Choose language"
 msgstr "Agħżel lingwa"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klassi"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -900,7 +934,6 @@ msgstr "Agħżel lingwa"
 msgid "Clear"
 msgstr "Naddaf"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -930,13 +963,9 @@ msgstr "Agħlaq"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Agħlaq in-navigazzjoni"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Agħlaq il-pannell"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1074,10 +1103,6 @@ msgstr "Il-kontenut ma ġiex modifikat"
 msgid "Content warning"
 msgstr "Twissija dwar il-kontenut"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Informazzjoni u dettalji kuntestwali."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1202,16 +1227,13 @@ msgstr "Ma stajniex nivverifikaw b'dak il-kont. Jekk jogħġbok erġa' pprova."
 msgid "Create"
 msgstr "Oħloq"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Oħloq {entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "Oħloq feed ġdid"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "Oħloq feed"
@@ -1247,14 +1269,15 @@ msgstr "Kredibbiltà"
 msgid "Credibility prompt"
 msgstr "Prompt tal-kredibbiltà"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Post attwali"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Personalizzat"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Ċjan"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1380,11 +1403,6 @@ msgstr "Ħassar il-kont tiegħek fuq is-server il-qadim"
 msgid "Deleted"
 msgstr "Tħassar"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Kopji mħassra: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Tħassar {field}"
@@ -1400,10 +1418,6 @@ msgstr "Dixxendenti"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Deskrizzjoni"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Pannell tad-Dettalji"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1480,6 +1494,10 @@ msgstr "Niżżel"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "It-tniżżil falla"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplikat minn"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1603,18 +1621,16 @@ msgid "Failed to add account"
 msgstr "Ma rnexxiex jiżdied il-kont"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Ma rnexxiex jiżdied il-kumment. Erġa' pprova."
+msgid "Failed to add comment"
+msgstr "Ma rnexxiex jiżdied il-kumment"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "Ma rnexxiex jiżdied is-sors tal-memorji"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Ma rnexxiex jiżdied ir-risposta. Erġa' pprova."
+msgid "Failed to add reply"
+msgstr "Ma rnexxiex tiżdied ir-risposta"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1655,7 +1671,12 @@ msgstr "Ma rnexxiex jiġi kkupjat"
 msgid "Failed to create feed"
 msgstr "Ma rnexxiex tinħoloq il-feed"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Ma rnexxiex jinħoloq l-oġġett"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Ma rnexxiex jinħoloq il-link"
@@ -1850,10 +1871,6 @@ msgstr "Ma rnexxiex jissejvja l-post"
 msgid "Failed to save prompt"
 msgstr "Ma rnexxiex jiġi ssejvjat il-prompt"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Ma rnexxiex tiġi ssejvjata r-reazzjoni. Erġa' pprova."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1910,9 +1927,8 @@ msgstr "Ma rnexxiex jiġi aġġornat il-kumment"
 msgid "Failed to update credibility"
 msgstr "Ma rnexxiex tiġi aġġornata l-kredibbiltà"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Ma rnexxiex tiġi aġġornata r-reazzjoni"
 
@@ -1928,14 +1944,8 @@ msgstr "Ma rnexxiex jiġi aġġornat is-segwitu"
 msgid "Failed to upload attachment"
 msgstr "Ma rnexxiex jittella' l-attachment"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "feed"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,15 +1997,11 @@ msgstr "Il-feed mhix disponibbli"
 msgid "Feeds"
 msgstr "Feeds"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Inġabru {count} posts ġodda"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Fajls"
 
@@ -2103,6 +2109,11 @@ msgstr "Mit-tema"
 msgid "Go back"
 msgstr "Lura"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Aħdar"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Grupp"
@@ -2121,6 +2132,10 @@ msgstr "Grupp: {0}"
 msgid "Hashtag"
 msgstr "Hashtag"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Kodiċi hex"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "Aħbi l-post"
@@ -2137,7 +2152,6 @@ msgstr "Storja"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "Paġna ewlenija"
 
@@ -2146,6 +2160,8 @@ msgid "Hot"
 msgstr "Sħun"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2178,21 +2194,11 @@ msgstr "Importa l-kontijiet segwiti minn fajl"
 msgid "Import posts"
 msgstr "Importa l-posts"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Importati: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "S'issa importati: {0}; il-bqija ġejjin"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Qed jiġu importati {0} kontijiet segwiti; {1} miżjuda s'issa"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {Qed jiġi importat # kont segwit} two {Qed jiġu importati # kontijiet segwiti} few {Qed jiġu importati # kontijiet segwiti} many {Qed jiġu importati # kont segwit} other {Qed jiġu importati # kont segwit}}; {1, plural, one {# miżjud s’issa} two {# miżjuda s’issa} few {# miżjuda s’issa} many {# miżjuda s’issa} other {# miżjuda s’issa}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2287,6 +2293,10 @@ msgstr "Ħalli kumment"
 msgid "Leave empty to disable."
 msgstr "Ħalli vojt biex tiddiżattiva."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Ittri, numri, lineetti u sottolinji biss"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Ittri, numri, spazji, sing u sing obliku biss"
@@ -2300,6 +2310,8 @@ msgid "Like"
 msgstr "Ħobb"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Ħoloq"
@@ -2371,7 +2383,7 @@ msgstr "Immarka kollox bħala maqru"
 msgid "Mark all read"
 msgstr "Immarka kollox maqru"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown sapportit"
 
@@ -2400,6 +2412,7 @@ msgstr "Memorji"
 msgid "Memories source added"
 msgstr "Inżied is-sors tal-memorji"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menu"
@@ -2441,10 +2454,20 @@ msgstr "It-Tnejn"
 msgid "Month"
 msgstr "Xahar"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Aktar azzjonijiet"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "Aktar għażliet"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Mexxi lejn"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2479,6 +2502,7 @@ msgstr "Imsikket"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2629,10 +2653,6 @@ msgstr "L-ebda posts s'issa"
 msgid "No results found"
 msgstr "Ma nstab l-ebda riżultat"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Ma nstabu l-ebda riżultati."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "L-ebda sorsi"
@@ -2661,6 +2681,7 @@ msgstr "L-ebda views"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2730,16 +2751,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Numru"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Mixgħul"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "F'din il-ġurnata, {0} {1, plural, one {sena} two {snin} few {snin} many {sena} other {sena}} ilu · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Fuq din l-immaġni"
@@ -2756,7 +2767,6 @@ msgstr "Iftaħ l-azzjonijiet"
 msgid "Open menu"
 msgstr "Iftaħ menu"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Iftaħ navigazzjoni"
@@ -2797,6 +2807,11 @@ msgstr "Isem tal-għażla"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Għażliet"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Oranġjo"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2847,7 +2862,7 @@ msgid "Person or community"
 msgstr "Persuna jew komunità"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Ritratti u vidjos"
 
@@ -2858,6 +2873,11 @@ msgstr "Frażi li trid taħbi"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "Waħħal il-post"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Roża"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2878,7 +2898,7 @@ msgstr "Erġa' pprova."
 msgid "Please wait a moment and try again."
 msgstr "Jekk jogħġbok stenna ftit u erġa' pprova."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Stħarriġ"
@@ -2888,11 +2908,11 @@ msgstr "Stħarriġ"
 msgid "Polling every {0}"
 msgstr "Polling kull {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Ippubblika"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Kontenut tal-post"
 
@@ -2963,6 +2983,10 @@ msgstr "Privatezza"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "Qed jiġi pproċessat…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Il-prompt reġa' lura għad-default"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -3044,6 +3068,11 @@ msgstr "Ir-reġistrazzjoni falliet. Jekk jogħġbok erġa' pprova."
 msgid "Recording produced no audio"
 msgstr "Ir-reġistrazzjoni ma fihiex ħoss"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Aħmar"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Qed nirredirezzjona għal-login."
@@ -3085,6 +3114,7 @@ msgstr "Tfakkira"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3099,14 +3129,7 @@ msgstr "Neħħi"
 msgid "Remove {0}"
 msgstr "Neħħi {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Neħħi l-filter ta' {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3133,8 +3156,8 @@ msgstr "Tneħħi l-aċċess?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Neħħi check-in"
 
@@ -3157,6 +3180,10 @@ msgstr "Neħħi oġġett"
 msgid "Remove link"
 msgstr "Neħħi l-link"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Neħħi membru"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3176,8 +3203,8 @@ msgstr "Tneħħi s-sors?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Neħħi r-rotta tal-ivjaġġar"
 
@@ -3213,6 +3240,7 @@ msgstr "Jirrepeti"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3224,7 +3252,7 @@ msgid "Reply from another network"
 msgstr "Wieġeb minn netwerk ieħor"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3275,6 +3303,10 @@ msgstr ""
 msgid "Retry"
 msgstr "Erġa' pprova"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Erġa’ pprova ttella’ l-feeds"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "Irrevoka"
@@ -3305,13 +3337,10 @@ msgid "RSS access revoked"
 msgstr "L-aċċess RSS ġie rrevokat"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "Feed RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL ta' RSS ikkupjat fil-clipboard"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3365,12 +3394,10 @@ msgstr "Prompt tal-punteġġ"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Fittex"
 
@@ -3442,7 +3469,7 @@ msgid "Select group"
 msgstr "Agħżel grupp"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Agħżel post"
 
@@ -3586,6 +3613,11 @@ msgstr "Qed toħroġ..."
 msgid "Single line of text only"
 msgstr "Linja waħda biss ta' test"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Griż tal-lavanja"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3664,24 +3696,11 @@ msgstr "Issottometti tweġiba"
 msgid "Subscribe"
 msgstr "Abbona"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Abbona biex tirċievi aġġornamenti"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Abbona biex tirċievi aġġornamenti minn dan il-feed"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Abbonat"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Feed abbonat"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3755,6 +3774,11 @@ msgstr "Irtira l-qsim"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "Agħfas il-bookmark fuq kwalunkwe post biex issejvjah hawn għal aktar tard."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Aħdar ikħal"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3793,11 +3817,6 @@ msgstr "Il-kamera diġà qed tintuża"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "It-talba għall-kamera ma twiġbitx"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Il-feed ippubblika {0} posts hemmhekk. Jibqgħu sakemm ma tħassarhomx."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3898,13 +3917,6 @@ msgstr "Lejn"
 msgid "Toggle section"
 msgstr "Ibdel it-taqsima"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Ibdel is-sidebar"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Aqleb l-għażliet tal-vista"
@@ -3913,7 +3925,7 @@ msgstr "Aqleb l-għażliet tal-vista"
 msgid "Toggle watched filter"
 msgstr "Aqleb il-filtru tas-segwiti"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "Kbir wisq"
 
@@ -3935,7 +3947,7 @@ msgstr "Ittraduċi għall-Ingliż, u uri bħala punti."
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Qed jivvjaġġa"
 
@@ -3956,10 +3968,6 @@ msgstr "It-Tlieta"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Tip"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Ittajpja kmand jew fittex"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3983,8 +3991,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Ma rnexxiex jirridrettja għal-login. Jekk jogħġbok erġa' pprova."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Ma rnexxiex jissinkronizza mas-servizz tal-feeds. Qed turi data cached."
+msgid "Unable to sync with the feeds service"
+msgstr "Ma rnexxiex jissinkronizza mas-servizz tal-feeds"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4013,9 +4021,10 @@ msgstr "Stati Uniti"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4125,10 +4134,6 @@ msgstr "Thumbnail tal-vidjo"
 msgid "Video viewer: {0}"
 msgstr "Viewer tal-vidjo: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Ara {remaining} kummenti aktar"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4154,6 +4159,11 @@ msgstr "Ara biss"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "Ara l-immaġni li dwarha hu dan il-kumment"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Vjola"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4183,7 +4193,6 @@ msgid "Watch"
 msgstr "Segwi"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Segwit"
 
@@ -4200,6 +4209,11 @@ msgstr "Bgħatna kodiċi ta' verifika lil <0>{0}</0>. Daħħal il-kodiċi hawn t
 msgid "Wednesday"
 msgstr "L-Erbgħa"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Abjad"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Sena"
@@ -4208,8 +4222,6 @@ msgstr "Sena"
 msgid "Yes"
 msgstr "Iva"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

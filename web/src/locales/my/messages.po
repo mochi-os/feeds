@@ -51,6 +51,7 @@ msgstr "(သင်)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[မသတ်မှတ်ရသေး]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# ဦး} other {# ဦး}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, other {ရလဒ် #}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, other {ရလဒ် #}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, other {# ရွေးထား}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, other {လွန်ခဲ့သော # နှစ်က ယနေ့}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,23 +115,35 @@ msgstr "{0, plural, other {+# ခု အတွင်း}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, other {ယခုထိ အရင်းအမြစ် # ခု ထည့်ပြီး၊ ကျန်သည်များ နောက်မှ လာမည်}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {အရင်းအမြစ် #ခု ထည့်ပြီး} other {အရင်းအမြစ် #ခု ထည့်ပြီး}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} ရက်"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, other {မိတ္တူ # ခု ဖျက်ပြီး}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "နာရီ {0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, other {ယခုထိ ပို့စ် # ခု တင်သွင်းပြီး၊ ကျန်သည်များ နောက်မှ လာမည်}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "မိနစ် {0}"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, other {ပို့စ် # ခု တင်သွင်းပြီး}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, other {ဖိဒ်သည် ထိုနေရာတွင် ပို့စ် # ခု ထုတ်ဝေခဲ့သည်။ သင် မဖျက်မချင်း ၎င်းတို့ ကျန်ရှိနေမည်။}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +176,16 @@ msgstr "{count, plural, one {#မိ} other {#မိ}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#ပတ်} other {#ပတ်}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, other {ပို့စ်အသစ် # ခု ရယူပြီးပါပြီ}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, other {မူရင်းထည့်ပြီး (post # ခု သွင်းယူပြီး)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, other {ရက် #}}"
 
@@ -172,21 +194,17 @@ msgstr "{d, plural, other {ရက် #}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day} {from} မှ {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} အမည်"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "{from} မှ {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {နာရီ #}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {မိနစ် #}}"
 
@@ -198,7 +216,11 @@ msgstr "{opponentName} က သရေ ပေးခဲ့သည်"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ဤပို့စ်အပေါ် အခြားမှတ်ချက် # ခုကို ပြရန်} other {ဤပို့စ်အပေါ် အခြားမှတ်ချက် # ခုကို ပြရန်}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, other {နောက်ထပ် မှတ်ချက် # ခု ကြည့်ရန်}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, other {စက္ကန့် #}}"
 
@@ -366,7 +388,7 @@ msgid "Add field"
 msgstr "အကွက် ထည့်မည်"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "ဖိုင်များ ထည့်မည်"
 
@@ -423,13 +445,6 @@ msgstr "ရှိပြီးသား အကြောင်းကြားခ�
 msgid "Add view"
 msgstr "ကြည့်ရှုမှု ထည့်မည်"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ယခုထိ အရင်းအမြစ် {0} ခု ထည့်ပြီး၊ ကျန်သည်များ နောက်မှ လာမည်"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "သဘောတူသည်"
@@ -474,7 +489,6 @@ msgstr "မှတ်ချက်အားလုံး"
 msgid "All day"
 msgstr "တစ်နေကုန်"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "feed အားလုံး"
@@ -487,10 +501,6 @@ msgstr "အားလုံးကို ဖတ်ပြီးအဖြစ် မ�
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "ခွင့်ပြုရန်"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "{entityLabel} ကို မည်သူမဆို ရှာဖွေခွင့်ပြုပါ"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -506,13 +516,18 @@ msgstr "စီစဉ်ခွင့်ပြုသည်"
 msgid "Also delete posts imported from this source"
 msgstr "ဤအရင်းအမြစ်မှ တင်သွင်းထားသော ပို့စ်များကိုလည်း ဖျက်မည်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "ထပ်မံ ထုတ်ဝေရန် နေရာ"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "အံ့သြသည်"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "ပယင်းရောင်"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -588,7 +603,7 @@ msgstr "ငယ်စဉ်ကြီးလိုက်"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0} တွင်"
 
@@ -682,6 +697,11 @@ msgstr "ပိုစတာ ပြောင်းပြီး"
 msgid "Binary file not shown"
 msgstr "ဘိုင်နရီဖိုင်ကို မပြထားပါ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "အနက်"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -697,13 +717,16 @@ msgid "Block {author}?"
 msgstr "{author} ကို ပိတ်ဆို့မလား?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name} ကို ပိတ်ဆို့မည်"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "{name} ကို ပိတ်ဆို့မလား?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "အဖွဲ့ဝင်ကို ပိတ်ဆို့မည်"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -724,6 +747,11 @@ msgstr "မယုံကြည်ရသော လင့်ခ်သို့ သ�
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "ပိတ်ဆို့မှုများ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "အပြာ"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -793,7 +821,7 @@ msgstr "ကင်မရာ မရနိုင်ပါ"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -851,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "ပြောင်းလဲထားသော အကြိမ်"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "ချက်အင် လုပ်ရန်"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "ချက်အင်"
 
@@ -889,9 +917,15 @@ msgstr "အကောင့် ရွေးပါ"
 msgid "Choose language"
 msgstr "ဘာသာစကား ရွေးချယ်ပါ"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "အတန်းအစား"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -900,7 +934,6 @@ msgstr "ဘာသာစကား ရွေးချယ်ပါ"
 msgid "Clear"
 msgstr "ရှင်းမည်"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -930,13 +963,9 @@ msgstr "ပိတ်မည်"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "လမ်းညွှန်မှု ပိတ်မည်"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "ပန်နယ်ပိတ်ပါ"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1074,10 +1103,6 @@ msgstr "အကြောင်းအရာ မပြောင်းပါ"
 msgid "Content warning"
 msgstr "အကြောင်းအရာ သတိပေးချက်"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "ဆက်စပ်အချက်အလက်နှင့် အသေးစိတ်များ။"
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1202,16 +1227,13 @@ msgstr "ထိုအကောင့်ဖြင့် အတည်ပြု၍�
 msgid "Create"
 msgstr "ဖန်တီးမည်"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} ဖန်တီးရန်"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "ဖိဒ် အသစ်တစ်ခု ဖန်တီးမည်"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "ဖိဒ် ဖန်တီးမည်"
@@ -1247,14 +1269,15 @@ msgstr "ယုံကြည်စိတ်ချရမှု"
 msgid "Credibility prompt"
 msgstr "ယုံကြည်စိတ်ချရမှု ညွှန်ကြားချက်"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "လက်ရှိတည်နေရာ"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "စိတ်ကြိုက်"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "ဆိုင်ယန်"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1380,11 +1403,6 @@ msgstr "ဟောင်းသောဆာဗာမှ သင်၏အကော�
 msgid "Deleted"
 msgstr "ဖျက်ခဲ့သည်"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "မိတ္တူ {0} ခု ဖျက်ပြီး"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} ကို ဖျက်ခဲ့သည်"
@@ -1400,10 +1418,6 @@ msgstr "ကြီးစဉ်ငယ်လိုက်"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "ဖော်ပြချက်"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "အသေးစိတ် ပန်နယ်"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1480,6 +1494,10 @@ msgstr "ဒေါင်းလုဒ်"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "ဒေါင်းလုဒ် မအောင်မြင်ပါ"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "ထပ်ပွားသူ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1603,18 +1621,16 @@ msgid "Failed to add account"
 msgstr "အကောင့် ထည့်၍ မရပါ"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "မှတ်ချက် ထည့်၍ မရပါ။ ထပ်ကြိုးစားပါ။"
+msgid "Failed to add comment"
+msgstr "မှတ်ချက် ထည့်၍ မရပါ"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "မှတ်ဉာဏ် အရင်းအမြစ် ထည့်၍ မရပါ"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "ပြန်စာ ထည့်၍ မရပါ။ ထပ်ကြိုးစားပါ။"
+msgid "Failed to add reply"
+msgstr "ပြန်စာ ထည့်၍ မရပါ"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1655,7 +1671,12 @@ msgstr "ကူးယူ၍ မရပါ"
 msgid "Failed to create feed"
 msgstr "ဖိဒ် ဖန်တီး၍ မရပါ"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "ပစ္စည်း ဖန်တီး၍ မရပါ"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "လင့် ဖန်တီး၍ မရပါ"
@@ -1850,10 +1871,6 @@ msgstr "ပို့စ်သိမ်းရန် မအောင်မြင�
 msgid "Failed to save prompt"
 msgstr "လမ်းညွှန် သိမ်း၍ မရပါ"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "တုံ့ပြန်ချက် သိမ်း၍ မရပါ။ ထပ်ကြိုးစားပါ။"
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1910,9 +1927,8 @@ msgstr "မှတ်ချက် ပြင်ဆင်၍ မရပါ"
 msgid "Failed to update credibility"
 msgstr "ယုံကြည်စိတ်ချရမှု ပြင်ဆင်၍ မရပါ"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "တုံ့ပြန်ချက် ပြင်ဆင်၍ မရပါ"
 
@@ -1928,14 +1944,8 @@ msgstr "စောင့်ကြည့်မှု အပ်ဒိတ်လု�
 msgid "Failed to upload attachment"
 msgstr "တွဲဖက်ဖိုင် တင်၍ မရပါ"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "ဖိဒ်"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,15 +1997,11 @@ msgstr "ဖိဒ် မရရှိနိုင်ပါ"
 msgid "Feeds"
 msgstr "ဖိဒ်များ"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "ပို့စ်အသစ် {count} ခု ရယူပြီးပါပြီ"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ဖိုင်များ"
 
@@ -2103,6 +2109,11 @@ msgstr "အပြင်အဆင်မှ"
 msgid "Go back"
 msgstr "ပြန်သွားပါ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "အစိမ်း"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "အုပ်စု"
@@ -2121,6 +2132,10 @@ msgstr "အုပ်စု- {0}"
 msgid "Hashtag"
 msgstr "ဟက်ရှ်တက်"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Hex ကုဒ်"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "ပို့စ်ကို ဝှက်ရန်"
@@ -2137,7 +2152,6 @@ msgstr "မှတ်တမ်း"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "ပင်မ"
 
@@ -2146,6 +2160,8 @@ msgid "Hot"
 msgstr "လူကြိုက်များ"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2178,21 +2194,11 @@ msgstr "ဖိုင်မှ စောင့်ကြည့်ထားသေ�
 msgid "Import posts"
 msgstr "ပို့စ်များ တင်သွင်းမည်"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} ခု တင်သွင်းပြီး"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ယခုထိ {0} ခု တင်သွင်းပြီး၊ ကျန်သည်များ နောက်မှ လာမည်"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "စောင့်ကြည့်မှု {0} ခုကို တင်သွင်းနေသည်၊ ယခုထိ {1} ခု ထည့်ပြီး"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "စောင့်ကြည့်မှု {0, plural, other {# ခု}}ကို တင်သွင်းနေသည်၊ {1, plural, other {ယခုထိ # ခု ထည့်ပြီး}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2287,6 +2293,10 @@ msgstr "မှတ်ချက်ပေး"
 msgid "Leave empty to disable."
 msgstr "ပိတ်ရန် ဗလာထားပါ။"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "စာလုံး၊ ဂဏန်း၊ တုံးတို နှင့် အောက်မျဉ်းများသာ"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "စာလုံး၊ ဂဏန်း၊ နေရာလွတ်၊ တံစက်ခြစ် နှင့် မျဉ်းစောင်းများသာ"
@@ -2300,6 +2310,8 @@ msgid "Like"
 msgstr "နှစ်သက်"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "လင့်များ"
@@ -2371,7 +2383,7 @@ msgstr "အားလုံးကို ဖတ်ပြီးအဖြစ် မ�
 msgid "Mark all read"
 msgstr "အားလုံး ဖတ်ပြီး မှတ်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown ပံ့ပိုးသည်"
 
@@ -2400,6 +2412,7 @@ msgstr "မှတ်ဉာဏ်များ"
 msgid "Memories source added"
 msgstr "မှတ်ဉာဏ် အရင်းအမြစ် ထည့်ပြီးပါပြီ"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "မီနူး"
@@ -2441,10 +2454,20 @@ msgstr "တနင်္လာ"
 msgid "Month"
 msgstr "လ"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "ပိုလုပ်ဆောင်ချက်များ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "နောက်ထပ် ရွေးချယ်စရာများ"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "သို့ ရွှေ့ရန်"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2479,6 +2502,7 @@ msgstr "အသံပိတ်ထား"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2629,10 +2653,6 @@ msgstr "ပို့စ်များ မရှိသေးပါ"
 msgid "No results found"
 msgstr "ရလဒ်မတွေ့ပါ"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "ရလဒ်များ မတွေ့ပါ။"
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "အရင်းအမြစ်များ မရှိ"
@@ -2661,6 +2681,7 @@ msgstr "view များ မရှိ"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2730,16 +2751,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "နံပါတ်"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "ဖွင့်"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ဤနေ့တွင်၊ {0} {1, plural, other {နှစ်}} ကြာမြင့်ခဲ့ပြီ · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ဤပုံအပေါ်"
@@ -2756,7 +2767,6 @@ msgstr "လုပ်ဆောင်ချက်များ ဖွင့်ရ�
 msgid "Open menu"
 msgstr "မီနူးကို ဖွင့်"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "လမ်းညွှန်မှု ကို ဖွင့်"
@@ -2797,6 +2807,11 @@ msgstr "ရွေးချယ်စရာ အမည်"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "ရွေးချယ်စရာများ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "လိမ္မော်"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2847,7 +2862,7 @@ msgid "Person or community"
 msgstr "လူ သို့မဟုတ် အသိုင်းအဝိုင်း"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "ဓာတ်ပုံနှင့် ဗီဒီယိုများ"
 
@@ -2858,6 +2873,11 @@ msgstr "ဖျောက်မည့် စကားစု"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "ပို့စ်ကို ပင်ထိုးမည်"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ပန်းရောင်"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2878,7 +2898,7 @@ msgstr "ကျေးဇူးပြု၍ ထပ်ကြိုးစားပ�
 msgid "Please wait a moment and try again."
 msgstr "ကျေးဇူးပြု၍ ခဏစောင့်ပြီး ထပ်စမ်းကြည့်ပါ။"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "စစ်တမ်း"
@@ -2888,11 +2908,11 @@ msgstr "စစ်တမ်း"
 msgid "Polling every {0}"
 msgstr "{0} တိုင်း စစ်ဆေးနေသည်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "ပို့စ်တင်ရန်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "ပို့စ် အကြောင်းအရာ"
 
@@ -2963,6 +2983,10 @@ msgstr "ကိုယ်ရေးကိုယ်တာ"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "လုပ်ဆောင်နေသည်…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "ညွှန်ကြားချက်ကို ပုံသေသို့ ပြန်ထားပြီးပါပြီ"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -3044,6 +3068,11 @@ msgstr "အသံဖမ်းယူမှု မအောင်မြင်ပ�
 msgid "Recording produced no audio"
 msgstr "အသံဖမ်းယူမှုတွင် အသံမပါရှိပါ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "အနီ"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "ဝင်ရောက်ခြင်း သို့ လမ်းကြောင်းလွှဲနေသည်။"
@@ -3085,6 +3114,7 @@ msgstr "သတိပေးချက်"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3099,14 +3129,7 @@ msgstr "ဖယ်ရှား"
 msgid "Remove {0}"
 msgstr "{0} ဖယ်ရှား"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} စစ်ထုတ်မှု ဖယ်ရှား"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3133,8 +3156,8 @@ msgstr "ဝင်ရောက်ခွင့် ဖယ်ရှားမလာ�
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "ချက်အင် ဖယ်ရှား"
 
@@ -3157,6 +3180,10 @@ msgstr "အရာ ဖယ်ရှား"
 msgid "Remove link"
 msgstr "လင့်ခ် ဖယ်ရှားရန်"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "အဖွဲ့ဝင် ဖယ်ရှား"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3176,8 +3203,8 @@ msgstr "အရင်းအမြစ် ဖယ်ရှားမလား?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "ခရီးသွားလမ်းကြောင်း ဖယ်ရှား"
 
@@ -3213,6 +3240,7 @@ msgstr "ထပ်ခါထပ်ခါ ဖြစ်သည်"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3224,7 +3252,7 @@ msgid "Reply from another network"
 msgstr "အခြားကွန်ရက်မှ ပြန်ကြားရန်"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3275,6 +3303,10 @@ msgstr ""
 msgid "Retry"
 msgstr "ထပ်စမ်းကြည့်ပါ"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "ဖိဒ်များ ပြန်ဖွင့်ကြည့်ရန်"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "ရုပ်သိမ်း"
@@ -3305,13 +3337,10 @@ msgid "RSS access revoked"
 msgstr "RSS အသုံးပြုခွင့် ရုပ်သိမ်းပြီး"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS ဖိဒ်"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL ကို ကလစ်ဘုတ် သို့ ကူးယူပြီးပါပြီ"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3365,12 +3394,10 @@ msgstr "အမှတ်ပေး ပရွန့်"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "ရှာဖွေ"
 
@@ -3442,7 +3469,7 @@ msgid "Select group"
 msgstr "အုပ်စုကို ရွေးပါ"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "တည်နေရာကို ရွေးပါ"
 
@@ -3586,6 +3613,11 @@ msgstr "ထွက်နေသည်..."
 msgid "Single line of text only"
 msgstr "စာသား တစ်ကြောင်းတည်းသာ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "မီးခိုးပြာ"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3664,24 +3696,11 @@ msgstr "ပြန်ဖြေချက် တင်ပြမည်"
 msgid "Subscribe"
 msgstr "စာရင်းသွင်းမည်"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "အပ်ဒိတ်များ ရရှိရန် စာရင်းသွင်းပါ"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "ဤ ဖိဒ် မှ အပ်ဒိတ်များ ရရှိရန် စာရင်းသွင်းပါ"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Subscribe လုပ်ပြီး"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "စာရင်းသွင်းထားသော ဖိဒ်"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3755,6 +3774,11 @@ msgstr "မျှဝေမှုကို ပြန်ရုပ်သိမ်�
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "မည်သည့်ပို့စ်ကိုမဆို နောက်မှကြည့်ရန် ဤနေရာတွင်သိမ်းရန် ၎င်း၏ booklink ကို တို့ပါ။"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "စိမ်းပြာ"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3793,11 +3817,6 @@ msgstr "ကင်မရာကို အသုံးပြုနေပြီး�
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "ကင်မရာ တောင်းဆိုမှုကို မဖြေကြားခဲ့ပါ"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "ဖိဒ်သည် ထိုနေရာတွင် ပို့စ် {0} ခု ထုတ်ဝေခဲ့သည်။ သင် မဖျက်မချင်း ၎င်းတို့ ကျန်ရှိနေမည်။"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3898,13 +3917,6 @@ msgstr "သို့"
 msgid "Toggle section"
 msgstr "အပိုင်း ဖွင့်/ပိတ်ရန်"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "ဘေးတန်း ပြောင်းပါ"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "ကြည့်ရှုရွေးချယ်စရာ ဖွင့်/ပိတ်"
@@ -3913,7 +3925,7 @@ msgstr "ကြည့်ရှုရွေးချယ်စရာ ဖွင့�
 msgid "Toggle watched filter"
 msgstr "ကြည့်ရှုနေသော စစ်ထုတ်မှု ဖွင့်/ပိတ်"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "ကြီးလွန်းသည်"
 
@@ -3935,7 +3947,7 @@ msgstr "အင်္ဂလိပ်ဘာသာသို့ ဘာသာပြ�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "ခရီးသွားနေသည်"
 
@@ -3956,10 +3968,6 @@ msgstr "အင်္ဂါ"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "အမျိုးအစား"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "အမိန့် တစ်ခု ရိုက်ပါ သို့မဟုတ် ရှာပါ"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3983,8 +3991,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "ဝင်ရောက်ခြင်း သို့ လမ်းကြောင်းလွှဲ၍ မရပါ။ ထပ်ကြိုးစားပါ။"
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Feeds ဝန်ဆောင်မှုနှင့် ထပ်တူပြု၍ မရပါ။ Cache ထဲမှ ဒေတာကို ပြသနေသည်။"
+msgid "Unable to sync with the feeds service"
+msgstr "ဖိဒ်ဝန်ဆောင်မှုနှင့် ထပ်တူပြု၍ မရပါ"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4013,9 +4021,10 @@ msgstr "အမေရိကန်ပြည်ထောင်စု"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4125,10 +4134,6 @@ msgstr "ဗီဒီယို ပုံငယ်"
 msgid "Video viewer: {0}"
 msgstr "ဗီဒီယိုကြည့်ရှုစနစ်- {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "ထပ်မံ {remaining} မှတ်ချက်များ ကြည့်ရှုမည်"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4154,6 +4159,11 @@ msgstr "ကြည့်ရှုရုံသာ"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "ဤမှတ်ချက် ဆိုင်သောပုံကို ကြည့်ရန်"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "ခရမ်း"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4183,7 +4193,6 @@ msgid "Watch"
 msgstr "ကြည့်ရှုမည်"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "ကြည့်ရှုထား"
 
@@ -4200,6 +4209,11 @@ msgstr "<0>{0}</0> သို့ အတည်ပြုကုဒ် ပို့�
 msgid "Wednesday"
 msgstr "ဗုဒ္ဓဟူး"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "အဖြူ"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "နှစ်"
@@ -4208,8 +4222,6 @@ msgstr "နှစ်"
 msgid "Yes"
 msgstr "ဟုတ်"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

@@ -27,7 +27,6 @@ function snapshotToPost(s: SavedPostSnapshot): FeedPost {
     feedFingerprint: s.feedFingerprint,
     feedName: s.feedName,
     author: s.author,
-    role: '',
     created: s.created,
     body: s.body,
     bodyHtml: s.bodyHtml,
@@ -36,6 +35,10 @@ function snapshotToPost(s: SavedPostSnapshot): FeedPost {
     attachments: s.attachments,
     reactions: s.reactions ?? createReactionCounts(),
     comments: [],
+    warning: s.warning,
+    sensitive: s.sensitive,
+    visibility: s.visibility,
+    language: s.language,
   }
 }
 

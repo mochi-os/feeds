@@ -52,7 +52,9 @@ vi.mock('@mochi/web', async (importOriginal) => {
 const file = (id: string) =>
   ({ id, name: 'cat.png', size: 10, type: 'image/png' }) as Attachment
 
-const hostile = [file('../delete?x='), file('x/delete'), file('..')]
+// Core keeps an encoded slash inside its segment, so only the dot segments
+// and the empty id cannot be one.
+const hostile = [file('..'), file('.')]
 
 function items(container: HTMLElement) {
   return [...container.querySelectorAll('[data-testid="attachment"]')].map(
@@ -73,7 +75,16 @@ describe('attachmentAddress', () => {
     )
   })
 
-  it.each([['../delete?x='], ['x/delete'], ['..'], ['']])(
+  it('keeps a climb or a slash inside its segment', () => {
+    expect(attachmentAddress('f1', '../delete?x=')).toBe(
+      '/f1/-/attachments/..%2Fdelete%3Fx%3D'
+    )
+    expect(attachmentAddress('f1', 'x/delete', 'medium')).toBe(
+      '/f1/-/attachments/x%2Fdelete/medium'
+    )
+  })
+
+  it.each([['..'], ['.'], ['']])(
     'gives no address for %j',
     (id) => {
       expect(attachmentAddress('f1', id)).toBeUndefined()
@@ -85,7 +96,10 @@ describe('attachmentAddress', () => {
 describe('attachment galleries', () => {
   it('post gallery addresses every variant from the encoded id and leaves out the rest', () => {
     const { container } = render(
-      <PostAttachments attachments={[file('a?b'), ...hostile]} feedId='f1' />
+      <PostAttachments
+        attachments={[file('a?b'), file('x/y'), ...hostile]}
+        feedId='f1'
+      />
     )
     expect(items(container)).toEqual([
       {
@@ -93,6 +107,12 @@ describe('attachment galleries', () => {
         thumbnail: '/f1/-/attachments/a%3Fb/thumbnail',
         preview: '/f1/-/attachments/a%3Fb/preview',
         medium: '/f1/-/attachments/a%3Fb/medium',
+      },
+      {
+        url: '/f1/-/attachments/x%2Fy',
+        thumbnail: '/f1/-/attachments/x%2Fy/thumbnail',
+        preview: '/f1/-/attachments/x%2Fy/preview',
+        medium: '/f1/-/attachments/x%2Fy/medium',
       },
     ])
   })

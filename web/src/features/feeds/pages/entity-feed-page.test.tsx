@@ -14,7 +14,7 @@ import { useFeedsStore } from '@/stores/feeds-store'
 import { prefetchPosts } from '@/hooks/use-infinite-posts'
 import { EntityFeedPage } from './entity-feed-page'
 
-const state = vi.hoisted(() => ({ get: vi.fn() }))
+const state = vi.hoisted(() => ({ get: vi.fn(), last: vi.fn() }))
 
 vi.mock('@/api/feeds', () => ({
   feedsApi: {
@@ -25,8 +25,16 @@ vi.mock('@/api/feeds', () => ({
 // The posts arrive in the page's shape already.
 vi.mock('@/api/adapters', () => ({
   mapPosts: (posts?: unknown[]) => posts ?? [],
-  mapFeedsToSummaries: () => [],
+  mapFeedsToSummaries: (feeds: Feed[]) =>
+    feeds.map((feed) => ({
+      id: feed.id,
+      name: feed.name,
+      fingerprint: feed.fingerprint,
+      unreadPosts: 0,
+      isSubscribed: true,
+    })),
 }))
+vi.mock('@/hooks/use-feeds-storage', () => ({ setLastFeed: state.last }))
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
@@ -106,5 +114,38 @@ describe('feed page', () => {
     expect(await screen.findByText('p1')).toBeTruthy()
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(state.get).toHaveBeenCalledTimes(1)
+  })
+})
+
+function open() {
+  const queries = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={queries}>
+      <I18nProvider i18n={i18n}>
+        <EntityFeedPage feed={feed} />
+      </I18nProvider>
+    </QueryClientProvider>
+  )
+}
+
+describe('the feed a reader opens', () => {
+  beforeEach(() => {
+    state.last.mockReset()
+  })
+
+  it('is remembered, so the app opens on it next time', async () => {
+    open()
+    expect(await screen.findByText('p1')).toBeTruthy()
+    // THE POINT: the index route's redirect reads this; nothing wrote it.
+    expect(state.last).toHaveBeenCalledWith('fp')
+  })
+
+  it('is not remembered for a visitor who is not signed in', async () => {
+    useAuthStore.setState({ isAuthenticated: false })
+    open()
+    expect(await screen.findByText('p1')).toBeTruthy()
+    expect(state.last).not.toHaveBeenCalled()
   })
 })

@@ -51,6 +51,7 @@ msgstr "(మీరు)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[సెట్ చేయలేదు]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# వ్యక్తి} other {# వ్యక్తు
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# ఫలితం} other {# ఫలితాలు}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# ఫలితం} other {# ఫలితాలు}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# ఎంచుకోబడింది} other {# ఎంచుకోబడ్డాయి}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {ఈరోజు # సంవత్సరం క్రితం} other {ఈరోజు # సంవత్సరాల క్రితం}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,23 +115,35 @@ msgstr "{0, plural, one {+# లోపలిది} other {+# లోపలివ�
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {ఇప్పటివరకు # మూలం జోడించబడింది; మిగిలినవి తర్వాత వస్తాయి} other {ఇప్పటివరకు # మూలాలు జోడించబడ్డాయి; మిగిలినవి తర్వాత వస్తాయి}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# మూలం జోడించబడింది} other {# మూలాలు జోడించబడ్డాయి}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} రోజులు"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# కాపీ తొలగించబడింది} other {# కాపీలు తొలగించబడ్డాయి}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} గంటలు"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {ఇప్పటివరకు # పోస్ట్ దిగుమతి చేయబడింది; మిగిలినవి తర్వాత వస్తాయి} other {ఇప్పటివరకు # పోస్ట్‌లు దిగుమతి చేయబడ్డాయి; మిగిలినవి తర్వాత వస్తాయి}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} నిమిషాలు"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# పోస్ట్ దిగుమతి చేయబడింది} other {# పోస్ట్‌లు దిగుమతి చేయబడ్డాయి}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {ఫీడ్ అక్కడ # పోస్ట్‌ను ప్రచురించింది. మీరు దాన్ని తొలగించే వరకు అది అలాగే ఉంటుంది.} other {ఫీడ్ అక్కడ # పోస్ట్‌లను ప్రచురించింది. మీరు వాటిని తొలగించే వరకు అవి అలాగే ఉంటాయి.}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +176,16 @@ msgstr "{count, plural, one {#ని} other {#ని}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#వా} other {#వా}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# కొత్త పోస్ట్ తీసుకురాబడింది} other {# కొత్త పోస్ట్‌లు తీసుకురాబడ్డాయి}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {సోర్స్ జోడించబడింది (# పోస్ట్ ఇంపోర్ట్ చేయబడింది)} other {సోర్స్ జోడించబడింది (# పోస్ట్‌లు ఇంపోర్ట్ చేయబడ్డాయి)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# రోజు} other {# రోజులు}}"
 
@@ -172,21 +194,17 @@ msgstr "{d, plural, one {# రోజు} other {# రోజులు}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} నుండి {to} వరకు"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} పేరు"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "{from} నుండి {to} వరకు"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# గంట} other {# గంటలు}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# నిమిషం} other {# నిమిషాలు}}"
 
@@ -198,7 +216,11 @@ msgstr "{opponentName} డ్రా అందించారు"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {ఈ పోస్ట్‌పై మరో # వ్యాఖ్యను చూపించు} other {ఈ పోస్ట్‌పై మరో # వ్యాఖ్యలను చూపించు}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {మరో # వ్యాఖ్యను చూడండి} other {మరో # వ్యాఖ్యలను చూడండి}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# సెకను} other {# సెకన్లు}}"
 
@@ -366,7 +388,7 @@ msgid "Add field"
 msgstr "ఫీల్డ్‌ను జోడించండి"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "ఫైల్‌లను జోడించండి"
 
@@ -423,13 +445,6 @@ msgstr "ప్రస్తుత నోటిఫికేషన్‌లకు �
 msgid "Add view"
 msgstr "వీక్షణను జోడించండి"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "ఇప్పటివరకు {0} మూలాలు జోడించబడ్డాయి; మిగిలినవి తర్వాత వస్తాయి"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "ఏకీభవిస్తాను"
@@ -474,7 +489,6 @@ msgstr "అన్ని వ్యాఖ్యలు"
 msgid "All day"
 msgstr "రోజంతా"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "అన్ని ఫీడ్‌లు"
@@ -487,10 +501,6 @@ msgstr "అన్నీ చదివినట్లుగా గుర్తి�
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "అనుమతించండి"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "{entityLabel} కోసం వెతకడానికి ఎవరినైనా అనుమతించు"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -506,13 +516,18 @@ msgstr "వీటి ద్వారా క్రమబద్ధీకరణన�
 msgid "Also delete posts imported from this source"
 msgstr "ఈ మూలం నుండి దిగుమతి చేయబడిన పోస్ట్‌లను కూడా తొలగించండి"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "ఇక్కడ కూడా ప్రచురించు"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "ఆశ్చర్యపోయాను"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "అంబర్"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -588,7 +603,7 @@ msgstr "ఆరోహణ"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0} వద్ద"
 
@@ -682,6 +697,11 @@ msgstr "బ్యానర్ నవీకరించబడింది"
 msgid "Binary file not shown"
 msgstr "బైనరీ ఫైల్ చూపబడలేదు"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "నలుపు"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -697,13 +717,16 @@ msgid "Block {author}?"
 msgstr "{author}ను బ్లాక్ చేయాలా?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name}ని బ్లాక్ చేయండి"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "{name}ని బ్లాక్ చేయాలా?"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "సభ్యుడిని బ్లాక్ చేయండి"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -724,6 +747,11 @@ msgstr "నమ్మదగని లింక్‌కి నావిగేష�
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "నిరోధిస్తుంది"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "నీలం"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -793,7 +821,7 @@ msgstr "కెమెరా అందుబాటులో లేదు"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -851,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "మార్చిన పునరావృత్తి"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "చెక్ ఇన్"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "చెక్-ఇన్"
 
@@ -889,9 +917,15 @@ msgstr "ఖాతాను ఎంచుకోండి"
 msgid "Choose language"
 msgstr "భాషను ఎంచుకోండి"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "తరగతి"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -900,7 +934,6 @@ msgstr "భాషను ఎంచుకోండి"
 msgid "Clear"
 msgstr "క్లియర్ చేయండి"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -930,13 +963,9 @@ msgstr "మూసివేయండి"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "నావిగేషన్‌ను మూసివేయండి"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "ప్యానెల్‌ను మూసివేయండి"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1074,10 +1103,6 @@ msgstr "కంటెంట్ సవరించబడలేదు"
 msgid "Content warning"
 msgstr "కంటెంట్ హెచ్చరిక"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "సందర్భోచిత సమాచారం మరియు వివరాలు."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1202,16 +1227,13 @@ msgstr "ఆ ఖాతాతో ధృవీకరించడం సాధ్య
 msgid "Create"
 msgstr "సృష్టించండి"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} సృష్టించు"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "కొత్త ఫీడ్‌ను సృష్టించండి"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "ఫీడ్‌ను సృష్టించండి"
@@ -1247,14 +1269,15 @@ msgstr "విశ్వసనీయత"
 msgid "Credibility prompt"
 msgstr "విశ్వసనీయత ప్రాంప్ట్"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "ప్రస్తుత స్థానం"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "అనుకూల"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "సయాన్"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1380,11 +1403,6 @@ msgstr "పాత సర్వర్‌లో మీ ఖాతాను తొ�
 msgid "Deleted"
 msgstr "తొలగించబడింది"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} కాపీలు తొలగించబడ్డాయి"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} తొలగించబడింది"
@@ -1400,10 +1418,6 @@ msgstr "అవరోహణ"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "వివరణ"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "వివరాల ప్యానెల్"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1480,6 +1494,10 @@ msgstr "డౌన్‌లోడ్ చేయండి"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "డౌన్‌లోడ్ విఫలమైంది"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "నకలు చేసినది"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1603,18 +1621,16 @@ msgid "Failed to add account"
 msgstr "ఖాతాను జోడించడంలో విఫలమైంది"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "వ్యాఖ్యను జోడించడంలో విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి."
+msgid "Failed to add comment"
+msgstr "వ్యాఖ్యను జోడించడంలో విఫలమైంది"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "మెమొరీస్ మూలాన్ని జోడించడంలో విఫలమైంది"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "ప్రత్యుత్తరాన్ని జోడించడంలో విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి."
+msgid "Failed to add reply"
+msgstr "ప్రత్యుత్తరాన్ని జోడించడంలో విఫలమైంది"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1655,7 +1671,12 @@ msgstr "కాపీ చేయడంలో విఫలమైంది"
 msgid "Failed to create feed"
 msgstr "ఫీడ్‌ను సృష్టించడంలో విఫలమైంది"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "అంశాన్ని సృష్టించడంలో విఫలమైంది"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "లింక్‌ను సృష్టించడంలో విఫలమైంది"
@@ -1850,10 +1871,6 @@ msgstr "పోస్ట్‌ను సేవ్ చేయడం విఫలమ
 msgid "Failed to save prompt"
 msgstr "ప్రాంప్ట్‌ను సేవ్ చేయడంలో విఫలమైంది"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "ప్రతిస్పందనను సేవ్ చేయడంలో విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1910,9 +1927,8 @@ msgstr "వ్యాఖ్యను నవీకరించడంలో వి�
 msgid "Failed to update credibility"
 msgstr "విశ్వసనీయతను నవీకరించడంలో విఫలమైంది"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "ప్రతిస్పందనను నవీకరించడంలో విఫలమైంది"
 
@@ -1928,14 +1944,8 @@ msgstr "పర్యవేక్షణ నవీకరించడంలో వ�
 msgid "Failed to upload attachment"
 msgstr "జోడింపును అప్‌లోడ్ చేయడంలో విఫలమైంది"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "ఫీడ్"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,15 +1997,11 @@ msgstr "ఫీడ్ అందుబాటులో లేదు"
 msgid "Feeds"
 msgstr "ఫీడ్‌లు"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} కొత్త పోస్ట్‌లు తీసుకురాబడ్డాయి"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "ఫైళ్లు"
 
@@ -2103,6 +2109,11 @@ msgstr "థీమ్ నుండి"
 msgid "Go back"
 msgstr "వెనక్కి వెళ్ళండి"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "ఆకుపచ్చ"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "గ్రూప్"
@@ -2121,6 +2132,10 @@ msgstr "సమూహం: {0}"
 msgid "Hashtag"
 msgstr "హ్యాష్‌ట్యాగ్"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "హెక్స్ కోడ్"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "పోస్ట్‌ను దాచండి"
@@ -2137,7 +2152,6 @@ msgstr "చరిత్ర"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "హోమ్"
 
@@ -2146,6 +2160,8 @@ msgid "Hot"
 msgstr "హాట్"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ఐడీ"
 
@@ -2178,21 +2194,11 @@ msgstr "ఫైల్ నుండి అనుసరిస్తున్న ఖ
 msgid "Import posts"
 msgstr "పోస్ట్‌లను దిగుమతి చేయండి"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} దిగుమతి చేయబడ్డాయి"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "ఇప్పటివరకు {0} దిగుమతి చేయబడ్డాయి; మిగిలినవి తర్వాత వస్తాయి"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "అనుసరిస్తున్న {0} ఖాతాలను దిగుమతి చేస్తోంది; ఇప్పటివరకు {1} జోడించబడ్డాయి"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "అనుసరిస్తున్న {0, plural, one {# ఖాతాను} other {# ఖాతాలను}} దిగుమతి చేస్తోంది; ఇప్పటివరకు {1, plural, one {# జోడించబడింది} other {# జోడించబడ్డాయి}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2287,6 +2293,10 @@ msgstr "వ్యాఖ్యను రాయండి"
 msgid "Leave empty to disable."
 msgstr "నిలిపివేయడానికి ఖాళీగా ఉంచండి."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "అక్షరాలు, సంఖ్యలు, హైఫన్‌లు, అండర్‌స్కోర్‌లు మాత్రమే"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "అక్షరాలు, సంఖ్యలు, ఖాళీలు, హైఫన్‌లు, స్లాష్‌లు మాత్రమే"
@@ -2300,6 +2310,8 @@ msgid "Like"
 msgstr "ఇష్టం"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "లింక్‌లు"
@@ -2371,7 +2383,7 @@ msgstr "అన్నింటినీ చదివినట్లు గుర�
 msgid "Mark all read"
 msgstr "అన్నీ చదివినట్లు గుర్తించండి"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown సపోర్ట్ చేయబడుతుంది"
 
@@ -2400,6 +2412,7 @@ msgstr "జ్ఞాపకాలు"
 msgid "Memories source added"
 msgstr "మెమొరీస్ సోర్స్ జోడించబడింది"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "మెనూ"
@@ -2441,10 +2454,20 @@ msgstr "సోమవారం"
 msgid "Month"
 msgstr "నెల"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "మరిన్ని చర్యలు"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "మరిన్ని ఎంపికలు"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "దీనికి తరలించు"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2479,6 +2502,7 @@ msgstr "మ్యూట్ చేయబడింది"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2629,10 +2653,6 @@ msgstr "ఇంకా పోస్ట్‌లు లేవు"
 msgid "No results found"
 msgstr "ఫలితాలు కనుగొనబడలేదు"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "ఫలితాలు ఏవీ కనుగొనబడలేదు."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "సోర్స్‌లు లేవు"
@@ -2661,6 +2681,7 @@ msgstr "వ్యూస్ లేవు"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2730,16 +2751,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "సంఖ్య"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "ఆన్"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "ఈ రోజున, {0} {1, plural, one {సంవత్సరం} other {సంవత్సరాల}} క్రితం · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "ఈ చిత్రంపై"
@@ -2756,7 +2767,6 @@ msgstr "చర్యలను తెరవండి"
 msgid "Open menu"
 msgstr "మెనుని ఓపెన్ చేయండి"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "నావిగేషన్‌ను ఓపెన్ చేయండి"
@@ -2797,6 +2807,11 @@ msgstr "ఆప్షన్ పేరు"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "ఆప్షన్‌లు"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "నారింజ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2847,7 +2862,7 @@ msgid "Person or community"
 msgstr "వ్యక్తి లేదా సంఘం"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "ఫోటోలు మరియు వీడియోలు"
 
@@ -2858,6 +2873,11 @@ msgstr "దాచాల్సిన పదబంధం"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "పోస్ట్‌ను పిన్ చేయండి"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "గులాబీ"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2878,7 +2898,7 @@ msgstr "దయచేసి మళ్లీ ప్రయత్నించండ�
 msgid "Please wait a moment and try again."
 msgstr "కాసేపు వేచి ఉండి, మళ్లీ ప్రయత్నించండి."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "పోల్"
@@ -2888,11 +2908,11 @@ msgstr "పోల్"
 msgid "Polling every {0}"
 msgstr "ప్రతి {0}కు పోలింగ్"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "పోస్ట్ చేయండి"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "పోస్ట్ కంటెంట్"
 
@@ -2963,6 +2983,10 @@ msgstr "గోప్యత"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "ప్రాసెస్ అవుతోంది…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "ప్రాంప్ట్ డిఫాల్ట్‌కు రీసెట్ చేయబడింది"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -3044,6 +3068,11 @@ msgstr "రికార్డింగ్ విఫలమైంది. దయచ
 msgid "Recording produced no audio"
 msgstr "రికార్డింగ్‌లో శబ్దం లేదు"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "ఎరుపు"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "లాగిన్‌కు రీడైరెక్ట్ చేస్తోంది."
@@ -3085,6 +3114,7 @@ msgstr "రిమైండర్"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3099,14 +3129,7 @@ msgstr "తొలగించండి"
 msgid "Remove {0}"
 msgstr "{0}ని తొలగించండి"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} ఫిల్టర్‌ను తొలగించండి"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3133,8 +3156,8 @@ msgstr "యాక్సెస్‌ను తొలగించాలా?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "చెక్-ఇన్‌ను తొలగించండి"
 
@@ -3157,6 +3180,10 @@ msgstr "ఐటెంను తొలగించండి"
 msgid "Remove link"
 msgstr "లింక్‌ను తీసివేయి"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "సభ్యుడిని తొలగించండి"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3176,8 +3203,8 @@ msgstr "సోర్స్‌ను తొలగించాలా?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "ట్రావెల్ రూట్‌ను తొలగించండి"
 
@@ -3213,6 +3240,7 @@ msgstr "పునరావృతమవుతుంది"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3224,7 +3252,7 @@ msgid "Reply from another network"
 msgstr "మరో నెట్‌వర్క్ నుండి బదులివ్వండి"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3275,6 +3303,10 @@ msgstr ""
 msgid "Retry"
 msgstr "మళ్లీ ప్రయత్నించండి"
 
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "ఫీడ్‌లను లోడ్ చేయడానికి మళ్లీ ప్రయత్నించండి"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
 msgstr "ఉపసంహరించండి"
@@ -3305,13 +3337,10 @@ msgid "RSS access revoked"
 msgstr "RSS యాక్సెస్ ఉపసంహరించబడింది"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS ఫీడ్"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3365,12 +3394,10 @@ msgstr "స్కోర్ ప్రాంప్ట్"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "శోధన"
 
@@ -3442,7 +3469,7 @@ msgid "Select group"
 msgstr "గ్రూప్‌ను ఎంచుకోండి"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "స్థానాన్ని ఎంచుకోండి"
 
@@ -3586,6 +3613,11 @@ msgstr "సైన్ అవుట్ అవుతోంది..."
 msgid "Single line of text only"
 msgstr "ఒకే లైన్ టెక్స్ట్ మాత్రమే"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "స్లేట్"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3664,24 +3696,11 @@ msgstr "ప్రత్యుత్తరాన్ని సమర్పిం�
 msgid "Subscribe"
 msgstr "చందా చేరండి"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "నవీకరణలను పొందడానికి సబ్‌స్క్రైబ్ చేయండి"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "ఈ ఫీడ్ నుండి నవీకరణలను పొందడానికి సబ్‌స్క్రైబ్ చేయండి"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "చందా చేరారు"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "సబ్‌స్క్రైబ్ చేసిన ఫీడ్"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3755,6 +3774,11 @@ msgstr "బూస్ట్‌ను వెనక్కి తీసుకోం�
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "ఏదైనా పోస్ట్‌ను ఇక్కడ తర్వాత కోసం సేవ్ చేయడానికి దాని బుక్‌మార్క్‌ను ట్యాప్ చేయండి."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "టీల్"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3793,11 +3817,6 @@ msgstr "కెమెరా ఇప్పటికే వాడుకలో ఉం
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "కెమెరా అభ్యర్థనకు స్పందన లేదు"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "ఫీడ్ అక్కడ {0} పోస్ట్‌లను ప్రచురించింది. మీరు వాటిని తొలగించే వరకు అవి అలాగే ఉంటాయి."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3898,13 +3917,6 @@ msgstr "కు"
 msgid "Toggle section"
 msgstr "విభాగాన్ని మార్చు"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "సైడ్‌బార్‌ను టోగుల్ చేయండి"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "వీక్షణ ఎంపికలను టోగుల్ చేయి"
@@ -3913,7 +3925,7 @@ msgstr "వీక్షణ ఎంపికలను టోగుల్ చేయ
 msgid "Toggle watched filter"
 msgstr "వాచ్ చేసిన ఫిల్టర్‌ను టోగుల్ చేయండి"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "చాలా పెద్దది"
 
@@ -3935,7 +3947,7 @@ msgstr "ఇంగ్లీషుకు అనువదించండి మర�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "ప్రయాణిస్తోంది"
 
@@ -3956,10 +3968,6 @@ msgstr "మంగళవారం"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "రకం"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "ఒక కమాండ్‌ను టైప్ చేయండి లేదా శోధించండి"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3983,8 +3991,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "లాగిన్‌కు రీడైరెక్ట్ చేయలేకపోయింది. దయచేసి మళ్ళీ ప్రయత్నించండి."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "ఫీడ్‌ల సేవతో సమకాలీకరించడం సాధ్యం కాదు. క్యాష్ చేసిన డేటాను చూపుతోంది."
+msgid "Unable to sync with the feeds service"
+msgstr "ఫీడ్‌ల సేవతో సమకాలీకరించడం సాధ్యం కాదు"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4013,9 +4021,10 @@ msgstr "యునైటెడ్ స్టేట్స్"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4125,10 +4134,6 @@ msgstr "వీడియో థంబ్‌నెయిల్"
 msgid "Video viewer: {0}"
 msgstr "వీడియో వీక్షకం: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "మరో {remaining} వ్యాఖ్యలను చూడండి"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4154,6 +4159,11 @@ msgstr "వీక్షణ మాత్రమే"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "ఈ వ్యాఖ్య ఏ చిత్రం గురించో దాన్ని చూడండి"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "ఊదా"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4183,7 +4193,6 @@ msgid "Watch"
 msgstr "చూడండి"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "వాచ్ చేయబడింది"
 
@@ -4200,6 +4209,11 @@ msgstr "మేము <0>{0}</0> కు ధృవీకరణ కోడ్‌న�
 msgid "Wednesday"
 msgstr "బుధవారం"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "తెలుపు"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "సంవత్సరం"
@@ -4208,8 +4222,6 @@ msgstr "సంవత్సరం"
 msgid "Yes"
 msgstr "అవును"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

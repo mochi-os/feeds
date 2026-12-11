@@ -55,7 +55,7 @@ export function FeedBanner({ bannerHtml, feedId }: FeedBannerProps) {
           <button
             type='button'
             onClick={handleDismiss}
-            className='text-muted-foreground hover:text-foreground absolute top-2 right-2 rounded-sm p-1'
+            className='text-muted-foreground hover:text-foreground absolute end-2 top-2 rounded-sm p-1'
             aria-label={t`Dismiss banner`}
           >
             <X className='size-3.5' />

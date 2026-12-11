@@ -278,6 +278,68 @@ describe('Publishing section', () => {
     expect(state.success).toHaveBeenCalledWith('Deleted 3 copies')
   })
 
+  // Each count is a plural of its own, so one copy, post or source reads in
+  // the singular.
+  it('says one copy deleted in the singular', async () => {
+    state.setPublish.mockResolvedValue({ publish: [], kept: { m1: 1 } })
+    state.forgetCopies.mockResolvedValue({ deleted: 1 })
+    show()
+    await screen.findByText('@alice@mastodon.social')
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('switch')[0])
+    })
+    expect(
+      await screen.findByText(
+        'The feed published 1 post there. It stays unless you delete it.'
+      )
+    ).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete copies' }))
+    })
+    await waitFor(() =>
+      expect(state.success).toHaveBeenCalledWith('Deleted 1 copy')
+    )
+  })
+
+  it.each([
+    [{ imported: 1, more: true }, 'Imported 1 post so far; the rest follow'],
+    [{ imported: 1, more: false }, 'Imported 1 post'],
+    [{ imported: 5, more: false }, 'Imported 5 posts'],
+  ])('says how many posts an import brought: %o', async (answer, said) => {
+    state.importAccount.mockResolvedValue(answer)
+    const user = userEvent.setup()
+    show()
+    await screen.findByText('@alice@mastodon.social')
+    await user.click(
+      screen.getAllByRole('button', { name: 'Account actions' })[0]
+    )
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Import posts' })
+    )
+    await waitFor(() =>
+      expect(state.success).toHaveBeenCalledWith(said, { id: 'progress' })
+    )
+  })
+
+  it('says one source added so far in the singular', async () => {
+    state.importAccount.mockResolvedValue({ imported: 1, more: true })
+    const user = userEvent.setup()
+    show()
+    await screen.findByText('@alice@mastodon.social')
+    await user.click(
+      screen.getAllByRole('button', { name: 'Account actions' })[0]
+    )
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Import follows as sources' })
+    )
+    await waitFor(() =>
+      expect(state.success).toHaveBeenCalledWith(
+        'Added 1 source so far; the rest follow',
+        { id: 'progress' }
+      )
+    )
+  })
+
   it('imports an account’s follows as sources', async () => {
     state.importAccount.mockResolvedValue({ imported: 4, more: false })
     const user = userEvent.setup()

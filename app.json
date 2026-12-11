@@ -4,14 +4,16 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 {
-	"version": "8.5",
+	"version": "8.7",
 	"label": "app.name",
 	"classes": ["feed"],
+	"domains": ["feed"],
 	"paths": ["feeds"],
 	"services": ["feeds"],
 	"functions": {
 		"list": {"function": "function_list", "permission": "feeds/read"},
 		"create": {"function": "function_create", "permission": "feeds/write"},
+		"delete": {"function": "function_delete", "permission": "feeds/write"},
 		// An object a feed published as a hosted fediverse account, asked for
 		// by core's ActivityPub engine when another server fetches it.
 		"activitypub/object": {"function": "function_activitypub_object"},
@@ -55,10 +57,10 @@
 
 	"architecture": {"engine": "starlark", "version": 4},
 	"execute": ["lib/attachments.star", "lib/assets.star", "lib/recommendations.star", "feeds.star", "accounts.star", "mastodon.star"],
-	"require": {"version": {"minimum": "2.0.19"}},
+	"require": {"version": {"minimum": "2.0.26"}},
 
 	"database": {
-		"schema": 25,
+		"schema": 39,
 		"file": "feeds.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"}
@@ -77,6 +79,9 @@
 		"assets": {"files": "web/dist/assets", "public": true},
 		"images": {"files": "web/dist/images", "public": true},
 
+		"-/information": {"function": "action_info_class", "read": true},
+		// The old name, kept for one release of the Android client, which still
+		// asks for it.
 		"-/info": {"function": "action_info_class", "read": true},
 		"-/posts": {"function": "action_view", "read": true},
 		"-/sort/set": {"function": "action_sort_set_default"},
@@ -92,12 +97,15 @@
 		"-/notifications/clear": {"function": "action_notifications_clear_class"},
 		"-/saved/list": {"function": "action_saved_list"},
 		"-/saved/add": {"function": "action_saved_add"},
+		"-/saved/refresh": {"function": "action_saved_refresh"},
 		"-/saved/remove": {"function": "action_saved_remove"},
 		"-/saved/clear": {"function": "action_saved_clear"},
 		":feed": {"file": "web/dist/index.html", "public": true, "opengraph": "opengraph_feed"},
 		":feed/-/subscribe": {"function": "action_subscribe"},
 		":feed/-/unsubscribe": {"function": "action_unsubscribe"},
 		":feed/-/share": {"function": "action_share"},
+		":feed/-/information": {"function": "action_info_entity", "public": true, "read": true},
+		// The old name, kept for one release of the Android client.
 		":feed/-/info": {"function": "action_info_entity", "public": true, "read": true},
 		":feed/-/posts": {"function": "action_view", "public": true, "read": true},
 		":feed/-/post/create": {"function": "action_post_create"},
@@ -145,7 +153,7 @@
 		":feed/-/generator/set": {"function": "action_generator_set"},
 		":feed/-/import": {"function": "action_import"},
 		":feed/-/backups": {"function": "action_backups", "read": true},
-		":feed/-/backups/file": {"function": "action_backup_file", "read": true},
+		":feed/-/backups/file": {"function": "action_backup_file", "read": true}, // asset-ok: a download the client fetches with its app token
 		":feed/-/attachments/:id": {"function": "action_attachment", "public": true, "asset": true},
 		":feed/-/attachments/:id/thumbnail": {"function": "action_attachment_thumbnail", "public": true, "asset": true},
 		":feed/-/attachments/:id/preview": {"function": "action_attachment_preview", "public": true, "asset": true},
@@ -162,7 +170,7 @@
 		":feed/-/sort/set": {"function": "action_sort_set_feed"},
 
 		":feed/-/:post": {"file": "web/dist/index.html", "function": "action_view", "public": true, "opengraph": "opengraph_feed", "read": true},
-		":feed/-/:post/image": {"function": "action_post_image", "public": true, "asset": true},
+		":feed/-/:post/image": {"function": "action_post_image", "public": true, "read": true},
 		":feed/-/:post/edit": {"function": "action_post_edit"},
 		":feed/-/:post/delete": {"function": "action_post_delete"},
 		":feed/-/:post/react": {"function": "action_post_react"},
@@ -203,6 +211,8 @@
 		"comment/create": {"function": "event_comment_create"},
 		"comment/edit": {"function": "event_comment_edit"},
 		"comment/edit/submit": {"function": "event_comment_edit_submit"},
+		"comment/copies": {"function": "event_comment_copies"},
+		"comment/move": {"function": "event_comment_move"},
 		"comment/delete": {"function": "event_comment_delete"},
 		"comment/delete/submit": {"function": "event_comment_delete_submit"},
 		"comment/react": {"function": "event_comment_reaction"},
@@ -213,6 +223,7 @@
 		"tag/add/submit": {"function": "event_tag_add_submit"},
 		"tag/remove": {"function": "event_tag_remove"},
 		"tag/remove/submit": {"function": "event_tag_remove_submit"},
+		"tag/refused": {"function": "event_tag_refused"},
 		"deleted": {"function": "event_deleted"},
 		"post/create": {"function": "event_post_create"},
 		"post/edit": {"function": "event_post_edit"},
@@ -234,6 +245,7 @@
 		"view": {"function": "event_view"},
 		"attachment/fetch": {"function": "event_attachment_fetch"},
 		"access/granted": {"function": "event_access_granted"},
+		"access/relayed": {"function": "event_access_relayed"},
 		"mention/notify": {"function": "event_mention_notify"}
 	}
 }

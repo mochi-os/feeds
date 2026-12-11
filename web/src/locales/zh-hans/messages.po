@@ -24,15 +24,15 @@ msgstr "（包括你）"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(edited)"
-msgstr "(已编辑)"
+msgstr "（已编辑）"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "(expand)"
-msgstr "(展开)"
+msgstr "（展开）"
 
 #: src/features/feeds/components/comment-thread.tsx
 msgid "(expanded)"
-msgstr "(已展开)"
+msgstr "（已展开）"
 
 #. placeholder {0}: file.oldPath
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -46,8 +46,9 @@ msgstr "（无标题）"
 
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "(you)"
-msgstr "(你)"
+msgstr "（你）"
 
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# 人} other {# 人}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# 个结果} other {# 个结果}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# 个结果} other {# 个结果}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {已选 #} other {已选 #}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, other {# 年前的今天}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,23 +115,35 @@ msgstr "{0, plural, other {+# 个嵌套}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, other {已添加 # 个来源，其余稍后添加}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {已添加 # 个来源} other {已添加 # 个来源}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} 天"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, other {已删除 # 个副本}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} 小时"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, other {已导入 # 条帖子，其余稍后导入}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} 分钟"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, other {已导入 # 条帖子}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, other {此信息流已在那里发布 # 条帖子。除非你删除，否则帖子会一直保留。}}"
 
 #. placeholder {0}: selectedFeed.name
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -158,12 +176,16 @@ msgstr "{count, plural, one {#分钟} other {#分钟}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#周} other {#周}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, other {已获取 # 条新帖子}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
-msgstr "{count, plural, other {已添加来源(导入 # 个帖子)}}"
+msgstr "{count, plural, other {已添加来源（导入 # 个帖子）}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, other {# 天}}"
 
@@ -172,21 +194,17 @@ msgstr "{d, plural, other {# 天}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day} {from} 至 {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}名称"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "{from} 至 {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {# 小时}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {# 分钟}}"
 
@@ -198,7 +216,11 @@ msgstr "{opponentName} 提议和棋"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {显示此帖子的另 # 条评论} other {显示此帖子的另 # 条评论}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, other {查看其他 # 条评论}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, other {# 秒}}"
 
@@ -245,7 +267,7 @@ msgstr "已有录音正在进行。"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
-msgstr "绝对(日期和时间)"
+msgstr "绝对（日期和时间）"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Accept"
@@ -366,7 +388,7 @@ msgid "Add field"
 msgstr "添加字段"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "添加文件"
 
@@ -423,13 +445,6 @@ msgstr "添加到现有通知"
 msgid "Add view"
 msgstr "添加视图"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "已添加 {0} 个来源，其余稍后添加"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "同意"
@@ -474,7 +489,6 @@ msgstr "全部评论"
 msgid "All day"
 msgstr "全天"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "所有订阅源"
@@ -487,10 +501,6 @@ msgstr "已全部标为已读"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "允许"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "允许任何人搜索{entityLabel}"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -506,13 +516,18 @@ msgstr "允许排序方式"
 msgid "Also delete posts imported from this source"
 msgstr "同时删除从该来源导入的帖子"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "同时发布到"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "惊讶"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "琥珀色"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -547,39 +562,39 @@ msgstr "订阅此源的一切都将停止接收。之后你可以复制新的网
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 msgid "Are you sure you want to delete \"{0}\"?"
-msgstr "确定要删除 \"{0}\" 吗?"
+msgstr "确定要删除 \"{0}\" 吗？"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Are you sure you want to delete \"{title}\"? This action cannot be undone."
-msgstr "确定要删除 \"{title}\" 吗?此操作无法撤销。"
+msgstr "确定要删除 \"{title}\" 吗？此操作无法撤销。"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Are you sure you want to delete the \"{name}\" column? This cannot be undone."
-msgstr "确定要删除列 \"{name}\" 吗?此操作无法撤销。"
+msgstr "确定要删除列 \"{name}\" 吗？此操作无法撤销。"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Are you sure you want to delete this comment? This will also delete all replies."
-msgstr "确定要删除此评论吗?这将同时删除所有回复。"
+msgstr "确定要删除此评论吗？这将同时删除所有回复。"
 
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Are you sure you want to delete this comment? This will also delete all replies. This action cannot be undone."
-msgstr "确定要删除此评论吗?这将同时删除所有回复。此操作无法撤销。"
+msgstr "确定要删除此评论吗？这将同时删除所有回复。此操作无法撤销。"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Are you sure you want to delete this post? This will also delete all comments on this post. This action cannot be undone."
-msgstr "确定要删除此帖子吗?这将同时删除该帖子的所有评论。此操作无法撤销。"
+msgstr "确定要删除此帖子吗？这将同时删除该帖子的所有评论。此操作无法撤销。"
 
 #: ../../../lib/web/src/components/sign-out-dialog.tsx
 msgid "Are you sure you want to log out? You will need to log in again to access your account."
-msgstr "确定要退出登录吗?你需要重新登录才能访问账户。"
+msgstr "确定要退出登录吗？你需要重新登录才能访问账户。"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Are you sure you want to resign?"
-msgstr "确定要认输吗?"
+msgstr "确定要认输吗？"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Are you sure you want to resign? {opponentName} will win the game."
-msgstr "确定要认输吗?{opponentName} 将赢得比赛。"
+msgstr "确定要认输吗？{opponentName} 将赢得比赛。"
 
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Ascending"
@@ -588,7 +603,7 @@ msgstr "升序"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "在 {0}"
 
@@ -682,6 +697,11 @@ msgstr "已更新横幅"
 msgid "Binary file not shown"
 msgstr "未显示二进制文件"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "黑色"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -697,13 +717,16 @@ msgid "Block {author}?"
 msgstr "屏蔽 {author}？"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "屏蔽{name}"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block {name}?"
 msgstr "屏蔽{name}？"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "屏蔽成员"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
@@ -724,6 +747,11 @@ msgstr "已阻止跳转到不可信链接"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "阻止"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "蓝色"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -793,7 +821,7 @@ msgstr "相机不可用"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -851,12 +879,12 @@ msgid "Changed occurrence"
 msgstr "已修改的重复项"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "签到"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "签到"
 
@@ -889,9 +917,15 @@ msgstr "选择账户"
 msgid "Choose language"
 msgstr "选择语言"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "类"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -900,7 +934,6 @@ msgstr "选择语言"
 msgid "Clear"
 msgstr "清除"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -930,13 +963,9 @@ msgstr "关闭"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "关闭导航"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "关闭面板"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1030,7 +1059,7 @@ msgstr "评论"
 #. placeholder {0}: data.comments.count || 0
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Comments ({0})"
-msgstr "评论 ({0})"
+msgstr "评论（{0}）"
 
 #: src/features/feeds/components/lookup-result.tsx
 msgid "Community"
@@ -1073,10 +1102,6 @@ msgstr "内容未修改"
 #: src/features/feeds/components/post-features.tsx
 msgid "Content warning"
 msgstr "内容警告"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "上下文信息和详情。"
 
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
@@ -1202,16 +1227,13 @@ msgstr "无法使用该账户进行验证。请重试。"
 msgid "Create"
 msgstr "创建"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "创建{entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
 #: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "创建新的订阅源"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "创建订阅源"
@@ -1247,14 +1269,15 @@ msgstr "可信度"
 msgid "Credibility prompt"
 msgstr "可信度提示"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "当前位置"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "自定义"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "青色"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1332,7 +1355,7 @@ msgstr "删除订阅源"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Delete feed?"
-msgstr "删除订阅源吗?"
+msgstr "删除订阅源吗？"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
@@ -1380,11 +1403,6 @@ msgstr "删除旧服务器上的账户"
 msgid "Deleted"
 msgstr "已删除"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "已删除 {0} 个副本"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "已删除{field}"
@@ -1400,10 +1418,6 @@ msgstr "降序"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "描述"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "详情面板"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1434,7 +1448,7 @@ msgstr "放弃"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Discard draft?"
-msgstr "放弃草稿?"
+msgstr "放弃草稿？"
 
 #: ../../../lib/web/src/lib/chat-ui.ts
 #: ../../../lib/web/src/lib/chat-ui.ts
@@ -1480,6 +1494,10 @@ msgstr "下载"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Download failed"
 msgstr "下载失败"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "被以下重复"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1561,7 +1579,7 @@ msgstr "结束早于开始"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
-msgstr "请输入横幅文本(支持 markdown)"
+msgstr "请输入横幅文本（支持 markdown）"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Entity ID"
@@ -1603,18 +1621,16 @@ msgid "Failed to add account"
 msgstr "添加账户失败"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "添加评论失败。请重试。"
+msgid "Failed to add comment"
+msgstr "添加评论失败"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "添加回忆来源失败"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "添加回复失败。请重试。"
+msgid "Failed to add reply"
+msgstr "添加回复失败"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1655,7 +1671,12 @@ msgstr "复制失败"
 msgid "Failed to create feed"
 msgstr "创建信息流失败"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "创建条目失败"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "创建链接失败"
@@ -1850,10 +1871,6 @@ msgstr "保存帖子失败"
 msgid "Failed to save prompt"
 msgstr "保存提示词失败"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "保存表态失败。请重试。"
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1910,9 +1927,8 @@ msgstr "更新评论失败"
 msgid "Failed to update credibility"
 msgstr "更新可信度失败"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "更新表态失败"
 
@@ -1928,14 +1944,8 @@ msgstr "更新关注失败"
 msgid "Failed to upload attachment"
 msgstr "上传附件失败"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "订阅源"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1987,21 +1997,17 @@ msgstr "信息流不可用"
 msgid "Feeds"
 msgstr "信息流"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "已获取 {count} 条新帖子"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "文件"
 
 #: src/features/feeds/components/tag-filter.tsx
 msgid "Filtered by tag:"
-msgstr "按标签筛选:"
+msgstr "按标签筛选："
 
 #: src/features/feeds/components/filters-section.tsx
 msgid "Filters"
@@ -2103,6 +2109,11 @@ msgstr "来自主题"
 msgid "Go back"
 msgstr "返回"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "绿色"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "群组"
@@ -2121,6 +2132,10 @@ msgstr "群组：{0}"
 msgid "Hashtag"
 msgstr "话题标签"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "十六进制代码"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "隐藏帖子"
@@ -2137,7 +2152,6 @@ msgstr "历史"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "首页"
 
@@ -2146,6 +2160,8 @@ msgid "Hot"
 msgstr "热门"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2178,21 +2194,11 @@ msgstr "从文件导入关注列表"
 msgid "Import posts"
 msgstr "导入帖子"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "已导入 {0} 项"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "已导入 {0} 项，其余稍后导入"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "正在导入 {0} 个关注；目前已添加 {1} 个"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "正在导入 {0, plural, other {# 个关注}}；目前已添加 {1, plural, other {# 个}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2287,6 +2293,10 @@ msgstr "发表评论"
 msgid "Leave empty to disable."
 msgstr "留空以禁用。"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "仅限字母、数字、连字符和下划线"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "仅限字母、数字、空格、连字符和斜杠"
@@ -2300,6 +2310,8 @@ msgid "Like"
 msgstr "喜欢"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "链接"
@@ -2339,7 +2351,7 @@ msgstr "退出登录"
 
 #: ../../../lib/web/src/hooks/use-logout.ts
 msgid "Logged out (with errors)"
-msgstr "已退出登录(存在错误)"
+msgstr "已退出登录（存在错误）"
 
 #: ../../../lib/web/src/hooks/use-logout.ts
 msgid "Logged out successfully"
@@ -2371,7 +2383,7 @@ msgstr "全部标为已读"
 msgid "Mark all read"
 msgstr "全部标为已读"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "支持 Markdown"
 
@@ -2400,6 +2412,7 @@ msgstr "回忆"
 msgid "Memories source added"
 msgstr "已添加回忆来源"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "菜单"
@@ -2441,10 +2454,20 @@ msgstr "星期一"
 msgid "Month"
 msgstr "月"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "更多操作"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "更多选项"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "移动到"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2479,6 +2502,7 @@ msgstr "已禁言"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2629,10 +2653,6 @@ msgstr "暂无帖子"
 msgid "No results found"
 msgstr "未找到结果"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "未找到结果。"
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "无来源"
@@ -2643,7 +2663,7 @@ msgstr "未找到时区。"
 
 #: ../../../lib/web/src/components/notification-category-button.tsx
 msgid "No topic record yet — try again after the next notification."
-msgstr "暂无主题记录,请在下次通知后重试。"
+msgstr "暂无主题记录，请在下次通知后重试。"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "No unread notifications"
@@ -2661,6 +2681,7 @@ msgstr "无浏览量"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2730,23 +2751,13 @@ msgctxt "item number"
 msgid "Number"
 msgstr "编号"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "开启"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "{0} {1, plural, one {年} other {年}}前的今天 · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "关于这张图片"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
-msgstr "抱歉!页面未找到!"
+msgstr "抱歉！页面未找到！"
 
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Open actions"
@@ -2756,7 +2767,6 @@ msgstr "打开操作"
 msgid "Open menu"
 msgstr "打开菜单"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "打开导航"
@@ -2798,6 +2808,11 @@ msgstr "选项名称"
 msgid "Options"
 msgstr "选项"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "橙色"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "其他"
@@ -2832,7 +2847,7 @@ msgstr "此浏览器不支持通行密钥"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Pattern (regex)"
-msgstr "模式(正则表达式)"
+msgstr "模式（正则表达式）"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
@@ -2847,7 +2862,7 @@ msgid "Person or community"
 msgstr "用户或社区"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "照片和视频"
 
@@ -2858,6 +2873,11 @@ msgstr "要隐藏的短语"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "置顶帖子"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "粉色"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2878,7 +2898,7 @@ msgstr "请重试。"
 msgid "Please wait a moment and try again."
 msgstr "请稍等片刻，然后重试。"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "投票"
@@ -2888,11 +2908,11 @@ msgstr "投票"
 msgid "Polling every {0}"
 msgstr "每 {0} 轮询一次"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "发布"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "帖子内容"
 
@@ -2965,6 +2985,10 @@ msgid "Processing…"
 msgstr "处理中…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "提示词已重置为默认"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "提示词已保存"
 
@@ -3034,7 +3058,7 @@ msgstr "推荐的信息流"
 
 #: ../../../lib/web/src/lib/chat-ui.ts
 msgid "Reconnecting ({retries})..."
-msgstr "正在重新连接 ({retries})..."
+msgstr "正在重新连接（{retries}）..."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Recording failed. Please try again."
@@ -3043,6 +3067,11 @@ msgstr "录音失败。请重试。"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Recording produced no audio"
 msgstr "录音没有声音"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "红色"
 
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
@@ -3064,11 +3093,11 @@ msgstr "关联"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative (5m, 3h, 2d)"
-msgstr "相对时间(5分钟、3小时、2天)"
+msgstr "相对时间（5分钟、3小时、2天）"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
-msgstr "24 小时内显示相对时间,否则显示绝对时间"
+msgstr "24 小时内显示相对时间，否则显示绝对时间"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -3085,6 +3114,7 @@ msgstr "提醒"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3099,14 +3129,7 @@ msgstr "移除"
 msgid "Remove {0}"
 msgstr "移除 {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "移除 {0} 筛选"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3129,12 +3152,12 @@ msgstr "移除「{0}」的访问规则？"
 
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove access?"
-msgstr "移除访问权限?"
+msgstr "移除访问权限？"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "移除签到"
 
@@ -3157,6 +3180,10 @@ msgstr "移除条目"
 msgid "Remove link"
 msgstr "移除链接"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "移除成员"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3176,8 +3203,8 @@ msgstr "移除来源？"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "移除出行路线"
 
@@ -3213,6 +3240,7 @@ msgstr "重复进行"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3224,7 +3252,7 @@ msgid "Reply from another network"
 msgstr "从其他网络回复"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3265,7 +3293,7 @@ msgstr "认输"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Resign game?"
-msgstr "认输?"
+msgstr "认输？"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
@@ -3274,6 +3302,10 @@ msgstr ""
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
 msgstr "重试"
+
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "重试加载信息流"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -3305,13 +3337,10 @@ msgid "RSS access revoked"
 msgstr "已撤销 RSS 访问权限"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS 订阅源"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL 已复制到剪贴板"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3365,12 +3394,10 @@ msgstr "评分提示词"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "搜索"
 
@@ -3442,7 +3469,7 @@ msgid "Select group"
 msgstr "选择群组"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "选择位置"
 
@@ -3461,7 +3488,7 @@ msgstr "选择上一张卡片"
 #. placeholder {0}: getSelectedName()
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Selected: <0>{0}</0>"
-msgstr "已选择: <0>{0}</0>"
+msgstr "已选择：<0>{0}</0>"
 
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "Send again"
@@ -3586,6 +3613,11 @@ msgstr "正在退出..."
 msgid "Single line of text only"
 msgstr "仅限单行文本"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "石板灰"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3664,24 +3696,11 @@ msgstr "提交回复"
 msgid "Subscribe"
 msgstr "订阅"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "订阅以获取更新"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "订阅以获取此源的更新"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "已订阅"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "已订阅的源"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3755,6 +3774,11 @@ msgstr "撤销转发"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "点按任意帖子上的书签即可将其保存到这里稍后查看。"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "蓝绿色"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3793,11 +3817,6 @@ msgstr "相机已在使用中"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "相机请求未获回应"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "此信息流已在那里发布 {0} 条帖子。除非你删除，否则它们会一直保留。"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3851,7 +3870,7 @@ msgstr "目前无法加载此源。"
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "This feed may have been deleted or you don't have access to it."
-msgstr "此源可能已被删除,或您没有访问权限。"
+msgstr "此源可能已被删除，或您没有访问权限。"
 
 #: src/routes/_authenticated/$feedId.tsx
 msgid "This feed may have been deleted, or you may not have access to it."
@@ -3867,7 +3886,7 @@ msgstr "此操作将永久删除对局及其聊天记录，且无法撤销。"
 
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "This post may have been deleted or you may not have access to it."
-msgstr "此帖子可能已被删除,或您没有访问权限。"
+msgstr "此帖子可能已被删除，或您没有访问权限。"
 
 #: src/features/feeds/pages/saved-page.tsx
 msgid "This removes every post from your saved list. This cannot be undone."
@@ -3898,13 +3917,6 @@ msgstr "到"
 msgid "Toggle section"
 msgstr "展开/折叠区块"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "切换侧边栏"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "切换视图选项"
@@ -3913,7 +3925,7 @@ msgstr "切换视图选项"
 msgid "Toggle watched filter"
 msgstr "切换已关注筛选"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "过大"
 
@@ -3931,11 +3943,11 @@ msgstr "顶层"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Translate to English, and show as bullet points."
-msgstr "翻译为英语,并以要点形式显示。"
+msgstr "翻译为英语，并以要点形式显示。"
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "行进中"
 
@@ -3956,10 +3968,6 @@ msgstr "星期二"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "类型"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "输入命令或搜索"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3983,8 +3991,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "无法重定向到登录页面。请重试。"
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "无法与源服务同步。显示缓存数据。"
+msgid "Unable to sync with the feeds service"
+msgstr "无法与信息流服务同步"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -4013,9 +4021,10 @@ msgstr "美国"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4101,7 +4110,7 @@ msgstr "用户"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Variables: {variables}"
-msgstr "变量:{variables}"
+msgstr "变量：{variables}"
 
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "Verification code"
@@ -4124,10 +4133,6 @@ msgstr "视频缩略图"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Video viewer: {0}"
 msgstr "视频查看器：{0}"
-
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "查看其他 {remaining} 条评论"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
@@ -4154,6 +4159,11 @@ msgstr "仅查看"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "查看此评论所指的图片"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "紫罗兰色"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4183,7 +4193,6 @@ msgid "Watch"
 msgstr "关注"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "已关注"
 
@@ -4200,6 +4209,11 @@ msgstr "我们已将验证码发送至 <0>{0}</0>。请在下方输入验证码�
 msgid "Wednesday"
 msgstr "星期三"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "白色"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "年"
@@ -4208,8 +4222,6 @@ msgstr "年"
 msgid "Yes"
 msgstr "是"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"

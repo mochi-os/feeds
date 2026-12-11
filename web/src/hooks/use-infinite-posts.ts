@@ -66,7 +66,7 @@ export type InfinitePostsPage = {
 
 /**
  * Where a page of the list resumes: the server's cursor, or from one that
- * predates it, its nextCursor - a time, or for a relevance sort an offset.
+ * predates it, its nextCursor - a time, or for a scored sort a position.
  */
 export type PostsPageParam = string | number | undefined
 
@@ -130,15 +130,15 @@ export async function fetchPostsPage(
 ): Promise<InfinitePostsPage> {
   if (!aggregate && !feedId) throw new Error('Feed ID required')
 
-  const isRelevanceSort =
-    sort === 'interests' || sort === 'ai' || sort === 'relevant'
-  const position = typeof pageParam === 'number' ? pageParam : undefined
-
+  // Every order resumes from the server's cursor, the relevance sorts
+  // included: at a position, with the unread set and the scores as they stood
+  // when the list began, so posts read on the way do not move the next page
+  // past unread ones. A bare number is a nextCursor from a server that sends
+  // no cursor.
   const cursor = {
     limit,
     cursor: typeof pageParam === 'string' ? pageParam : undefined,
-    before: isRelevanceSort ? undefined : position,
-    offset: isRelevanceSort ? position : undefined,
+    before: typeof pageParam === 'number' ? pageParam : undefined,
     sort,
     unread: unread ? '1' : undefined,
   }

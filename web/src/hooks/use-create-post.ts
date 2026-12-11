@@ -5,10 +5,16 @@
 import { useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLingui } from '@lingui/react/macro'
-import { toast, useAttachmentError, useUploadProgress } from '@mochi/web'
+import {
+  fileKey,
+  toast,
+  useAttachmentError,
+  useResend,
+  useUploadProgress,
+} from '@mochi/web'
 import { feedsApi } from '@/api/feeds'
-import { useSidebarContext } from '@/context/sidebar-context'
 import type { NewPostInput } from '@/features/feeds/components/new-post-dialog'
+import { cachedPosts } from './posts-cache'
 
 /**
  * Posts what the new post dialog holds, with its upload's progress, and
@@ -18,12 +24,13 @@ import type { NewPostInput } from '@/features/feeds/components/new-post-dialog'
 export function useCreatePost() {
   const { t } = useLingui()
   const queryClient = useQueryClient()
-  const { postRefreshHandler } = useSidebarContext()
   const { progress, upload } = useUploadProgress()
   const attachmentError = useAttachmentError()
+  const resend = useResend()
 
   const submit = useCallback(
     async (input: NewPostInput) => {
+      let sent: unknown
       try {
         const payload = {
           feed: input.feedId,
@@ -34,30 +41,41 @@ export function useCreatePost() {
           accounts: input.accounts,
           features: input.features,
           poll: input.poll,
+          mentions: input.mentions,
         }
+        // A post whose answer was lost was most likely made: the same post
+        // sent again goes under the same id, and the server answers with it.
+        sent = { ...payload, files: input.files.map(fileKey) }
+        // Shown already, the post the id names was made: the same post sent
+        // again is a new one.
+        const id = resend.id(
+          sent,
+          (held) => cachedPosts(queryClient, held).length > 0
+        )
         if (input.files.length) {
           await upload(
-            (onProgress) => feedsApi.createPost(payload, onProgress),
+            (onProgress) => feedsApi.createPost({ ...payload, id }, onProgress),
             {
               sizes: input.files.map((file) => file.size),
             }
           )
         } else {
-          await feedsApi.createPost(payload)
+          await feedsApi.createPost({ ...payload, id })
         }
+        resend.done(sent)
         // Invalidate TanStack Query cache (for individual feed pages)
         await queryClient.invalidateQueries({
           queryKey: ['posts', input.feedId],
         })
-        // Call the home page refresh handler if registered
-        postRefreshHandler.current?.(input.feedId)
         toast.success(t`Post created`)
       } catch (error) {
-        toast.error(attachmentError(error, t`Failed to create post`))
+        toast.error(
+          attachmentError(error, t`Failed to create post`, input.files.length)
+        )
         throw error
       }
     },
-    [queryClient, postRefreshHandler, upload, t, attachmentError]
+    [queryClient, upload, t, attachmentError, resend]
   )
 
   return { submit, progress }

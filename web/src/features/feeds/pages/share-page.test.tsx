@@ -6,10 +6,12 @@
 // /feeds/share, where another app's "Post to a feed" lands: the new post
 // dialog filled in from the address, posting only when the user posts.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Route } from '@/routes/_authenticated/share'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { newPostForm } from '@/features/feeds/components/new-post-part'
 import { SharePage } from './share-page'
 
 const state = vi.hoisted(() => ({
@@ -96,6 +98,15 @@ function show() {
   )
 }
 
+/**
+ * Closes the dialog without posting. What was shared is a draft, so Cancel
+ * asks first, and the reader throws it away.
+ */
+async function cancel() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Discard' }))
+}
+
 describe('the share address', () => {
   beforeEach(() => {
     i18n.load('en', {})
@@ -134,6 +145,23 @@ describe('the share address', () => {
     expect(state.submit).not.toHaveBeenCalled()
   })
 
+  // The feed picker comes first, and a picker with the focus takes typed
+  // letters as a search: the first keys of the post would choose another
+  // feed instead of reaching the body.
+  it('starts at the post, not the feed picker', async () => {
+    // As the share route's loader does, the form is here as the page opens.
+    await newPostForm.load()
+    show()
+    const body = await screen.findByLabelText('Post content')
+    // CONTROL: the picker is there, ahead of the body.
+    const picker = screen.getByLabelText('Feed')
+    expect(
+      picker.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    // THE POINT: the body has the focus.
+    await waitFor(() => expect(document.activeElement).toBe(body))
+  })
+
   it("posts to the chosen feed and opens that feed's page", async () => {
     show()
     await screen.findByRole('button', { name: /Also post to/ })
@@ -155,10 +183,20 @@ describe('the share address', () => {
     expect(state.back).not.toHaveBeenCalled()
   })
 
-  it('goes back when closed without posting', async () => {
+  it('asks before Cancel throws away what was shared, and stays when told to keep it', async () => {
     state.canGoBack = true
     show()
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    expect(await screen.findByText('Discard draft?')).toBeTruthy()
+    // The shared draft cannot be opened again once the page goes back.
+    expect(state.back).not.toHaveBeenCalled()
+    expect(state.navigate).not.toHaveBeenCalled()
+  })
+
+  it('goes back when closed without posting', async () => {
+    state.canGoBack = true
+    show()
+    await cancel()
     await waitFor(() => expect(state.back).toHaveBeenCalledTimes(1))
     expect(state.submit).not.toHaveBeenCalled()
     expect(state.navigate).not.toHaveBeenCalled()
@@ -168,7 +206,7 @@ describe('the share address', () => {
     state.canGoBack = true
     state.shell = true
     show()
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    await cancel()
     await waitFor(() => expect(state.shellBack).toHaveBeenCalledTimes(1))
     expect(state.back).not.toHaveBeenCalled()
     expect(state.navigate).not.toHaveBeenCalled()
@@ -179,7 +217,7 @@ describe('the share address', () => {
     // history counts other sites' pages, which the shell will not go back to.
     state.shell = true
     show()
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    await cancel()
     await waitFor(() => expect(state.shellBack).toHaveBeenCalledTimes(1))
     // THE POINT: the shell's refusal runs the page's way out, not nothing.
     const otherwise = state.shellBack.mock.calls[0][0] as () => void
@@ -189,7 +227,7 @@ describe('the share address', () => {
 
   it("opens Feeds' home when closed with nowhere to go back to", async () => {
     show()
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    await cancel()
     await waitFor(() =>
       expect(state.navigate).toHaveBeenCalledWith({ to: '/', replace: true })
     )
@@ -203,5 +241,17 @@ describe('the share address', () => {
     expect(screen.queryByLabelText('Post content')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Create a new feed' }))
     expect(state.create).toHaveBeenCalledTimes(1)
+  })
+})
+
+// The page is the new post dialog, so its form loads with the page, before it
+// shows: a load that fails is the page's error, with the shared text still in
+// the address, not a dialog that closes and goes back without it.
+describe('share route', () => {
+  it('loads the new post form with the page', async () => {
+    const loader = Route.options.loader as unknown as
+      (() => Promise<unknown>) | undefined
+    expect(loader).toBeDefined()
+    expect(await loader!()).toHaveProperty('NewPostForm')
   })
 })

@@ -70,6 +70,14 @@ describe('CommentThread with a person from another network', () => {
     expect(document.querySelector('script')).toBeNull()
   })
 
+  it('names, but does not link to, a page that is not a web address', () => {
+    show({ ...outsider, page: 'javascript:alert(1)' })
+    // THE POINT: a peer's page goes through safeHref like every other link
+    // a peer supplies, not only the framework's refusal of javascript:.
+    expect(screen.queryByRole('link', { name: 'Bob' })).toBeNull()
+    expect(screen.getByText('Bob')).toBeTruthy()
+  })
+
   it('offers the owner mute, block and report, each confirmed', async () => {
     const onModerate = vi.fn()
     show(outsider, { canManageComments: true, onModerate })
@@ -214,10 +222,17 @@ describe('CommentThread avatars', () => {
     expect(sources('Eve')).toEqual(['/f1/-/p1/delete%3Fx%3D/asset/avatar'])
   })
 
-  it('draws initials for a comment whose id cannot be one path segment', () => {
+  it('keeps a climb in a comment id inside its segment', () => {
     show(by('../delete?x=', 'Eve'), { avatars: new Map() })
+    expect(sources('Eve')).toEqual([
+      '/f1/-/p1/..%2Fdelete%3Fx%3D/asset/avatar',
+    ])
+  })
+
+  it('draws initials for a comment whose id cannot be one path segment', () => {
+    show(by('..', 'Eve'), { avatars: new Map() })
     expect(screen.queryAllByAltText('Avatar for Eve')).toEqual([])
-    expect(screen.getByText('Body ../delete?x=')).toBeTruthy()
+    expect(screen.getByText('Body ..')).toBeTruthy()
   })
 })
 
@@ -249,9 +264,67 @@ describe('CommentThread image chip', () => {
     )
   })
 
-  it('shows no chip for an attachment id that cannot be one path segment', () => {
+  it('keeps a climb in the attachment id inside its segment', () => {
     show(on('../delete?x='))
+    expect(chip()?.querySelector('img')?.getAttribute('src')).toBe(
+      '/f1/-/attachments/..%2Fdelete%3Fx%3D/thumbnail'
+    )
+  })
+
+  it('shows no chip for an attachment id that cannot be one path segment', () => {
+    show(on('..'))
     expect(chip()).toBeNull()
     expect(screen.getByText('About the image')).toBeTruthy()
+  })
+})
+
+// An edit that picks someone sends the ids of those picked whose tokens the
+// text still holds, so the owner tells the people it newly mentions; one that
+// picks no one sends none, and the owner matches names new to the edit.
+describe('CommentThread edit mentions', () => {
+  const mine: FeedComment = {
+    ...outsider,
+    subscriberId: 'me',
+    author: 'Me',
+    page: '',
+    body: 'first words',
+    format: 'markdown',
+    mentions: ['kept'],
+  }
+
+  async function startEdit(
+    onEdit: Parameters<typeof CommentThread>[0]['onEdit']
+  ) {
+    show(mine, {
+      currentUserId: 'me',
+      onEdit,
+      onSearchPeople: async () => [{ id: 'ann', name: 'Ann' }],
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Edit comment' }))
+    })
+    return screen.getByDisplayValue('first words') as HTMLTextAreaElement
+  }
+
+  it('sends the people an edit picks beside those the comment kept', async () => {
+    const onEdit = vi.fn()
+    const editor = await startEdit(onEdit)
+    fireEvent.change(editor, { target: { value: 'first words @An' } })
+    await screen.findByText('Ann')
+    fireEvent.keyDown(editor, { key: 'Enter' })
+    expect(editor.value).toBe('first words @[Ann] ')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onEdit).toHaveBeenCalledWith('c1', 'first words @[Ann]', [
+      'kept',
+      'ann',
+    ])
+  })
+
+  it('sends no ids for an edit that picks no one', async () => {
+    const onEdit = vi.fn()
+    const editor = await startEdit(onEdit)
+    fireEvent.change(editor, { target: { value: 'other words' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onEdit).toHaveBeenCalledWith('c1', 'other words', undefined)
   })
 })

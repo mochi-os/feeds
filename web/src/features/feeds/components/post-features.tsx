@@ -21,6 +21,7 @@ import {
   Switch,
 } from '@mochi/web'
 import { Globe, Lock, EyeOff, Plus, X } from 'lucide-react'
+import { formatInterval } from '../utils'
 
 export const POLL_OPTIONS_MINIMUM = 2
 export const POLL_OPTIONS_MAXIMUM = 8
@@ -111,11 +112,6 @@ export function PollEditor({
 }) {
   const { t } = useLingui()
   const base = useId()
-  const durationLabel = (seconds: number): string => {
-    if (seconds < 3600) return t`${seconds / 60} minutes`
-    if (seconds < 86400) return t`${seconds / 3600} hours`
-    return t`${seconds / 86400} days`
-  }
   const replace = (index: number, option: string) =>
     onChange({
       ...value,
@@ -201,7 +197,7 @@ export function PollEditor({
             <SelectContent>
               {POLL_DURATIONS.map((seconds) => (
                 <SelectItem key={seconds} value={String(seconds)}>
-                  {durationLabel(seconds)}
+                  {formatInterval(seconds)}
                 </SelectItem>
               ))}
             </SelectContent>

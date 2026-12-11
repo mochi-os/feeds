@@ -9,7 +9,6 @@ import { RouterProvider, createRouter } from '@tanstack/react-router'
 import {
   createQueryClient,
   I18nProvider,
-  SearchProvider,
   ThemeProvider,
   useAuthStore,
   isInShell,
@@ -19,7 +18,6 @@ import {
   RouteError,
   type Catalogs,
 } from '@mochi/web'
-import { FeedsCommandMenu } from './components/layout/feeds-command-menu'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
 // Styles
@@ -230,10 +228,7 @@ if (!rootElement.innerHTML) {
       <QueryClientProvider client={queryClient}>
         <I18nProvider catalogs={catalogs}>
           <ThemeProvider>
-            <SearchProvider>
-              <RouterProvider router={router} />
-              <FeedsCommandMenu />
-            </SearchProvider>
+            <RouterProvider router={router} />
           </ThemeProvider>
         </I18nProvider>
       </QueryClientProvider>

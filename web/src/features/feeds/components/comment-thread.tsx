@@ -17,6 +17,7 @@ import {
   AssetImage,
   normalizeEntityUrl,
   MentionTextarea,
+  mentionIds,
   renderMentions,
   Tooltip,
   TooltipContent,
@@ -42,7 +43,7 @@ import {
 } from 'lucide-react'
 import { attachmentAddress } from '../attachment-url'
 import { commentAssets } from '../author-assets'
-import { sanitizeHtml } from '../utils'
+import { safeHref, sanitizeHtml } from '../utils'
 import { CommentAttachments } from './comment-attachments'
 import { ReactionBar } from './reaction-bar'
 
@@ -58,11 +59,20 @@ type CommentThreadProps = {
   /** Reports how many files this comment has staged while it is the one being
    * replied to, so the list can warn before a switch throws them away. */
   onReplyFilesChange?: (count: number) => void
-  onSubmitReply: (commentId: string, files?: File[]) => void | Promise<void>
+  /** Sends a reply, with the ids of the people picked in it. */
+  onSubmitReply: (
+    commentId: string,
+    files: File[] | undefined,
+    mentions: string[]
+  ) => void | Promise<void>
   /** Byte progress of an in-flight reply upload */
   progress?: Upload | null
   onReact: (commentId: string, reaction: ReactionId | '') => void
-  onEdit?: (commentId: string, body: string) => void
+  /**
+   * Saves an edit; mentions is sent where the edit picked people: those the
+   * comment kept and those picked whose tokens the text still holds.
+   */
+  onEdit?: (commentId: string, body: string, mentions?: string[]) => void
   onDelete?: (commentId: string) => void
   /**
    * The owner's moderation of a comment by a person on another network:
@@ -123,6 +133,9 @@ export function CommentThread({
   const [collapsed, setCollapsed] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
   const [editBody, setEditBody] = useState('')
+  // The people picked while editing: the server tells those the edit newly
+  // mentions.
+  const [editPicked, setEditPicked] = useState<MentionUser[]>([])
   const [deleting, setDeleting] = useState(false)
   // The owner's moderation of a comment from another network: which action
   // is being confirmed, and the reason given with a report.
@@ -142,10 +155,10 @@ export function CommentThread({
   // Rejects on failure so the box keeps its files for Retry: the caller
   // already reported it and took the optimistic reply back.
   const handleSubmitReply = useCallback(
-    async (_body: string, files?: File[]) => {
+    async (_body: string, files: File[] | undefined, mentions: string[]) => {
       setIsSubmittingReply(true)
       try {
-        await onSubmitReply(comment.id, files)
+        await onSubmitReply(comment.id, files, mentions)
       } finally {
         setIsSubmittingReply(false)
       }
@@ -185,9 +198,11 @@ export function CommentThread({
   const author = comment.author
   const outsider = comment.subscriberId.includes(':')
   const canModerate = outsider && canManageComments && !!onModerate
-  const authorName = comment.page ? (
+  // The page is a peer's value: only a web address is linked to.
+  const page = safeHref(comment.page)
+  const authorName = page ? (
     <a
-      href={comment.page}
+      href={page}
       target='_blank'
       rel='noopener noreferrer'
       className='text-foreground font-medium hover:underline'
@@ -308,6 +323,13 @@ export function CommentThread({
               value={editBody}
               onValueChange={setEditBody}
               onSearchPeople={onSearchPeople}
+              onMentionSelect={(person) =>
+                setEditPicked((picked) =>
+                  picked.some((p) => p.id === person.id)
+                    ? picked
+                    : [...picked, person]
+                )
+              }
               rows={3}
               autoFocus
             />
@@ -334,7 +356,19 @@ export function CommentThread({
                     setEditing(null)
                     return
                   }
-                  onEdit?.(comment.id, trimmed)
+                  // The ids the edit picked go beside those the comment kept,
+                  // which the server replaces: an edit that picked no one
+                  // sends none, and the kept ids stand.
+                  const picked = mentionIds(trimmed, editPicked)
+                  onEdit?.(
+                    comment.id,
+                    trimmed,
+                    picked.length
+                      ? [
+                          ...new Set([...(comment.mentions ?? []), ...picked]),
+                        ].slice(0, 50)
+                      : undefined
+                  )
                   setEditing(null)
                 }}
               >
@@ -433,6 +467,7 @@ export function CommentThread({
                           onClick={() => {
                             setEditing(comment.id)
                             setEditBody(comment.body)
+                            setEditPicked([])
                           }}
                         >
                           <Pencil className='size-4' />

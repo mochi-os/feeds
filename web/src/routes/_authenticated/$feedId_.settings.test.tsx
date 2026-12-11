@@ -28,9 +28,11 @@ vi.mock('@/stores/feeds-store', () => ({
   useFeedsStore: { getState: () => ({ refresh: vi.fn() }) },
 }))
 
+const OWNER = '1OwnerEntityAbcdefghijkmnopqrstuvwxyz23456789ABCD'
+const SUB = '1SubscriberEntityAbcdefghijkmnopqrstuvwxyz2345678'
 const members = [
-  { id: 'owner-1', name: 'Owner Person' },
-  { id: 'sub-1', name: 'Subscriber One' },
+  { id: OWNER, name: 'Owner Person' },
+  { id: SUB, name: 'Subscriber One' },
 ]
 
 function renderSection(canRemove: boolean) {
@@ -42,7 +44,7 @@ function renderSection(canRemove: boolean) {
       <QueryClientProvider client={client}>
         <SubscribersSection
           feedId='f1'
-          ownerId='owner-1'
+          ownerId={OWNER}
           canRemove={canRemove}
         />
       </QueryClientProvider>
@@ -66,7 +68,7 @@ describe('SubscribersSection', () => {
     expect(screen.getByText('Owner')).toBeInTheDocument()
     // Avatars come through the feed's own roster route, never cross-app.
     expect(
-      document.querySelector('img[src*="/f1/-/members/sub-1/asset/avatar"]')
+      document.querySelector(`img[src*="/f1/-/members/${SUB}/asset/avatar"]`)
     ).not.toBeNull()
     expect(
       screen.queryByRole('button', { name: /Remove Owner Person/ })
@@ -74,6 +76,29 @@ describe('SubscribersSection', () => {
     expect(
       screen.queryByRole('button', { name: /Block Owner Person/ })
     ).not.toBeInTheDocument()
+  })
+
+  // The roster route serves a Mochi member only, so a member named by a web
+  // address is asked for nothing and shows their initials.
+  it('asks no asset for a member on another network', async () => {
+    vi.mocked(feedsApi.listMembers).mockResolvedValue({
+      data: {
+        members: [
+          ...members,
+          { id: 'https://mastodon.example/users/ann', name: 'Ann Fediverse' },
+        ],
+      },
+    } as never)
+    renderSection(true)
+
+    await screen.findByText('Ann Fediverse')
+    const sources = [...document.querySelectorAll('img')].map((img) =>
+      img.getAttribute('src')
+    )
+    expect(sources.some((src) => src?.includes('mastodon'))).toBe(false)
+    expect(
+      sources.some((src) => src?.includes(`/members/${SUB}/asset/avatar`))
+    ).toBe(true)
   })
 
   it('hides the remove and block controls on every row when canRemove is false', async () => {
@@ -103,7 +128,7 @@ describe('SubscribersSection', () => {
     await waitFor(() =>
       expect(feedsApi.setAccessLevel).toHaveBeenCalledWith(
         'f1',
-        'sub-1',
+        SUB,
         'none'
       )
     )
@@ -126,7 +151,7 @@ describe('SubscribersSection', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove' }))
 
     await waitFor(() =>
-      expect(feedsApi.removeMember).toHaveBeenCalledWith('f1', 'sub-1')
+      expect(feedsApi.removeMember).toHaveBeenCalledWith('f1', SUB)
     )
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

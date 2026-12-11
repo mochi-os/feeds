@@ -12,7 +12,7 @@ import type {
   Reaction,
   ReactionId,
 } from '@/types'
-import { plural, t } from '@lingui/core/macro'
+import { t } from '@lingui/core/macro'
 import { useAuthStore } from '@mochi/web'
 import {
   createReactionCounts,
@@ -25,31 +25,6 @@ const reactionIdSet = new Set<ReactionId>(
 
 const isReactionId = (value: unknown): value is ReactionId => {
   return typeof value === 'string' && reactionIdSet.has(value as ReactionId)
-}
-
-const getEntity = (feed: Feed): Record<string, unknown> | undefined =>
-  feed.entity && typeof feed.entity === 'object'
-    ? (feed.entity as Record<string, unknown>)
-    : undefined
-
-const deriveDescription = (feed: Feed): string => {
-  const entity = getEntity(feed)
-  const description = entity?.description
-  if (typeof description === 'string' && description.trim()) {
-    return description
-  }
-  return feed.name
-    ? t`Subscribe to get updates from this feed`
-    : t`Subscribe to get updates`
-}
-
-const deriveTags = (feed: Feed): string[] => {
-  const entity = getEntity(feed)
-  const tags = entity?.tags
-  if (Array.isArray(tags)) {
-    return tags.filter((tag): tag is string => typeof tag === 'string')
-  }
-  return []
 }
 
 const toReactionCounts = (
@@ -81,6 +56,19 @@ const toReactionCounts = (
   return counts
 }
 
+// storedMentions(value) -> the ids a comment keeps as mentioned, from the JSON
+// the server stores ('' or anything unreadable: none).
+export const storedMentions = (value: string | undefined): string[] => {
+  try {
+    const ids: unknown = JSON.parse(value || '[]')
+    return Array.isArray(ids)
+      ? ids.filter((id): id is string => typeof id === 'string')
+      : []
+  } catch {
+    return []
+  }
+}
+
 const mapComment = (
   comment: ApiComment,
   currentUserId?: string
@@ -89,7 +77,6 @@ const mapComment = (
     id: comment.id,
     subscriberId: comment.subscriber ?? '',
     author: comment.name ?? t`Subscriber`,
-    avatar: undefined,
     created: comment.created ?? 0,
     body: comment.body ?? '',
     reactions: toReactionCounts(
@@ -108,13 +95,8 @@ const mapComment = (
     attachmentCaption: comment.attachment_caption || undefined,
     format: comment.format || undefined,
     page: comment.page || undefined,
+    mentions: storedMentions(comment.mentions),
   }
-}
-
-const memoryPrefix = (post: Post): string => {
-  const m = post.data?.memory
-  if (!m) return ''
-  return t`On this day, ${m.years_ago} ${plural(m.years_ago, { one: 'year', other: 'years' })} ago · `
 }
 
 export const mapFeedsToSummaries = (
@@ -143,12 +125,7 @@ export const mapFeedsToSummaries = (
     return {
       id: feedId,
       name: feed.name || feed.fingerprint,
-      description: deriveDescription(feed),
-      tags: deriveTags(feed),
-      owner: isOwner ? t`You` : t`Subscribed feed`,
-      subscribers: feed.subscribers ?? 0,
       unreadPosts: feed.unread ?? 0,
-      lastActive: feed.updated ?? 0,
       isSubscribed,
       isOwner,
       fingerprint: feed.fingerprint,
@@ -156,7 +133,6 @@ export const mapFeedsToSummaries = (
       privacy: feed.privacy,
       ai_mode: feed.ai_mode,
       ai_account: feed.ai_account,
-      read: feed.read,
       sort: feed.sort,
     }
   })
@@ -176,10 +152,10 @@ export const mapPosts = (
     feedId: post.feed.replace(/^feeds\//, ''),
     feedName: post.feed_name,
     author: post.feed_name ?? t`Feed owner`,
-    role: post.feed_name ?? t`Feed`,
-    avatar: undefined,
     created: post.created ?? 0,
-    body: memoryPrefix(post) + (post.body ?? ''),
+    // As the server sent it: a memory says so on the card, not in the text,
+    // which the editor and a saved copy take as the post's own.
+    body: post.body ?? '',
     bodyHtml: post.body_markdown,
     data:
       post.data && Object.keys(post.data).length > 0 ? post.data : undefined,

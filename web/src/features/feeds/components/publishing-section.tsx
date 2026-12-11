@@ -134,7 +134,12 @@ export function PublishingSection({
   const forget = async (account: PublishAccount) => {
     try {
       const answer = await feedsApi.forgetCopies(feedId, account.id)
-      toast.success(t`Deleted ${answer.deleted} copies`)
+      toast.success(
+        plural(answer.deleted, {
+          one: 'Deleted # copy',
+          other: 'Deleted # copies',
+        })
+      )
       await refetch()
     } catch (err) {
       toast.error(getErrorMessage(err, t`Could not delete the copies`))
@@ -182,7 +187,10 @@ export function PublishingSection({
           more: answer.more || allowed.more,
         }
         const added = result.more
-          ? t`Added ${result.added} sources so far; the rest follow`
+          ? plural(result.added, {
+              one: 'Added # source so far; the rest follow',
+              other: 'Added # sources so far; the rest follow',
+            })
           : plural(result.added, {
               one: 'Added # source',
               other: 'Added # sources',
@@ -201,9 +209,16 @@ export function PublishingSection({
         return
       }
       toast.success(
+        // Posts and bookmarks alike come in as the feed's posts.
         answer.more
-          ? t`Imported ${answer.imported} so far; the rest follow`
-          : t`Imported ${answer.imported}`,
+          ? plural(answer.imported, {
+              one: 'Imported # post so far; the rest follow',
+              other: 'Imported # posts so far; the rest follow',
+            })
+          : plural(answer.imported, {
+              one: 'Imported # post',
+              other: 'Imported # posts',
+            }),
         { id: progress }
       )
       await queryClient.invalidateQueries({ queryKey: ['posts', feedId] })
@@ -325,7 +340,11 @@ export function PublishingSection({
             if (!open) setKept(null)
           }}
           title={t`Delete the copies on ${kept.account.identifier}?`}
-          desc={t`The feed published ${kept.count} posts there. They stay unless you delete them.`}
+          desc={plural(kept.count, {
+            one: 'The feed published # post there. It stays unless you delete it.',
+            other:
+              'The feed published # posts there. They stay unless you delete them.',
+          })}
           confirmText={t`Delete copies`}
           cancelBtnText={t`Keep`}
           icon={<Archive className='size-4' />}

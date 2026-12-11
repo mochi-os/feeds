@@ -7,33 +7,21 @@ import {
   useContext,
   useState,
   useCallback,
-  useRef,
   type ReactNode,
 } from 'react'
-
-type SubscriptionState = {
-  isRemote: boolean
-  isSubscribed: boolean
-  canUnsubscribe: boolean
-}
+import type { FeedSummary } from '@/types'
 
 type SidebarContextValue = {
   feedId: string | null
   setFeedId: (id: string | null) => void
   newPostDialogOpen: boolean
-  newPostFeedId: string | null
-  openNewPostDialog: (feedId: string) => void
+  /** The feed whose New post was pressed, as the page that pressed it holds it */
+  newPostFeed: FeedSummary | null
+  openNewPostDialog: (feed: FeedSummary) => void
   closeNewPostDialog: () => void
   createFeedDialogOpen: boolean
   openCreateFeedDialog: () => void
   closeCreateFeedDialog: () => void
-  // Subscription state and handlers for current feed
-  subscription: SubscriptionState | null
-  setSubscription: (state: SubscriptionState | null) => void
-  subscribeHandler: React.MutableRefObject<(() => void) | null>
-  unsubscribeHandler: React.MutableRefObject<(() => void) | null>
-  // Post refresh handler - called when a new post is created from the sidebar
-  postRefreshHandler: React.MutableRefObject<((feedId: string) => void) | null>
 }
 
 const SidebarContext = createContext<SidebarContextValue | null>(null)
@@ -41,23 +29,18 @@ const SidebarContext = createContext<SidebarContextValue | null>(null)
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [feedId, setFeedId] = useState<string | null>(null)
   const [newPostDialogOpen, setNewPostDialogOpen] = useState(false)
-  const [newPostFeedId, setNewPostFeedId] = useState<string | null>(null)
+  const [newPostFeed, setNewPostFeed] = useState<FeedSummary | null>(null)
   const [createFeedDialogOpen, setCreateFeedDialogOpen] = useState(false)
-  const [subscription, setSubscription] = useState<SubscriptionState | null>(
-    null
-  )
-  const subscribeHandler = useRef<(() => void) | null>(null)
-  const unsubscribeHandler = useRef<(() => void) | null>(null)
-  const postRefreshHandler = useRef<((feedId: string) => void) | null>(null)
 
-  const openNewPostDialog = useCallback((targetFeedId: string) => {
-    setNewPostFeedId(targetFeedId)
+  const openNewPostDialog = useCallback((feed: FeedSummary) => {
+    setNewPostFeed(feed)
     setNewPostDialogOpen(true)
   }, [])
 
+  // The feed stays named after closing, which keeps the dialog mounted while
+  // it animates out; the next opening names its own.
   const closeNewPostDialog = useCallback(() => {
     setNewPostDialogOpen(false)
-    setNewPostFeedId(null)
   }, [])
 
   const openCreateFeedDialog = useCallback(() => {
@@ -74,17 +57,12 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
         feedId,
         setFeedId,
         newPostDialogOpen,
-        newPostFeedId,
+        newPostFeed,
         openNewPostDialog,
         closeNewPostDialog,
         createFeedDialogOpen,
         openCreateFeedDialog,
         closeCreateFeedDialog,
-        subscription,
-        setSubscription,
-        subscribeHandler,
-        unsubscribeHandler,
-        postRefreshHandler,
       }}
     >
       {children}

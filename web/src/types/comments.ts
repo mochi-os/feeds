@@ -39,6 +39,9 @@ export interface Comment {
   attachment_name?: string
   attachment_caption?: string
   attachments?: Attachment[]
+  // The ids its writer picked as mentioned, as the JSON the server keeps;
+  // empty where the writer's client sent none.
+  mentions?: string
   children: Comment[]
 }
 
@@ -47,7 +50,6 @@ export interface FeedComment {
   id: string
   subscriberId: string
   author: string
-  avatar?: string
   created: number
   body: string
   // 'html' for a comment from another network, shown as cleaned HTML; the
@@ -62,6 +64,11 @@ export interface FeedComment {
   attachment?: string
   attachmentName?: string
   attachmentCaption?: string
+  // The ids the comment's writer picked as mentioned, which an edit keeps.
+  mentions?: string[]
+  // A copy shown before the server has answered: the send that showed it,
+  // which takes it back if it fails. The server's copy has none.
+  sending?: string
 }
 
 // Create comment
@@ -74,6 +81,8 @@ export interface CreateCommentRequest {
   files?: File[]
   // Anchor the comment to one of the post's attachments
   attachment?: string
+  // The ids of the people picked as mentioned (lib/web's mentionIds)
+  mentions?: string[]
 }
 
 export interface CreateCommentResponse {

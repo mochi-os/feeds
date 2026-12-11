@@ -30,13 +30,14 @@ const endpoints = {
     add: '-/saved/add',
     remove: '-/saved/remove',
     clear: '-/saved/clear',
+    refresh: '-/saved/refresh',
   },
 
   feeds: {
     // Class-level endpoints (no entity context)
-    info: '-/info',
+    info: '-/information',
     // "All feeds" aggregate: posts merged across every subscribed feed,
-    // paginated server-side (before/offset cursor) like a single feed.
+    // paginated server-side by the server's cursor like a single feed.
     allPosts: '-/posts',
     create: '-/create',
     search: '-/directory/search',
@@ -48,7 +49,7 @@ const endpoints = {
     unsubscribe: '-/unsubscribe',
 
     // Entity-level endpoints (use /-/ separator)
-    entityInfo: (feedId: string) => path`${feedId}/-/info`,
+    entityInfo: (feedId: string) => path`${feedId}/-/information`,
     share: (feedId: string) => path`${feedId}/-/share`,
     posts: (feedId: string) => path`${feedId}/-/posts`,
     delete: (feedId: string) => path`${feedId}/-/delete`,
@@ -118,8 +119,8 @@ const endpoints = {
 
     // Subscriber roster, for the owner. Removal takes `member=<id>` and is the
     // only way to take someone off the fan-out and replay roster; access revoke
-    // leaves both in place. A member on the fediverse is named by a URL, which
-    // cannot be one segment, so memberAsset throws for them.
+    // leaves both in place. memberAsset's route serves a Mochi member only, so
+    // its callers ask it for no member on another network.
     members: (feedId: string) => path`${feedId}/-/members`,
     membersRemove: (feedId: string) => path`${feedId}/-/members/remove`,
     memberAsset: (feedId: string, user: string, asset: 'avatar' | 'style') =>
