@@ -56,7 +56,6 @@ import { useFeedsStore } from '@/stores/feeds-store'
 import { useSidebarContext } from '@/context/sidebar-context'
 import { patchCachedPost } from '@/hooks/posts-cache'
 import type { FeedsAnswer } from '@/hooks/use-feeds'
-import { setLastFeed } from '@/hooks/use-feeds-storage'
 import { useReadFilter } from '@/hooks/use-read-filter'
 import { OptionsMenu } from '@/components/options-menu'
 import { FeedPosts } from '../components/feed-posts'
@@ -166,11 +165,6 @@ export function FeedsListPage({
   const { openCreateFeedDialog } = useSidebarContext()
 
   usePageTitle(t`Feeds`)
-
-  // Store that we're on "All Feeds" view for restoration on next entry
-  useEffect(() => {
-    setLastFeed(null)
-  }, [])
 
   // Opening All feeds clears every feed's notifications, as opening one feed
   // clears its own.

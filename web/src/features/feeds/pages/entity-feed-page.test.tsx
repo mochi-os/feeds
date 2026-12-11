@@ -135,17 +135,11 @@ describe('the feed a reader opens', () => {
     state.last.mockReset()
   })
 
-  it('is remembered, so the app opens on it next time', async () => {
+  it('is not remembered: the app opens on the feed picked in its sidebar', async () => {
     open()
     expect(await screen.findByText('p1')).toBeTruthy()
-    // THE POINT: the index route's redirect reads this; nothing wrote it.
-    expect(state.last).toHaveBeenCalledWith('fp')
-  })
-
-  it('is not remembered for a visitor who is not signed in', async () => {
-    useAuthStore.setState({ isAuthenticated: false })
-    open()
-    expect(await screen.findByText('p1')).toBeTruthy()
+    // THE POINT: a notification or a link opens this page, and must not
+    // replace the reader's own pick.
     expect(state.last).not.toHaveBeenCalled()
   })
 })

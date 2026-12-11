@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
   arrived: undefined as unknown as Promise<void>,
   /** The parts asked for once the page has settled. */
   preloaded: new Set<unknown>(),
+  /** The feed saved as the one the app opens on. */
+  last: vi.fn(),
 }))
 state.arrived = new Promise<void>((resolve) => {
   state.release = resolve
@@ -31,6 +33,7 @@ state.arrived = new Promise<void>((resolve) => {
 
 vi.mock('@/api/feeds', () => ({ feedsApi: { view: vi.fn() } }))
 vi.mock('@/lib/saved', () => ({ loadSaved: vi.fn() }))
+vi.mock('@/hooks/use-feeds-storage', () => ({ setLastFeed: state.last }))
 vi.mock('@/features/feeds/components/create-feed-dialog', () => ({
   CreateFeedDialog: () => null,
 }))
@@ -55,7 +58,9 @@ vi.mock('@mochi/web', async (original) => {
       sidebarData,
     }: {
       sidebarData: {
-        navGroups: { items: { title: string; onClick?: () => void }[] }[]
+        navGroups: {
+          items: { title: string; onClick?: () => void; onSelect?: () => void }[]
+        }[]
       }
     }) => {
       const { openNewPostDialog } = useSidebarContext()
@@ -65,7 +70,7 @@ vi.mock('@mochi/web', async (original) => {
             .flatMap((group) => group.items)
             .map((item) => (
               <li key={item.title}>
-                <button type='button' onClick={item.onClick}>
+                <button type='button' onClick={item.onClick ?? item.onSelect}>
                   {item.title}
                 </button>
               </li>
@@ -376,5 +381,25 @@ describe('feeds layout new post for a feed the sidebar does not hold', () => {
     expect(
       await screen.findByRole('dialog', { name: 'New post' })
     ).toBeInTheDocument()
+  })
+})
+
+// The app opens on the feed last picked in its sidebar. Opening a feed from a
+// notification or a link does not change it: only a pick here does.
+describe('feeds layout picks', () => {
+  it('keeps the feed picked in the sidebar, or All feeds, as the one the app opens on', async () => {
+    useFeedsStore.setState({
+      loaded: true,
+      feeds: [
+        { id: '1Entity', fingerprint: 'fp', name: 'Mine', unreadPosts: 0 },
+      ] as never,
+    })
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'Mine' }))
+    expect(state.last).toHaveBeenLastCalledWith('fp')
+    fireEvent.click(screen.getByRole('button', { name: 'All feeds' }))
+    expect(state.last).toHaveBeenLastCalledWith(null)
+    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    expect(state.last).toHaveBeenCalledTimes(2)
   })
 })

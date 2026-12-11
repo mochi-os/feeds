@@ -21,6 +21,7 @@ import { useFeedsStore } from '@/stores/feeds-store'
 import { loadSaved } from '@/lib/saved'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
 import { useCreatePost } from '@/hooks/use-create-post'
+import { setLastFeed } from '@/hooks/use-feeds-storage'
 import { CreateFeedDialog } from '@/features/feeds/components/create-feed-dialog'
 import { NewPostDialog } from '@/features/feeds/components/new-post-dialog'
 import { newPostForm } from '@/features/feeds/components/new-post-part'
@@ -118,6 +119,9 @@ function FeedsLayoutInner() {
         id: feed.id,
         title: feed.name,
         url: APP_ROUTES.FEEDS.VIEW(id),
+        // Picking a feed here makes it the one the app opens on; opening it
+        // from a notification or a link does not.
+        onSelect: () => setLastFeed(id),
         icon: Rss,
         badge: feed.unreadPosts > 0 ? String(feed.unreadPosts) : undefined,
       }
@@ -129,6 +133,7 @@ function FeedsLayoutInner() {
       id: 'all-feeds',
       title: allFeedsLabel,
       url: '/',
+      onSelect: () => setLastFeed(null),
       icon: Rss,
       aggregate: true,
       badge: totalUnread > 0 ? String(totalUnread) : undefined,

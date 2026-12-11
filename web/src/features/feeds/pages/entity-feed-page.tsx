@@ -67,7 +67,6 @@ import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { useSidebarContext } from '@/context/sidebar-context'
 import { patchCachedPost } from '@/hooks/posts-cache'
-import { setLastFeed } from '@/hooks/use-feeds-storage'
 import type { PostsPrefetch } from '@/hooks/use-infinite-posts'
 import { useReadFilter } from '@/hooks/use-read-filter'
 import type { FeedGoneReason } from '@/hooks/useFeedWebsocket'
@@ -173,12 +172,6 @@ export function EntityFeedPage({
     () => mapFeedsToSummaries([feed], new Set())[0],
     [feed]
   )
-
-  // Remember the feed a signed-in reader opens, so the app opens on it next
-  // time; a dead link never gets this far, so it is not remembered.
-  useEffect(() => {
-    if (isLoggedIn) setLastFeed(feed.fingerprint ?? feed.id)
-  }, [isLoggedIn, feed.fingerprint, feed.id])
 
   // Sync infinite posts to local state for hooks
   useEffect(() => {
