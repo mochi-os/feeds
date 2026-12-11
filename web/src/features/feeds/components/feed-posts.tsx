@@ -1564,141 +1564,146 @@ export function FeedPosts({
                       </button>
                     )}
                     {(!post.warning || revealed[post.id]) && (
-                    <>
-                    {hasRssTitle && (
-                      <div>
-                        <a
-                          href={safeHref(post.data?.rss?.link)}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                          className='text-lg font-semibold hover:underline'
-                        >
-                          {rssTitle}
-                        </a>
-                        {post.source && (
-                          <span className='text-muted-foreground text-xs'>
-                            {' '}
-                            · {post.source.name}
-                          </span>
+                      <>
+                        {hasRssTitle && (
+                          <div>
+                            <a
+                              href={safeHref(post.data?.rss?.link)}
+                              target='_blank'
+                              rel='noopener noreferrer'
+                              className='text-lg font-semibold hover:underline'
+                            >
+                              {rssTitle}
+                            </a>
+                            {post.source && (
+                              <span className='text-muted-foreground text-xs'>
+                                {' '}
+                                · {post.source.name}
+                              </span>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
-                    {!isLoggedIn &&
-                      post.copies?.some(
-                        (copy) => copy.network === 'fediverse'
-                      ) && (
-                        <ReplyButton feedId={post.feedId} postId={post.id} />
-                      )}
-                    {post.data?.quote && (
-                      <QuoteCard quote={post.data.quote} className='my-2' />
-                    )}
-                    {/* RSS image: show cached image, or lazy-fetch if missing */}
-                    {post.data?.rss?.image &&
-                      (!singlePost ||
-                        !(
-                          post.bodyHtml &&
-                          post.bodyHtml.includes(post.data.rss.image)
-                        )) &&
-                      (() => {
-                        const imgAttrs = extractImgAttrs(post.data?.rss?.html)
-                        const href = safeHref(post.data.rss.link)
-                        const image = (
-                          <img
-                            src={post.data.rss.image}
-                            alt={imgAttrs.alt || post.data.rss.title || ''}
-                            title={imgAttrs.title || undefined}
-                            className='max-h-[250px] max-w-[600px] rounded-lg object-cover'
-                            // A remote article's image is fetched as it nears
-                            // the screen, not with every other post's on load.
-                            loading='lazy'
-                            decoding='async'
-                          />
-                        )
-                        return href ? (
-                          <a
-                            href={href}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                          >
-                            {image}
-                          </a>
-                        ) : (
-                          image
-                        )
-                      })()}
-                    {!post.data?.rss?.image && post.data?.rss?.link && (
-                      <LazyRssImage
-                        feedId={post.feedId}
-                        postId={post.id}
-                        link={post.data.rss.link}
-                        rssHtml={post.data.rss.html}
-                        rssTitle={post.data.rss.title}
-                      />
-                    )}
-                    {(() => {
-                      // A list shows an article's excerpt: no images, which
-                      // the lead image stands for, and no ellipses once long.
-                      // Its links and images resolve against the article.
-                      const html = sanitizeHtml(
-                        post.bodyHtml || linkifyText(post.body),
-                        {
-                          link: post.data?.rss?.link,
-                          emoji: post.data?.emoji,
-                          excerpt: !singlePost && !!post.data?.rss,
-                          videos: true,
-                        }
-                      )
-                      const hasText =
-                        html.replace(/<[^>]+>/g, '').trim().length > 0
-                      const hasMedia = /<(img|iframe)\b/i.test(html)
-                      // Alt text is not rendered as a caption: the feed's AI
-                      // transform moves an image-only item's title/alt into the
-                      // body (ingest_rss_items), and a caption duplicated it.
-                      return (
-                        <>
-                          {(hasText || hasMedia) && (
-                            <div
-                              className={`prose prose-sm dark:prose-invert text-foreground prose-a:text-primary prose-p:my-3 prose-p:leading-relaxed prose-ul:my-3 prose-ul:list-disc prose-ul:ps-6 prose-ul:marker:text-foreground prose-ol:my-3 prose-ol:list-decimal prose-ol:ps-6 prose-ol:marker:text-foreground prose-li:my-1 [&_th]:border-border [&_td]:border-border max-w-none [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-semibold [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 ${!post.bodyHtml && !post.data?.rss ? 'whitespace-pre-wrap' : ''} ${!singlePost && post.data?.rss ? 'line-clamp-6' : ''}`}
-                              dangerouslySetInnerHTML={{ __html: html }}
+                        {!isLoggedIn &&
+                          post.copies?.some(
+                            (copy) => copy.network === 'fediverse'
+                          ) && (
+                            <ReplyButton
+                              feedId={post.feedId}
+                              postId={post.id}
                             />
                           )}
-                        </>
-                      )
-                    })()}
-                    {post.data?.media && post.data.media.length > 0 && (
-                      <PostMedia
-                        media={post.data.media}
-                        sensitive={post.sensitive}
-                      />
-                    )}
-                    {post.data?.poll && (
-                      <PostPoll
-                        feedId={post.feedId}
-                        postId={post.id}
-                        poll={post.data.poll}
-                        voted={post.voted}
-                        canVote={
-                          isLoggedIn &&
-                          !readOnly &&
-                          (usePerPostPermissions
-                            ? post.isOwner ||
-                              post.permissions?.react ||
-                              post.permissions?.comment ||
-                              !post.permissions
-                            : !!canReact)
-                        }
-                        // The answer is the poll as it now stands and the
-                        // reader's vote, shown wherever the post is: All
-                        // feeds and the post's own page included.
-                        onVoted={(poll, voted) =>
-                          changePost(queryClient, post.id, {
-                            voted,
-                            data: { ...post.data, poll },
-                          })
-                        }
-                      />
-                    )}
-                    </>
+                        {post.data?.quote && (
+                          <QuoteCard quote={post.data.quote} className='my-2' />
+                        )}
+                        {/* RSS image: show cached image, or lazy-fetch if missing */}
+                        {post.data?.rss?.image &&
+                          (!singlePost ||
+                            !(
+                              post.bodyHtml &&
+                              post.bodyHtml.includes(post.data.rss.image)
+                            )) &&
+                          (() => {
+                            const imgAttrs = extractImgAttrs(
+                              post.data?.rss?.html
+                            )
+                            const href = safeHref(post.data.rss.link)
+                            const image = (
+                              <img
+                                src={post.data.rss.image}
+                                alt={imgAttrs.alt || post.data.rss.title || ''}
+                                title={imgAttrs.title || undefined}
+                                className='max-h-[250px] max-w-[600px] rounded-lg object-cover'
+                                // A remote article's image is fetched as it nears
+                                // the screen, not with every other post's on load.
+                                loading='lazy'
+                                decoding='async'
+                              />
+                            )
+                            return href ? (
+                              <a
+                                href={href}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                              >
+                                {image}
+                              </a>
+                            ) : (
+                              image
+                            )
+                          })()}
+                        {!post.data?.rss?.image && post.data?.rss?.link && (
+                          <LazyRssImage
+                            feedId={post.feedId}
+                            postId={post.id}
+                            link={post.data.rss.link}
+                            rssHtml={post.data.rss.html}
+                            rssTitle={post.data.rss.title}
+                          />
+                        )}
+                        {(() => {
+                          // A list shows an article's excerpt: no images, which
+                          // the lead image stands for, and no ellipses once long.
+                          // Its links and images resolve against the article.
+                          const html = sanitizeHtml(
+                            post.bodyHtml || linkifyText(post.body),
+                            {
+                              link: post.data?.rss?.link,
+                              emoji: post.data?.emoji,
+                              excerpt: !singlePost && !!post.data?.rss,
+                              videos: true,
+                            }
+                          )
+                          const hasText =
+                            html.replace(/<[^>]+>/g, '').trim().length > 0
+                          const hasMedia = /<(img|iframe)\b/i.test(html)
+                          // Alt text is not rendered as a caption: the feed's AI
+                          // transform moves an image-only item's title/alt into the
+                          // body (ingest_rss_items), and a caption duplicated it.
+                          return (
+                            <>
+                              {(hasText || hasMedia) && (
+                                <div
+                                  className={`prose prose-sm dark:prose-invert text-foreground prose-a:text-primary prose-p:my-3 prose-p:leading-relaxed prose-ul:my-3 prose-ul:list-disc prose-ul:ps-6 prose-ul:marker:text-foreground prose-ol:my-3 prose-ol:list-decimal prose-ol:ps-6 prose-ol:marker:text-foreground prose-li:my-1 [&_th]:border-border [&_td]:border-border max-w-none [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-semibold [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 ${!post.bodyHtml && !post.data?.rss ? 'whitespace-pre-wrap' : ''} ${!singlePost && post.data?.rss ? 'line-clamp-6' : ''}`}
+                                  dangerouslySetInnerHTML={{ __html: html }}
+                                />
+                              )}
+                            </>
+                          )
+                        })()}
+                        {post.data?.media && post.data.media.length > 0 && (
+                          <PostMedia
+                            media={post.data.media}
+                            sensitive={post.sensitive}
+                          />
+                        )}
+                        {post.data?.poll && (
+                          <PostPoll
+                            feedId={post.feedId}
+                            postId={post.id}
+                            poll={post.data.poll}
+                            voted={post.voted}
+                            canVote={
+                              isLoggedIn &&
+                              !readOnly &&
+                              (usePerPostPermissions
+                                ? post.isOwner ||
+                                  post.permissions?.react ||
+                                  post.permissions?.comment ||
+                                  !post.permissions
+                                : !!canReact)
+                            }
+                            // The answer is the poll as it now stands and the
+                            // reader's vote, shown wherever the post is: All
+                            // feeds and the post's own page included.
+                            onVoted={(poll, voted) =>
+                              changePost(queryClient, post.id, {
+                                voted,
+                                data: { ...post.data, poll },
+                              })
+                            }
+                          />
+                        )}
+                      </>
                     )}
                   </>
                 )}
