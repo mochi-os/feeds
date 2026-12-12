@@ -11766,6 +11766,8 @@ def address_domain(address):
 	if len(parts) < 3:
 		return ""
 	host = parts[2]
+	if host.startswith("["):
+		return host[1:host.find("]")] if "]" in host else ""
 	if host.count(":") == 1:
 		host = host.split(":")[0]
 	return host
@@ -11790,12 +11792,22 @@ def rss_topic(token, path, feed=""):
 	return topic, hub
 
 def function_websub_topic(context, key, topic):
-	"""Whether a tokened web feed is still published, as the hub takes a
-	subscription to it."""
+	"""Whether a tokened web feed is still published at the topic, as the hub
+	takes a subscription to it: its feed is still here, and the topic is
+	still the address rss_topic gives it where feeds answers on the topic's
+	host (mochi.app.address), so a route made or moved since does not leave
+	a subscription to an address that no longer serves it."""
 	row = mochi.db.row("select entity from rss where token=?", key)
-	if not row:
+	domain = address_domain(topic)
+	if not row or not domain:
 		return False
-	return row["entity"] == "*" or mochi.db.exists("select 1 from feeds where id=?", row["entity"])
+	if row["entity"] == "*":
+		base = mochi.app.address(domain)
+		return base != "" and topic == base + "/rss?token=" + key
+	if not mochi.db.exists("select 1 from feeds where id=?", row["entity"]):
+		return False
+	base = mochi.app.address(domain, entity=row["entity"])
+	return base != "" and topic == base + "/" + mochi.entity.fingerprint(row["entity"]) + "/rss?token=" + key
 
 def function_websub_content(context, key, topic):
 	"""A tokened web feed's document, as the hub sends it to subscribers:
@@ -13446,14 +13458,13 @@ def fediverse_base(feed, acc=None):
 	there reaches the app or, under a route to the feed itself, the feed
 	(mochi.app.address), and nothing where that domain sends the feed's paths
 	elsewhere, as another domain of this server's would show the two share
-	it; else under this server's public address, else nothing."""
+	it; else where it answers for the feed on the host of this server's public
+	address for the request, else nothing."""
 	acc = acc or {}
 	if acc.get("hosted") and acc.get("domain"):
 		return mochi.app.address(acc["domain"], entity=feed)
-	base = mochi.server.url()
-	if not base:
-		return ""
-	return base + "/feeds"
+	domain = address_domain(mochi.server.url())
+	return mochi.app.address(domain, entity=feed) if domain else ""
 
 def fediverse_attachment(feed_id, att, variant="", acc=None):
 	"""An attachment as a Document in a Note: its public address where the
