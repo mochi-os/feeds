@@ -9951,7 +9951,10 @@ def event_comment_add(e):
 
 # The OpenGraph tags of a feed's page, or of a post's, for link previews.
 def opengraph_feed(params):
-	feed_id = params.get("feed", "")
+	# The entity core describes the page for, whose storage this reads: under
+	# a route to one feed, "/" and "/<post>" name no feed in their path, and
+	# "/<post>" fills the feed parameter with its pattern's own ":feed".
+	feed_id = params.get("entity", "") or params.get("feed", "")
 	post_id = params.get("post", "")
 
 	# Default values. Resolved via mochi.app.label() so anonymous viewers
@@ -11554,7 +11557,7 @@ def action_rss_all(a):
 			return
 		mode = rss_row["mode"]
 
-	topic, hub = rss_topic(token, "/feeds/rss")
+	topic, hub = rss_topic(token, "/rss")
 	if hub:
 		a.header("Link", "<" + hub + '>; rel="hub", <' + topic + '>; rel="self"')
 	a.header("Content-Type", "application/rss+xml; charset=utf-8")
@@ -11666,7 +11669,7 @@ def action_rss(a):
 			return
 		mode = rss_row["mode"]
 
-	topic, hub = rss_topic(token, "/feeds/" + mochi.entity.fingerprint(feed_id) + "/rss")
+	topic, hub = rss_topic(token, "/" + mochi.entity.fingerprint(feed_id) + "/rss", feed_id)
 	if hub:
 		a.header("Link", "<" + hub + '>; rel="hub", <' + topic + '>; rel="self"')
 	a.header("Content-Type", "application/rss+xml; charset=utf-8")
@@ -11756,12 +11759,29 @@ def rss_open(topic, hub):
 		out += '<atom:link rel="hub" href="' + escape_xml(hub) + '"/>\n<atom:link rel="self" href="' + escape_xml(topic) + '"/>\n'
 	return out
 
-def rss_topic(token, path):
+def address_domain(address):
+	"""The host a web address names, without its port: the domain
+	mochi.app.address takes."""
+	parts = address.split("/")
+	if len(parts) < 3:
+		return ""
+	host = parts[2]
+	if host.count(":") == 1:
+		host = host.split(":")[0]
+	return host
+
+def rss_topic(token, path, feed=""):
 	"""A tokened web feed's address as a topic of this server's hub, and the
-	hub's address; both empty without a token, or where the server has no
-	public address."""
-	base = mochi.server.url()
-	if not base or not token or not web_protocols():
+	hub's address: path under the address feeds answers at on the host of
+	the server's public address for the request (mochi.app.address), under a
+	route to the feed itself for a feed's own web feed. Both empty without a
+	token, where the server has no public address, or where that host sends
+	the path elsewhere."""
+	if not token or not web_protocols():
+		return "", ""
+	domain = address_domain(mochi.server.url())
+	base = mochi.app.address(domain, entity=feed) if domain else ""
+	if not base:
 		return "", ""
 	topic = base + path + "?token=" + token
 	hub = mochi.websub.hub(topic, token)
@@ -11778,21 +11798,26 @@ def function_websub_topic(context, key, topic):
 	return row["entity"] == "*" or mochi.db.exists("select 1 from feeds where id=?", row["entity"])
 
 def function_websub_content(context, key, topic):
-	"""A tokened web feed's document, as the hub sends it to subscribers."""
+	"""A tokened web feed's document, as the hub sends it to subscribers:
+	linked where feeds answers on the topic's host (mochi.app.address), under
+	a route to the feed itself for a feed's own web feed, as the document
+	fetched at the topic is; none where that host sends feeds' paths
+	elsewhere."""
 	row = mochi.db.row("select entity, mode from rss where token=?", key)
-	base = mochi.server.url()
-	if not row or not base:
+	domain = address_domain(topic)
+	if not row or not domain:
 		return None
-	hub = mochi.websub.hub(topic, key)
 	if row["entity"] == "*":
 		identity = service_identity()
-		if not identity:
+		base = mochi.app.address(domain)
+		if not identity or not base:
 			return None
-		return {"content": rss_all_document(identity["id"], row["mode"], base + "/feeds", topic, hub), "type": RSS_TYPE}
+		return {"content": rss_all_document(identity["id"], row["mode"], base, topic, mochi.websub.hub(topic, key)), "type": RSS_TYPE}
 	feed = mochi.db.row("select * from feeds where id=?", row["entity"])
-	if not feed:
+	base = mochi.app.address(domain, entity=feed["id"]) if feed else ""
+	if not base:
 		return None
-	return {"content": rss_document(feed, row["mode"], base + "/feeds", topic, hub), "type": RSS_TYPE}
+	return {"content": rss_document(feed, row["mode"], base, topic, mochi.websub.hub(topic, key)), "type": RSS_TYPE}
 
 def websub_announce(feed_id, table):
 	"""Tell the subscribers of the web feeds a change shows in: a post's in
@@ -12161,20 +12186,26 @@ def publish_excerpt(text, limit, link, omitted):
 	return excerpt + tail
 
 def post_link(feed_id, post_id):
-	"""The absolute address of a post here, or empty where the server has none."""
-	base = mochi.server.url()
+	"""The absolute address of a post here: where feeds answers for the
+	post's feed (mochi.app.address) on the host of the server's public
+	address for the request, under a route to the app or to the feed itself;
+	empty where the server has no address, or that host sends the feed's
+	paths elsewhere."""
+	domain = address_domain(mochi.server.url())
+	base = mochi.app.address(domain, entity=feed_id) if domain else ""
 	if not base:
 		return ""
-	return base + post_url(feed_id, post_id)
+	return base + post_path(feed_id, post_id)
 
 def post_link_for(feed_id, post_id, acc):
 	"""The address a copy of a post on an account links back to: for an
 	account hosted here, the post where this app answers on the account's own
-	domain (mochi.app.address), which names no other domain of this server's,
-	or nothing where that domain sends the app's paths elsewhere; else
+	domain for the post's feed (mochi.app.address), under a route to the app
+	or to the feed itself, which names no other domain of this server's, or
+	nothing where that domain sends the feed's paths elsewhere; else
 	post_link."""
 	if acc and acc.get("hosted") and acc.get("domain"):
-		address = mochi.app.address(acc["domain"])
+		address = mochi.app.address(acc["domain"], entity=feed_id)
 		if not address:
 			return ""
 		return address + post_path(feed_id, post_id)
@@ -13408,17 +13439,17 @@ FEDIVERSE_LIMITS = {"images": MASTODON_ATTACHMENTS, "video": 1, "image_bytes": M
 # The public, as a Note addresses it.
 FEDIVERSE_PUBLIC = "https://www.w3.org/ns/activitystreams#Public"
 
-def fediverse_base(acc=None):
-	"""Where this app answers for a published post's links: on a hosted
-	account's own domain, where its Note is served - a server may have no
-	address of its own and serve only its people's domains - as a request
-	there reaches the app (mochi.app.address), and nothing where that domain
-	sends the app's paths elsewhere, as another domain of this server's would
-	show the two share it; else under this server's public address, else
-	nothing."""
+def fediverse_base(feed, acc=None):
+	"""Where this app answers for the links of a feed's published post: on a
+	hosted account's own domain, where its Note is served - a server may have
+	no address of its own and serve only its people's domains - as a request
+	there reaches the app or, under a route to the feed itself, the feed
+	(mochi.app.address), and nothing where that domain sends the feed's paths
+	elsewhere, as another domain of this server's would show the two share
+	it; else under this server's public address, else nothing."""
 	acc = acc or {}
 	if acc.get("hosted") and acc.get("domain"):
-		return mochi.app.address(acc["domain"])
+		return mochi.app.address(acc["domain"], entity=feed)
 	base = mochi.server.url()
 	if not base:
 		return ""
@@ -13428,7 +13459,7 @@ def fediverse_attachment(feed_id, att, variant="", acc=None):
 	"""An attachment as a Document in a Note: its public address where the
 	post is served, as the attachment routes serve it, the preview variant for
 	an image over the limit. None where there is no public address."""
-	base = fediverse_base(acc)
+	base = fediverse_base(feed_id, acc)
 	fingerprint = mochi.entity.fingerprint(feed_id)
 	if not base or not fingerprint:
 		return None
