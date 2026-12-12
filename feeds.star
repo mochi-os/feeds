@@ -10006,7 +10006,7 @@ def opengraph_feed(params):
 				attachments = attachment_list(post_id)
 				for att in attachments:
 					if att.get("type", "").startswith("image/"):
-						og["image"] = "-/attachments/" + att["id"]
+						og["image"] = opengraph_image(params, feed, att)
 						break
 		else:
 			# No specific post - check the most recent public post for an
@@ -10017,10 +10017,19 @@ def opengraph_feed(params):
 				attachments = attachment_list(recent["id"])
 				for att in attachments:
 					if att.get("type", "").startswith("image/"):
-						og["image"] = "-/attachments/" + att["id"]
+						og["image"] = opengraph_image(params, feed, att)
 						break
 
 	return og
+
+def opengraph_image(params, feed, att):
+	"""A picture's address for a page's OpenGraph, from the host's root: the
+	feed's attachment route under the path feeds answers at on the page's
+	host (the base core gives the function, as a.base gives an action). A
+	relative address would be joined under the page's own path, which a post's
+	page nests beneath the feed's."""
+	fingerprint = feed["fingerprint"] if feed.get("fingerprint") else mochi.entity.fingerprint(feed["id"])
+	return params["base"] + "/" + fingerprint + "/-/attachments/" + att["id"]
 
 # CROSS-APP PROXY ACTIONS
 
@@ -11549,15 +11558,16 @@ def action_rss_all(a):
 	if hub:
 		a.header("Link", "<" + hub + '>; rel="hub", <' + topic + '>; rel="self"')
 	a.header("Content-Type", "application/rss+xml; charset=utf-8")
-	a.print(rss_all_document(a.user.identity.id, mode, a.origin, topic, hub))
+	a.print(rss_all_document(a.user.identity.id, mode, a.origin + a.base, topic, hub))
 
-def rss_all_document(user_id, mode, origin, topic="", hub=""):
+def rss_all_document(user_id, mode, base, topic="", hub=""):
 	"""The all-feeds web feed: the public posts of every feed the user
-	follows and, in the all mode, their comments, newest first; naming this
-	server's hub where the address is one of its topics (phase 29)."""
+	follows and, in the all mode, their comments, newest first, linked under
+	base, the address feeds answers at; naming this server's hub where the
+	address is one of its topics (phase 29)."""
 	out = [rss_open(topic, hub)]
 	out.append('<title>' + escape_xml(mochi.app.label("rss.all.title")) + '</title>\n')
-	out.append('<link>' + escape_xml(origin + '/feeds') + '</link>\n')
+	out.append('<link>' + escape_xml(base) + '</link>\n')
 	out.append('<description>' + escape_xml(mochi.app.label("rss.all.description")) + '</description>\n')
 
 	# Build feed name lookup
@@ -11604,7 +11614,7 @@ def rss_all_document(user_id, mode, origin, topic="", hub=""):
 		else:
 			title = feed_name
 
-		link = origin + "/feeds/" + feed_fp + "/" + item_fp
+		link = base + "/" + feed_fp + "/" + item_fp
 
 		out.append('<item>\n')
 		out.append('<title>' + escape_xml(title) + '</title>\n')
@@ -11660,19 +11670,20 @@ def action_rss(a):
 	if hub:
 		a.header("Link", "<" + hub + '>; rel="hub", <' + topic + '>; rel="self"')
 	a.header("Content-Type", "application/rss+xml; charset=utf-8")
-	a.print(rss_document(feed_data, mode, a.origin, topic, hub))
+	a.print(rss_document(feed_data, mode, a.origin + a.base, topic, hub))
 
-def rss_document(feed_data, mode, origin, topic="", hub=""):
+def rss_document(feed_data, mode, base, topic="", hub=""):
 	"""A feed's web feed: its public posts and, in the all mode, their
-	comments, newest first; naming this server's hub where the address is
-	one of its topics (phase 29)."""
+	comments, newest first, linked under base, the address feeds answers at;
+	naming this server's hub where the address is one of its topics (phase
+	29)."""
 	feed_id = feed_data["id"]
 	feed_name = feed_data.get("name", mochi.app.label("feed.name.fallback"))
 	fingerprint = mochi.entity.fingerprint(feed_id)
 
 	out = [rss_open(topic, hub)]
 	out.append('<title>' + escape_xml(feed_name) + '</title>\n')
-	out.append('<link>' + escape_xml(origin + '/feeds/' + fingerprint) + '</link>\n')
+	out.append('<link>' + escape_xml(base + '/' + fingerprint) + '</link>\n')
 	out.append('<description>' + escape_xml(mochi.app.label("rss.feed.description", name=feed_name)) + '</description>\n')
 
 	# Public posts only: a web feed is read by anyone holding its address.
@@ -11697,7 +11708,7 @@ def rss_document(feed_data, mode, origin, topic="", hub=""):
 		if text_codepoints(body) > 500:
 			body = text_cut(body, 500) + "..."
 
-		link = origin + "/feeds/" + fingerprint + "/" + item_fp
+		link = base + "/" + fingerprint + "/" + item_fp
 
 		# A post has no title of its own, and the feed's name on every item
 		# would be all a reader lists; a comment is titled by its author.
@@ -11777,11 +11788,11 @@ def function_websub_content(context, key, topic):
 		identity = service_identity()
 		if not identity:
 			return None
-		return {"content": rss_all_document(identity["id"], row["mode"], base, topic, hub), "type": RSS_TYPE}
+		return {"content": rss_all_document(identity["id"], row["mode"], base + "/feeds", topic, hub), "type": RSS_TYPE}
 	feed = mochi.db.row("select * from feeds where id=?", row["entity"])
 	if not feed:
 		return None
-	return {"content": rss_document(feed, row["mode"], base, topic, hub), "type": RSS_TYPE}
+	return {"content": rss_document(feed, row["mode"], base + "/feeds", topic, hub), "type": RSS_TYPE}
 
 def websub_announce(feed_id, table):
 	"""Tell the subscribers of the web feeds a change shows in: a post's in
@@ -13383,8 +13394,8 @@ def publish_schema_create():
 # delivers as the account and serves what the account published under its id:
 # the object a post becomes is built here, in the network's form, both when the
 # post goes out and when another server asks for it (activitypub/object). The
-# text goes whole, as sanitised HTML with mention and hashtag links, since a
-# receiving server shows a remote post of any length; the attachments that fit
+# text goes whole, as sanitised HTML with mention links, since a receiving
+# server shows a remote post of any length; the attachments that fit
 # Mastodon's defaults go as links to this server's public attachment routes,
 # the rest are left to the post's page, which the object names as its url
 # (decision 24). A visitor from another network follows a feed's account from
@@ -13412,14 +13423,6 @@ def fediverse_base(acc=None):
 	if not base:
 		return ""
 	return base + "/feeds"
-
-def fediverse_tags_base(acc=None):
-	"""Where a hashtag link in a published post leads: the feed search where
-	the post is served, or nothing where there is no public address."""
-	base = fediverse_base(acc)
-	if not base:
-		return ""
-	return base + "/search?q=%23"
 
 def fediverse_attachment(feed_id, att, variant="", acc=None):
 	"""An attachment as a Document in a Note: its public address where the
@@ -13474,8 +13477,9 @@ def fediverse_plain(text):
 
 def fediverse_note(acc, feed, post_id, body, format, link, attachments, source, features=None):
 	"""The Note a post becomes on a hosted fediverse account: the text as HTML
-	with mentions and hashtags linked and tagged, the attachments that fit, the
-	post's page as its url, and a sourced post's origin named first (decision
+	with mentions linked, hashtags left as text, since feeds has no page for
+	one, and both tagged, the attachments that fit, the post's page as its
+	url, and a sourced post's origin named first (decision
 	30). Its content warning is the summary, its sensitive flag travels, its
 	language names the content's, a poll makes it a Question, and its
 	visibility sets the addressing: public to the public with the followers
@@ -13487,7 +13491,7 @@ def fediverse_note(acc, feed, post_id, body, format, link, attachments, source, 
 	text = sourced_text(source, body) if source else body
 	if format != "markdown":
 		text = fediverse_plain(text)
-	rendered = mochi.text.fediverse(text, tags=fediverse_tags_base(acc))
+	rendered = mochi.text.fediverse(text)
 	note = {"type": "Note", "content": rendered["html"], "sensitive": bool(features["sensitive"]) or bool(features["warning"])}
 	if features["warning"]:
 		note["summary"] = features["warning"]
@@ -13523,12 +13527,8 @@ def fediverse_note(acc, feed, post_id, body, format, link, attachments, source, 
 			tag["href"] = found["id"]
 			mentioned.append(found["id"])
 		tags.append(tag)
-	base = fediverse_tags_base(acc)
 	for hashtag in rendered["hashtags"]:
-		tag = {"type": "Hashtag", "name": "#" + hashtag}
-		if base:
-			tag["href"] = base + hashtag
-		tags.append(tag)
+		tags.append({"type": "Hashtag", "name": "#" + hashtag})
 	if tags:
 		note["tag"] = tags
 	if mentioned and acc.get("url"):
@@ -13881,7 +13881,7 @@ def reply_note(acc, comment_id, place, body, feed):
 	target = place_id(place)
 	if not target or not target.startswith("http"):
 		return None
-	note = {"type": "Note", "content": mochi.text.fediverse(fediverse_plain(body), tags=fediverse_tags_base(acc))["html"], "inReplyTo": target, "sensitive": False}
+	note = {"type": "Note", "content": mochi.text.fediverse(fediverse_plain(body))["html"], "inReplyTo": target, "sensitive": False}
 	if feed:
 		note["mochi:comment"] = comment_id
 		note["mochi:digest"] = reply_digest(feed, comment_id)
