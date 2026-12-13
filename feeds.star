@@ -11561,7 +11561,7 @@ def action_rss_all(a):
 	if hub:
 		a.header("Link", "<" + hub + '>; rel="hub", <' + topic + '>; rel="self"')
 	a.header("Content-Type", "application/rss+xml; charset=utf-8")
-	a.print(rss_all_document(a.user.identity.id, mode, a.origin + a.base, topic, hub))
+	a.print(rss_all_document(a.user.identity.id, mode, rss_base(a), topic, hub))
 
 def rss_all_document(user_id, mode, base, topic="", hub=""):
 	"""The all-feeds web feed: the public posts of every feed the user
@@ -11673,7 +11673,7 @@ def action_rss(a):
 	if hub:
 		a.header("Link", "<" + hub + '>; rel="hub", <' + topic + '>; rel="self"')
 	a.header("Content-Type", "application/rss+xml; charset=utf-8")
-	a.print(rss_document(feed_data, mode, a.origin + a.base, topic, hub))
+	a.print(rss_document(feed_data, mode, rss_base(a, feed_id), topic, hub))
 
 def rss_document(feed_data, mode, base, topic="", hub=""):
 	"""A feed's web feed: its public posts and, in the all mode, their
@@ -11772,17 +11772,31 @@ def address_domain(address):
 		host = host.split(":")[0]
 	return host
 
+def rss_address(feed=""):
+	"""The address feeds answers at on the host of the server's public
+	address for the request (mochi.app.address), under a route to the feed
+	itself for a feed's own web feed; empty where the server has no public
+	address, or where that host sends feeds' paths elsewhere."""
+	domain = address_domain(mochi.server.url())
+	return mochi.app.address(domain, entity=feed) if domain else ""
+
+def rss_base(a, feed=""):
+	"""The address a web feed served to a request links its items under: the
+	one its topic is under (rss_address), so the items and the self link name
+	one host even on a host the server does not serve, where the public
+	address names another; else, with none, the request's own."""
+	return rss_address(feed) or a.origin + a.base
+
 def rss_topic(token, path, feed=""):
 	"""A tokened web feed's address as a topic of this server's hub, and the
 	hub's address: path under the address feeds answers at on the host of
-	the server's public address for the request (mochi.app.address), under a
+	the server's public address for the request (rss_address), under a
 	route to the feed itself for a feed's own web feed. Both empty without a
 	token, where the server has no public address, or where that host sends
 	the path elsewhere."""
 	if not token or not web_protocols():
 		return "", ""
-	domain = address_domain(mochi.server.url())
-	base = mochi.app.address(domain, entity=feed) if domain else ""
+	base = rss_address(feed)
 	if not base:
 		return "", ""
 	topic = base + path + "?token=" + token
