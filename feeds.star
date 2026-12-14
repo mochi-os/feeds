@@ -41,6 +41,18 @@ def clamped_relevance(value):
         return 0.0
     return min(max(value, 0), 100)
 
+# The sources a tag comes from: a person, the AI tagger, a feed's RSS items.
+TAG_SOURCES = ("manual", "ai", "rss")
+
+# tag_source(value) -> a peer-supplied tag source: one of TAG_SOURCES, else
+# "manual".
+def tag_source(value):
+    return value if type(value) == "string" and value in TAG_SOURCES else "manual"
+
+# tag_text(value) -> a peer-supplied tag id, qid or author: text, else empty.
+def tag_text(value):
+    return value if type(value) == "string" else ""
+
 # row_time(value, oldest) -> a peer-supplied timestamp: an int from oldest to a
 # day from now, else None. A post dated years ahead would stay first in every
 # reader's list for good.
@@ -2521,16 +2533,26 @@ def ai_rerank_batch(feed_id):
 # JSON snapshot of the post so the saved list renders from one local query
 # without fanning out to feeds that may be offline.
 
-# List the current user's saved posts, most recently saved first.
+# List the current user's saved posts, most recently saved first. Each
+# snapshot names the row's own post and feed (id, feedId), which the clients
+# key, open and remove a saved post by, whatever wrote it: a copy from before
+# the import and the Mastodon interface wrote the clients' shape carries
+# neither, or the feed under another key.
 def action_saved_list(a):
 	if not a.user:
 		a.error.label(401, "errors.not_logged_in")
 		return
-	rows = mochi.db.rows("select data, created from saved where user=? order by created desc", a.user.identity.id)
+	rows = mochi.db.rows("select feed, post, data, created from saved where user=? order by created desc", a.user.identity.id)
 	posts = []
 	for r in rows:
 		item = json.decode(r["data"], None)
-		if item:
+		if type(item) == "dict":
+			item["id"] = r["post"]
+			if r["feed"]:
+				item["feedId"] = r["feed"]
+			for old, new in (("feed_name", "feedName"), ("feed_fingerprint", "feedFingerprint")):
+				if item.get(new) == None and type(item.get(old)) == "string":
+					item[new] = item[old]
 			# "created" is the saved-at time; the post snapshot is nested under
 			# "post" so its own "created" (post time) is preserved.
 			posts.append({"post": item, "created": r["created"]})
@@ -2556,8 +2578,8 @@ def action_saved_add(a):
 
 # saved_feed(given, data) -> the feed a saved post is of: the one the request
 # names, or for a client that names none, the one its stored copy names
-# (feedId as the web and Android clients write it, feed as the Mastodon
-# interface and an import do); "" when neither does.
+# (feedId as the web and Android clients, an import and the Mastodon interface
+# write it, feed as the last two wrote it before); "" when neither does.
 def saved_feed(given, data):
 	if type(given) == "string" and given:
 		return given if len(given) <= 100 else ""
@@ -2591,6 +2613,23 @@ def action_saved_refresh(a):
 	mochi.db.execute("update saved set data=? where user=? and feed=? and post=?", data, a.user.identity.id, feed, post)
 	return {"data": {"saved": mochi.db.exists("select 1 from saved where user=? and feed=? and post=?", a.user.identity.id, feed, post)}}
 
+# saved_snapshot(post, feed) -> the copy of a stored post its saved view shows,
+# in the shape the web and Android clients save a post in (toSnapshot), for a
+# post saved on the server's side: by an import of an account's bookmarks, or
+# through the Mastodon interface. feed is the post's feed row, or None.
+def saved_snapshot(post, feed):
+	data = json.decode(post.get("data", "") or "{}", None)
+	name = feed.get("name", "") if feed else ""
+	# The author a card shows is the feed's name, as the clients show a post.
+	return {
+		"id": post["id"], "feedId": post["feed"],
+		"feedName": name, "feedFingerprint": feed.get("fingerprint", "") if feed else "",
+		"author": name, "created": post["created"], "body": post["body"],
+		"data": data if type(data) == "dict" else {},
+		"warning": post.get("warning") or "", "sensitive": bool(post.get("sensitive")),
+		"visibility": post.get("visibility") or "public", "language": post.get("language") or "",
+	}
+
 # saved_set saves a post of a feed for the user with the data its saved view
 # shows, or changes that data where it is saved.
 def saved_set(user, feed, post, data):
@@ -2610,7 +2649,7 @@ def action_saved_remove(a):
 		a.error.label(400, "errors.post_id_required")
 		return
 	# The post of the feed named. A client from before saved posts were keyed
-	# on their feed (the Android client of this release) names none, and
+	# on their feed (an Android client before it named one) names none, and
 	# removes the post from every feed it was saved from.
 	feed = a.input("feed")
 	if feed != None:
@@ -8458,7 +8497,7 @@ def schema_import(feed_id, schema):
 				mochi.db.execute(
 					"insert or ignore into tags (id, object, label, qid, relevance, source) values (?, ?, ?, ?, ?, ?)",
 					t.get("id", ""), id, t.get("label", ""),
-					t.get("qid", ""), clamped_relevance(t.get("relevance")), t.get("source", "manual")
+					tag_text(t.get("qid")), clamped_relevance(t.get("relevance")), tag_source(t.get("source"))
 				)
 	# Comments come oldest first, within a part and across a pull's parts, so
 	# a reply follows the comment it answers; one answering a comment not held
@@ -8534,7 +8573,7 @@ def schema_import(feed_id, schema):
 		mochi.db.execute(
 			"insert or ignore into tags (id, object, label, qid, relevance, source) values (?, ?, ?, ?, ?, ?)",
 			t.get("id", ""), t.get("object", ""), t.get("label", ""),
-			t.get("qid", ""), number(t.get("relevance"), 0.0), t.get("source", "manual")
+			tag_text(t.get("qid")), clamped_relevance(t.get("relevance")), tag_source(t.get("source"))
 		)
 	return list(inserted) + list(added)
 
@@ -9151,21 +9190,32 @@ def event_tag_refused(e):
 		return
 	feed_id = feed_data["id"]
 	post_id = e.content("post")
-	label = validate_tag(e.content("label") or "")
-	if not post_id or not label:
+	label = e.content("label")
+	label = validate_tag(label) if type(label) == "string" else None
+	if type(post_id) != "string" or not post_id or not label:
 		return
 	if not mochi.db.exists("select 1 from posts where id=? and feed=?", post_id, feed_id):
 		return
+	# The owner's tag is read as event_tag_add reads one: its relevance held
+	# to the range, its id, qid, source and author text, and its source one a
+	# tag can have. A message carrying one that is not is dropped whole.
 	tag = e.content("tag")
+	if tag != None:
+		if type(tag) != "dict" or tag.get("label") != label:
+			return
+		for key in ("id", "qid", "source", "author"):
+			if tag.get(key) != None and type(tag.get(key)) != "string":
+				return
+		if not tag.get("id"):
+			return
 	fingerprint = mochi.entity.fingerprint(feed_id)
 	held = mochi.db.row("select id from tags where object=? and label=?", post_id, label)
 	mochi.db.execute("delete from tags where object=? and label=?", post_id, label)
-	if type(tag) == "dict" and tag.get("label") == label and tag.get("id"):
-		source = tag.get("source") or "manual"
-		relevance = tag.get("relevance") or 0
-		author = tag.get("author") or ""
+	if tag:
+		source = tag_source(tag.get("source"))
+		relevance = clamped_relevance(tag.get("relevance"))
 		mochi.db.execute("insert or ignore into tags (id, object, label, qid, relevance, source, author) values (?, ?, ?, ?, ?, ?, ?)",
-			tag["id"], post_id, label, tag.get("qid") or "", relevance, source, author if type(author) == "string" else "")
+			tag["id"], post_id, label, tag.get("qid") or "", relevance, source, tag.get("author") or "")
 		if fingerprint:
 			websocket_write(fingerprint, {"type": "tag/add", "feed": feed_id, "post": post_id, "tag": {"id": tag["id"], "label": label, "source": source, "relevance": relevance}})
 	elif held and fingerprint:
@@ -9188,9 +9238,9 @@ def event_tag_add(e):
 	# feed could tag posts in another of the user's feeds.
 	if not mochi.db.exists("select 1 from posts where id=? and feed=?", object_id, feed_data["id"]):
 		return
-	qid = e.content("qid") or ""
+	qid = tag_text(e.content("qid"))
 	relevance = clamped_relevance(e.content("relevance"))
-	source = e.content("source") or "manual"
+	source = tag_source(e.content("source"))
 	author = e.content("author") or ""
 	if type(author) != "string":
 		author = ""
@@ -9237,9 +9287,9 @@ def event_tag_add_batch(e):
 		# The tagged post must belong to the sending feed (see event_tag_add).
 		if not mochi.db.exists("select 1 from posts where id=? and feed=?", object_id, feed_data["id"]):
 			continue
-		qid = item.get("qid", "") or ""
+		qid = tag_text(item.get("qid"))
 		relevance = clamped_relevance(item.get("relevance"))
-		source = item.get("source", "manual") or "manual"
+		source = tag_source(item.get("source"))
 		existing = mochi.db.row("select id from tags where object=? and label=?", object_id, label)
 		if existing:
 			if existing["id"] != tag_id:
@@ -13115,7 +13165,7 @@ def import_step(feed, acc, kind, cursor, user_id):
 			for remote in item["remotes"]:
 				published_record(feed["id"], remote)
 			if kind == "bookmarks":
-				mochi.db.execute("insert or ignore into saved (id, user, feed, post, data, created) values (?, ?, ?, ?, ?, ?)", mochi.uid(), user_id, feed["id"], post_id, json.encode({"feed": feed["id"], "body": item["text"], "link": item["link"]}), mochi.time.now())
+				mochi.db.execute("insert or ignore into saved (id, user, feed, post, data, created) values (?, ?, ?, ?, ?, ?)", mochi.uid(), user_id, feed["id"], post_id, json.encode(saved_snapshot(mochi.db.row("select * from posts where id=?", post_id), feed)), mochi.time.now())
 			count += 1
 		cursor = page.get("cursor", "") or ""
 		pages += 1
