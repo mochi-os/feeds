@@ -12,8 +12,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
-  connectionErrorMessage,
-  toast,
+  reportPartFailure,
   useDiscardGuard,
   useFocusOnArrival,
   useLazyPart,
@@ -111,10 +110,13 @@ export function NewPostDialog({
 
   // The dialog cannot work without its form. It closes and says why, and the
   // next press asks for it again.
-  const loadFailed = useCallback(() => {
-    setIsOpen(false)
-    toast.error(connectionErrorMessage())
-  }, [setIsOpen])
+  const loadFailed = useCallback(
+    (error: unknown) => {
+      setIsOpen(false)
+      void reportPartFailure(error)
+    },
+    [setIsOpen]
+  )
   const loaded = useLazyPart(newPostForm, isOpen, loadFailed)
   const content = useRef<HTMLDivElement>(null)
   useFocusOnArrival(content, loaded)
