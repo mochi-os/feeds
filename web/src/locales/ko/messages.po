@@ -204,6 +204,14 @@ msgstr "{from}~{to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {#시간}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {#분}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "계정 추가에 실패했어요"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "댓글 추가에 실패했어요"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "피드 소스를 불러오지 못했습니다"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "피드 불러오기에 실패했어요"
@@ -2720,6 +2730,10 @@ msgstr "팔로우하지 않음"
 msgid "Not found"
 msgstr "찾을 수 없음"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "전송되지 않음"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "설정되지 않음"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "게시물 내용"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "게시물이 만들어졌어요"
 
@@ -3017,6 +3032,10 @@ msgstr "{0}에 게시"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Bluesky 피드로 게시했어요"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "다른 네트워크에 게시 중"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3296,6 +3315,7 @@ msgid "Resign game?"
 msgstr "게임을 기권할까요?"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "다시 시도"
 

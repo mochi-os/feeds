@@ -204,6 +204,14 @@ msgstr "{from} മുതൽ {to} വരെ"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# മണിക്കൂർ} other {# മണിക്കൂറുകൾ}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# മിനിറ്റ്} other {# മിനിറ്റുകൾ}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "അക്കൗണ്ട് ചേർക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "അഭിപ്രായം ചേർക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "ഫീഡ് ഉറവിടങ്ങൾ ലോഡ് ചെയ്യാൻ പരാജയപ്പെട്ടു"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "ഫീഡുകൾ ലോഡുചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു"
@@ -2720,6 +2730,10 @@ msgstr "പിന്തുടരുന്നില്ല"
 msgid "Not found"
 msgstr "കണ്ടെത്തിയില്ല"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "അയച്ചിട്ടില്ല"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "സജ്ജമാക്കിയിട്ടില്ല"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "പോസ്റ്റ് ഉള്ളടക്കം"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "പോസ്റ്റ് സൃഷ്ടിച്ചു"
 
@@ -3017,6 +3032,10 @@ msgstr "{0}-ലേക്ക് പ്രസിദ്ധീകരിക്കു�
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Bluesky ഫീഡായി പ്രസിദ്ധീകരിച്ചു"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "മറ്റ് നെറ്റ്‌വർക്കുകളിൽ പ്രസിദ്ധീകരിക്കുന്നു"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3296,6 +3315,7 @@ msgid "Resign game?"
 msgstr "ഗെയിമിൽ നിന്ന് പിന്മാറണോ?"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "വീണ്ടും ശ്രമിക്കുക"
 

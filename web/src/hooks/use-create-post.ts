@@ -44,14 +44,17 @@ export function useCreatePost() {
           mentions: input.mentions,
         }
         // A post whose answer was lost was most likely made: the same post
-        // sent again goes under the same id, and the server answers with it.
+        // sent again goes under the same id for as long as the draft stands,
+        // and the server answers with it.
         sent = { ...payload, files: input.files.map(fileKey) }
-        // Shown already, the post the id names was made: the same post sent
-        // again is a new one.
-        const id = resend.id(
-          sent,
-          (held) => cachedPosts(queryClient, held).length > 0
-        )
+        const id = resend.id(sent)
+        // Shown already, the post the id names was made though its answer
+        // was lost: the send is settled, and its files are not sent again.
+        if (cachedPosts(queryClient, id).length > 0) {
+          resend.done(sent)
+          toast.success(t`Post created`)
+          return
+        }
         if (input.files.length) {
           await upload(
             (onProgress) => feedsApi.createPost({ ...payload, id }, onProgress),

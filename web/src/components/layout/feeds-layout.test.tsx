@@ -26,13 +26,18 @@ const state = vi.hoisted(() => ({
   preloaded: new Set<unknown>(),
   /** The feed saved as the one the app opens on. */
   last: vi.fn(),
+  /** The error toasts shown. */
+  error: vi.fn(),
 }))
 state.arrived = new Promise<void>((resolve) => {
   state.release = resolve
 })
 
 vi.mock('@/api/feeds', () => ({ feedsApi: { view: vi.fn() } }))
-vi.mock('@/lib/saved', () => ({ loadSaved: vi.fn() }))
+vi.mock('@/lib/saved', async (original) => ({
+  ...(await original<typeof import('@/lib/saved')>()),
+  loadSaved: vi.fn(),
+}))
 vi.mock('@/hooks/use-feeds-storage', () => ({ setLastFeed: state.last }))
 vi.mock('@/features/feeds/components/create-feed-dialog', () => ({
   CreateFeedDialog: () => null,
@@ -51,15 +56,22 @@ vi.mock('@/features/feeds/components/new-post-form', async () => {
 
 vi.mock('@mochi/web', async (original) => {
   const { useSidebarContext } = await import('@/context/sidebar-context')
+  const actual = await original<typeof import('@mochi/web')>()
   return {
-    ...(await original<typeof import('@mochi/web')>()),
+    ...actual,
+    toast: { ...actual.toast, error: state.error },
     // The sidebar's entries, each a button, and a feed page's New post.
     AuthenticatedLayout: ({
       sidebarData,
     }: {
       sidebarData: {
         navGroups: {
-          items: { title: string; onClick?: () => void; onSelect?: () => void }[]
+          items: {
+            title: string
+            meta?: string
+            onClick?: () => void
+            onSelect?: () => void
+          }[]
         }[]
       }
     }) => {
@@ -73,6 +85,7 @@ vi.mock('@mochi/web', async (original) => {
                 <button type='button' onClick={item.onClick ?? item.onSelect}>
                   {item.title}
                 </button>
+                {item.meta && <span>{item.meta}</span>}
               </li>
             ))}
           <li>
@@ -158,6 +171,16 @@ describe('feeds layout saved posts', () => {
     // THE POINT: the saved list is the app's own action, which such a domain
     // resolves only as the feed's, and refuses.
     expect(loadSaved).not.toHaveBeenCalled()
+    // Nor does the sidebar lead to a Saved page that could only fail there.
+    expect(screen.queryByRole('button', { name: 'Saved' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Find feeds' })).toBeTruthy()
+  })
+
+  it('offers a signed-in reader the Saved page', async () => {
+    useFeedsStore.setState({ loaded: true })
+    show()
+    await act(async () => {})
+    expect(screen.getByRole('button', { name: 'Saved' })).toBeTruthy()
   })
 
   it('asks nothing for a visitor who is not signed in', async () => {
@@ -181,7 +204,8 @@ describe('feeds layout failed roster', () => {
     const retry = await screen.findByRole('button', {
       name: 'Retry feeds load',
     })
-    expect(useFeedsStore.getState().error).toBe('Database busy')
+    // The server's reason is on the entry, not only in the store.
+    expect(screen.getByText('Database busy')).toBeTruthy()
 
     await act(async () => retry.click())
     await vi.waitFor(() => expect(feedsApi.view).toHaveBeenCalledTimes(2))
@@ -190,6 +214,28 @@ describe('feeds layout failed roster', () => {
         screen.queryByRole('button', { name: 'Retry feeds load' })
       ).toBeNull()
     )
+    expect(screen.queryByText('Database busy')).toBeNull()
+    expect(state.error).not.toHaveBeenCalled()
+  })
+
+  // A retry the reader pressed that fails again says why, as a refusal a
+  // retry cannot lift would otherwise look like nothing happened.
+  it('says why when a retry fails again', async () => {
+    vi.mocked(feedsApi.view).mockRejectedValue({
+      response: { status: 403, data: { error: 'You are blocked' } },
+    })
+    show()
+
+    const retry = await screen.findByRole('button', {
+      name: 'Retry feeds load',
+    })
+    expect(state.error).not.toHaveBeenCalled()
+    await act(async () => retry.click())
+    await vi.waitFor(() =>
+      expect(state.error).toHaveBeenCalledWith('You are blocked')
+    )
+    expect(feedsApi.view).toHaveBeenCalledTimes(2)
+    expect(screen.getByText('You are blocked')).toBeTruthy()
   })
 })
 

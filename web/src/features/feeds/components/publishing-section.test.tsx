@@ -249,9 +249,46 @@ describe('Publishing section', () => {
       fireEvent.click(screen.getAllByRole('switch')[1])
     })
     await waitFor(() =>
-      expect(state.setPublish).toHaveBeenCalledWith('feed-1', ['m1', 'b1'])
+      expect(state.setPublish).toHaveBeenCalledWith('feed-1', 'b1', true)
     )
     expect(screen.queryByText(/Delete the copies/)).toBeNull()
+  })
+
+  // Each switch sends its own account's change and keeps its own moved
+  // state: a second switch moved before the first is answered neither
+  // undoes the first's change nor puts its switch back.
+  it('keeps two switches moved at once, each sending its own change', async () => {
+    const answers: Record<string, () => void> = {}
+    state.setPublish.mockImplementation(
+      (_feed: string, account: string) =>
+        new Promise((resolve) => {
+          answers[account] = () => resolve({ publish: ['m1'], kept: {} })
+        })
+    )
+    show()
+    const first = await screen.findByRole('switch', {
+      name: 'Publish to alice.bsky.social',
+    })
+    const second = screen.getByRole('switch', {
+      name: 'Publish to alice.example.com',
+    })
+    fireEvent.click(first)
+    fireEvent.click(second)
+    expect(state.setPublish).toHaveBeenCalledWith('feed-1', 'b1', true)
+    expect(state.setPublish).toHaveBeenCalledWith('feed-1', 'b2', true)
+    expect(first).toHaveAttribute('aria-checked', 'true')
+    expect(second).toHaveAttribute('aria-checked', 'true')
+    // The second is answered first. The list read again holds neither, so
+    // the second shows what the server holds, while the first stays where
+    // it was moved until its own answer.
+    await act(async () => answers.b2())
+    await waitFor(() =>
+      expect(state.getPublish.mock.calls.length).toBeGreaterThan(1)
+    )
+    await waitFor(() =>
+      expect(second).toHaveAttribute('aria-checked', 'false')
+    )
+    expect(first).toHaveAttribute('aria-checked', 'true')
   })
 
   it('switching an account off keeps its copies and offers to delete them', async () => {
@@ -263,7 +300,7 @@ describe('Publishing section', () => {
       fireEvent.click(screen.getAllByRole('switch')[0])
     })
     await waitFor(() =>
-      expect(state.setPublish).toHaveBeenCalledWith('feed-1', [])
+      expect(state.setPublish).toHaveBeenCalledWith('feed-1', 'm1', false)
     )
     expect(
       await screen.findByText('Delete the copies on @alice@mastodon.social?')

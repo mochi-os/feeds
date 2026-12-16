@@ -17,6 +17,9 @@ import { SharePage } from './share-page'
 const state = vi.hoisted(() => ({
   feeds: [] as unknown[],
   loaded: true,
+  error: null as string | null,
+  /** The store's roster load, which keeps a failure as its error. */
+  load: vi.fn(),
   submit: vi.fn(),
   navigate: vi.fn(),
   canGoBack: false,
@@ -26,10 +29,20 @@ const state = vi.hoisted(() => ({
   create: vi.fn(),
 }))
 
-vi.mock('@/stores/feeds-store', () => ({
-  useFeedsStore: (select: (s: unknown) => unknown) =>
-    select({ feeds: state.feeds, loaded: state.loaded }),
-}))
+vi.mock('@/stores/feeds-store', () => {
+  const read = () => ({
+    feeds: state.feeds,
+    loaded: state.loaded,
+    error: state.error,
+    load: state.load,
+  })
+  return {
+    useFeedsStore: Object.assign(
+      (select: (s: unknown) => unknown) => select(read()),
+      { getState: read }
+    ),
+  }
+})
 vi.mock('@/context/sidebar-context', () => ({
   useSidebarContext: () => ({ openCreateFeedDialog: state.create }),
 }))
@@ -248,10 +261,40 @@ describe('the share address', () => {
 // shows: a load that fails is the page's error, with the shared text still in
 // the address, not a dialog that closes and goes back without it.
 describe('share route', () => {
+  const loader = Route.options.loader as unknown as
+    | (() => Promise<unknown>)
+    | undefined
+
+  beforeEach(() => {
+    i18n.load('en', {})
+    i18n.activate('en')
+    state.loaded = true
+    state.error = null
+    state.load = vi.fn()
+  })
+
   it('loads the new post form with the page', async () => {
-    const loader = Route.options.loader as unknown as
-      (() => Promise<unknown>) | undefined
     expect(loader).toBeDefined()
     expect(await loader!()).toHaveProperty('NewPostForm')
+    expect(state.load).not.toHaveBeenCalled()
+  })
+
+  it('loads the feeds the page posts to with it', async () => {
+    state.loaded = false
+    state.load = vi.fn(async () => {
+      state.loaded = true
+    })
+    expect(await loader!()).toHaveProperty('NewPostForm')
+    expect(state.load).toHaveBeenCalledTimes(1)
+  })
+
+  // THE POINT: a roster that cannot be read is the page's error, with the
+  // server's reason and the boundary's retry, not a page left blank.
+  it("throws the server's reason when the feeds cannot be read", async () => {
+    state.loaded = false
+    state.load = vi.fn(async () => {
+      state.error = 'Database busy'
+    })
+    await expect(loader!()).rejects.toThrow('Database busy')
   })
 })

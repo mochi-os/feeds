@@ -204,6 +204,14 @@ msgstr "{from} gu {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# uair} two {# uair} few {# uairean} other {# uair}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# mhionaid} two {# mhionaid} few {# mionaidean} other {# mionaid}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "Cha b' urrainn an cunntas a chur ris"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "Cha b’ urrainn beachd a chur ris"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Cha b' urrainn dhuinn tùsan an inbhir a luchdadh"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Cha b' urrainn na h-inbhirean a luchdadh"
@@ -2720,6 +2730,10 @@ msgstr "Gun leantainn"
 msgid "Not found"
 msgstr "Cha deach a lorg"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Cha deach a chur"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Cha deach a shuidheachadh"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "Susbaint a' phuist"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Chaidh am post a chruthachadh"
 
@@ -3017,6 +3032,10 @@ msgstr "Foillsich gu {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Air fhoillseachadh mar inbhir Bluesky"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Ga fhoillseachadh gu lìonraidhean eile"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3296,6 +3315,7 @@ msgid "Resign game?"
 msgstr "An leig thu seachad an geama?"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Feuch ris a-rithist"
 

@@ -130,7 +130,9 @@ vi.mock('./comment-thread', () => ({
     </div>
   ),
 }))
-vi.mock('./saved-button', () => ({ SavedButton: () => null }))
+vi.mock('./saved-button', () => ({
+  SavedButton: () => <span data-testid='bookmark' />,
+}))
 vi.mock('./post-attachments', () => ({ PostAttachments: () => null }))
 vi.mock('./attachment-comments', () => ({ AttachmentComments: () => null }))
 // PostTagsTooltip now comes straight from the shared library; override just it
@@ -516,6 +518,29 @@ describe('FeedPosts card navigation', () => {
       },
     ])
     expect(screen.getByText('View 1 more comment')).toBeTruthy()
+  })
+})
+
+// Saved posts are the app's own list, which a domain routed to one feed does
+// not answer: the bookmark is offered only where it can work.
+describe('FeedPosts bookmark', () => {
+  it('offers a signed-in reader the bookmark', () => {
+    renderPosts()
+    expect(screen.getByTestId('bookmark')).toBeTruthy()
+  })
+
+  it('offers no bookmark on a domain routed to one feed', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'mochi:domain'
+    meta.content = 'feed.example'
+    document.head.appendChild(meta)
+    try {
+      renderPosts()
+      expect(card()).toBeTruthy()
+      expect(screen.queryByTestId('bookmark')).toBeNull()
+    } finally {
+      meta.remove()
+    }
   })
 })
 

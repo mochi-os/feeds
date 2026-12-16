@@ -603,7 +603,8 @@ export function updateCommentTree(
 
 /**
  * Whether a comment, or a reply at any depth, has this id; with made, only a
- * copy the server answered with, not one shown while it is sent.
+ * copy that is made: not one shown while it is sent, nor one the server kept
+ * from a send the feed's owner never answered (pending).
  */
 export function commentInTree(
   comments: FeedComment[],
@@ -612,7 +613,7 @@ export function commentInTree(
 ): boolean {
   return comments.some(
     (comment) =>
-      (comment.id === id && !(made && comment.sending)) ||
+      (comment.id === id && !(made && (comment.sending || comment.pending))) ||
       commentInTree(comment.replies ?? [], id, made)
   )
 }

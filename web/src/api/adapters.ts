@@ -96,6 +96,8 @@ const mapComment = (
     format: comment.format || undefined,
     page: comment.page || undefined,
     mentions: storedMentions(comment.mentions),
+    parent: comment.parent || undefined,
+    pending: comment.pending ? true : undefined,
   }
 }
 
@@ -180,6 +182,7 @@ export const mapPosts = (
     read: post.read ?? 0,
     source: post.source,
     copies: post.copies,
+    publishing: post.publishing,
     boosts: post.boosts,
     score: post.score,
     following: post.following,

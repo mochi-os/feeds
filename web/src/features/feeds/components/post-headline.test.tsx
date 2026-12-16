@@ -85,4 +85,25 @@ describe('PostHeadline', () => {
     show({ ...base, data: { memory: { year: 2025, years_ago: 1 } } })
     expect(screen.getByText('1 year ago today')).toBeTruthy()
   })
+
+  // A post's copies on other networks are made after it, so its owner's card
+  // says they are on their way, and then what they went without, a line
+  // each as the server words it.
+  it('says its copies on other networks are being made', () => {
+    show({ ...base, publishing: { state: 'pending' } })
+    expect(screen.getByText('Publishing to other networks')).toBeTruthy()
+  })
+
+  it('says each thing its copies on other networks went without', () => {
+    show({
+      ...base,
+      publishing: {
+        state: 'failed',
+        unsent: ['Not published to @me@social.example', 'The copy went without a.png'],
+      },
+    })
+    expect(screen.getByText('Not published to @me@social.example')).toBeTruthy()
+    expect(screen.getByText('The copy went without a.png')).toBeTruthy()
+    expect(screen.queryByText('Publishing to other networks')).toBeNull()
+  })
 })

@@ -57,8 +57,8 @@ import endpoints from '@/api/endpoints'
 
 const client = createAppClient({ appName: 'feeds' })
 
-// What a post's copies on other networks went without, a line each, worded
-// by the server in the user's language. The post is made either way.
+// What an edit's copies on other networks went without, a line each, worded
+// by the server in the user's language. The edit is made either way.
 function sayUnsent(unsent?: string[]) {
   for (const line of unsent ?? []) {
     toast.warning(line)
@@ -545,12 +545,9 @@ const createPost = async (
     onUploadProgress: onProgress,
   })
 
-  const created = toDataResponse<CreatePostResponse['data']>(
-    response,
-    'create post'
-  )
-  sayUnsent(created.data?.unsent)
-  return created
+  // The post's copies on other networks are made after this answer; what
+  // they went without is on the post (publishing) and in a notification.
+  return toDataResponse<CreatePostResponse['data']>(response, 'create post')
 }
 
 const reactToPost = async (
@@ -945,13 +942,17 @@ interface SourcePollResponse {
 const getPublish = async (feedId: string): Promise<PublishResponse> =>
   client.get<PublishResponse>(endpoints.feeds.publish(feedId))
 
+// Puts one account on the feed's publish list or takes it off, leaving the
+// rest as the server holds it: two changes made at once cannot overwrite
+// each other.
 const setPublish = async (
   feedId: string,
-  accounts: string[]
+  account: string,
+  on: boolean
 ): Promise<PublishSetResponse> =>
-  client.post<PublishSetResponse, { accounts: string }>(
+  client.post<PublishSetResponse, { account: string; on: string }>(
     endpoints.feeds.publishSet(feedId),
-    { accounts: JSON.stringify(accounts) }
+    { account, on: on ? 'true' : 'false' }
   )
 
 const forgetCopies = async (

@@ -204,6 +204,14 @@ msgstr "{from} 至 {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {# 小時}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}：<0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}：<0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {# 分鐘}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "新增帳號失敗"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "新增留言失敗"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "無法載入資訊流來源"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "載入資訊流失敗"
@@ -2720,6 +2730,10 @@ msgstr "未追蹤"
 msgid "Not found"
 msgstr "找不到"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "未傳送"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "未設定"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "貼文內容"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "已建立貼文"
 
@@ -3017,6 +3032,10 @@ msgstr "發布到 {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "已以 Bluesky 資訊流發布"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "正在發布到其他網路"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3296,6 +3315,7 @@ msgid "Resign game?"
 msgstr "認輸？"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "重試"
 

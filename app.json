@@ -60,7 +60,7 @@
 	"require": {"version": {"minimum": "2.0.27"}},
 
 	"database": {
-		"schema": 39,
+		"schema": 40,
 		"file": "feeds.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"}
@@ -217,6 +217,7 @@
 		"comment/react": {"function": "event_comment_reaction"},
 		"comment/react/submit": {"function": "event_comment_react_submit"},
 		"comment/add": {"function": "event_comment_add"},
+		"comment/copies/submit": {"function": "event_comment_copies_submit"},
 		"tag/add": {"function": "event_tag_add"},
 		"tag/add/batch": {"function": "event_tag_add_batch"},
 		"tag/add/submit": {"function": "event_tag_add_submit"},
@@ -226,6 +227,8 @@
 		"deleted": {"function": "event_deleted"},
 		"post/create": {"function": "event_post_create"},
 		"post/edit": {"function": "event_post_edit"},
+		"post/copies": {"function": "event_post_copies"},
+		"post/image": {"function": "event_post_image"},
 		"post/edit/submit": {"function": "event_post_edit_submit"},
 		"post/delete": {"function": "event_post_delete"},
 		"post/delete/submit": {"function": "event_post_delete_submit"},

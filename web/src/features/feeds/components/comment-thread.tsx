@@ -18,6 +18,7 @@ import {
   normalizeEntityUrl,
   MentionTextarea,
   mentionIds,
+  mentionMaximum,
   renderMentions,
   Tooltip,
   TooltipContent,
@@ -39,6 +40,7 @@ import {
   Plus,
   Reply,
   Trash2,
+  TriangleAlert,
   VolumeX,
 } from 'lucide-react'
 import { attachmentAddress } from '../attachment-url'
@@ -74,6 +76,11 @@ type CommentThreadProps = {
    */
   onEdit?: (commentId: string, body: string, mentions?: string[]) => void
   onDelete?: (commentId: string) => void
+  /**
+   * Sends again, under its id, the reader's own comment their server kept
+   * from a send the feed's owner never answered.
+   */
+  onRetry?: (comment: FeedComment) => void | Promise<void>
   /**
    * The owner's moderation of a comment by a person on another network:
    * block or mute them, or report them to their own server with a reason.
@@ -118,6 +125,7 @@ export function CommentThread({
   onReact,
   onEdit,
   onDelete,
+  onRetry,
   onModerate,
   currentUserId,
   depth = 0,
@@ -148,6 +156,7 @@ export function CommentThread({
   // the one above (which arbitrates switching between reply boxes) read it.
   const [replyFileCount, setReplyFileCount] = useState(0)
   const [isSubmittingReply, setIsSubmittingReply] = useState(false)
+  const [retrying, setRetrying] = useState(false)
 
   const isReplying =
     replyingTo?.postId === postId && replyingTo?.commentId === comment.id
@@ -358,15 +367,17 @@ export function CommentThread({
                   }
                   // The ids the edit picked go beside those the comment kept,
                   // which the server replaces: an edit that picked no one
-                  // sends none, and the kept ids stand.
+                  // sends none, and the kept ids stand. The picks go first,
+                  // so the cut at mentionMaximum falls on the oldest kept
+                  // ids, never on the people the edit adds.
                   const picked = mentionIds(trimmed, editPicked)
                   onEdit?.(
                     comment.id,
                     trimmed,
                     picked.length
                       ? [
-                          ...new Set([...(comment.mentions ?? []), ...picked]),
-                        ].slice(0, 50)
+                          ...new Set([...picked, ...(comment.mentions ?? [])]),
+                        ].slice(0, mentionMaximum)
                       : undefined
                   )
                   setEditing(null)
@@ -394,6 +405,33 @@ export function CommentThread({
           attachments={comment.attachments}
           feedId={feedId}
         />
+
+        {/* The reader's own comment, kept from a send the feed's owner
+            never answered: not delivered until a send under its id is. */}
+        {comment.pending && isCommentOwner && (
+          <div className='text-destructive flex items-center gap-2 text-xs'>
+            <TriangleAlert className='size-3.5 shrink-0' />
+            <Trans>Not sent</Trans>
+            {onRetry && (
+              <Button
+                variant='outline'
+                size='sm'
+                className='h-7 text-xs'
+                loading={retrying}
+                onClick={async () => {
+                  setRetrying(true)
+                  try {
+                    await onRetry(comment)
+                  } finally {
+                    setRetrying(false)
+                  }
+                }}
+              >
+                <Trans>Retry</Trans>
+              </Button>
+            )}
+          </div>
+        )}
 
         {(() => {
           const hasReactions = !!(
@@ -652,6 +690,7 @@ export function CommentThread({
           onReact={onReact}
           onEdit={onEdit}
           onDelete={onDelete}
+          onRetry={onRetry}
           onModerate={onModerate}
           currentUserId={currentUserId}
           depth={depth + 1}

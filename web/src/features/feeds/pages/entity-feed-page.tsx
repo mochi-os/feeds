@@ -253,6 +253,7 @@ export function EntityFeedPage({
   const {
     handleAddComment,
     handleReplyToComment,
+    handleRetryComment,
     handleCommentReaction,
     commentProgress,
   } = useCommentActions({
@@ -688,6 +689,7 @@ export function EntityFeedPage({
                     onDeletePost={handleDeletePost}
                     onEditComment={handleEditComment}
                     onDeleteComment={handleDeleteComment}
+                    onRetryComment={handleRetryComment}
                     onTagAdded={handleTagAdded}
                     onTagFilter={handleTagFilter}
                     onInterestUp={handleInterestUp}

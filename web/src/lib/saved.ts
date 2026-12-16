@@ -7,13 +7,21 @@
 // (the layout does) to hydrate the mirror.
 import type { FeedPost, SavedItem } from '@/types'
 import { msg } from '@lingui/core/macro'
-import { createSavedStore } from '@mochi/web'
+import { createSavedStore, isDomainEntityRouting } from '@mochi/web'
 import {
   refreshSnapshot,
   removeSnapshot,
   savedApi,
   toSnapshot,
 } from '@/api/saved'
+
+/** Whether saved posts are offered here. They are a signed-in reader's own
+ * list, kept by actions of the app's, which a domain routed to one feed does
+ * not answer: there the list, the bookmark, the sidebar's entry and the
+ * Saved page are all left out. */
+export function savedOffered(isLoggedIn: boolean): boolean {
+  return isLoggedIn && !isDomainEntityRouting()
+}
 
 /** A saved post's key: its feed and its id, so two feeds' posts sharing an id
  * are two saved posts, saved and removed apart. */

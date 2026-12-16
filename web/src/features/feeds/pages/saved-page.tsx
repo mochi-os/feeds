@@ -11,10 +11,17 @@ import {
   EmptyState,
   Main,
   PageHeader,
+  useAuthStore,
   usePageTitle,
 } from '@mochi/web'
 import { Bookmark, Trash2 } from 'lucide-react'
-import { clearSaved, getSaved, loadSaved, onSavedChange } from '@/lib/saved'
+import {
+  clearSaved,
+  getSaved,
+  loadSaved,
+  onSavedChange,
+  savedOffered,
+} from '@/lib/saved'
 import { createReactionCounts } from '@/features/feeds/constants'
 import { FeedPosts } from '../components/feed-posts'
 
@@ -48,11 +55,16 @@ export function SavedPage() {
   const [saved, setSaved] = useState<SavedItem[]>(getSaved())
   const [showClearConfirm, setShowClearConfirm] = useState(false)
 
+  // The route leads elsewhere where saved posts are not offered; asked only
+  // where they are, so nothing asks for a list that cannot answer.
+  const offered = savedOffered(
+    useAuthStore((state) => state.isAuthenticated)
+  )
   useEffect(() => {
     const unsubscribe = onSavedChange(() => setSaved(getSaved()))
-    void loadSaved()
+    if (offered) void loadSaved()
     return unsubscribe
-  }, [])
+  }, [offered])
 
   const posts = useMemo(
     () => saved.map((item) => snapshotToPost(item.post)),

@@ -166,7 +166,19 @@ def remote_failure(response, code=502):
 	if response.get("transport"):
 		mochi.log.info("Remote transport error: %s", response.get("error", ""))
 		return (remote_status(response, code), "errors.remote")
-	return (remote_status(response, code), response.get("error", "errors.remote"))
+	return (remote_status(response, code), remote_key(response.get("error")))
+
+# remote_key(value) -> the label a far end's refusal is shown under: its own key
+# when that names one of this app's error labels, else errors.remote. The key is
+# the peer's to choose, so a non-string, which aborted the action as a 500, or a
+# key no label answers, which put the peer's own text in front of the user, is
+# not shown. mochi.app.label answers an unknown key with the key itself.
+def remote_key(value):
+	if type(value) != "string" or not value.startswith("errors.") or len(value) > 100:
+		return "errors.remote"
+	if mochi.app.label(value) == value:
+		return "errors.remote"
+	return value
 
 # fail answers a helper's refusal, (status, label), as an action's error.
 def fail(a, failure):
@@ -457,13 +469,18 @@ def access_denied(user_id, resource, operation):
     return False
 
 # access_decided reports whether a rule settles operation for user on the
-# resource: one naming the user, a group they belong to, + or *, for the
-# operation or for every operation - the subjects core's own decision walks.
-# Core answers only allow or deny, so after it refuses, a matching rule means
+# resource: one naming the user, a group they belong to, their role, + or *,
+# for the operation or for every operation, on the resource or above it. A
+# check answers only allow or deny, so after it refuses, a matching rule means
 # the refusal is the rules' and stands; the implicit subscriber grant is for
 # an operation no rule decides. Reading only the rows naming the user let a
 # subscriber in a group, or anyone signed in, set to view comment anyway.
+# Core decides it itself where it offers mochi.access.decide, walking just
+# what its checks walk; an older core's rules are read here, on the resource
+# alone, without the roles.
 def access_decided(user, resource, operation):
+    if hasattr(mochi.access, "decide"):
+        return mochi.access.decide(user, resource, operation) != None
     subjects = {user: True, "+": True, "*": True}
     for group in mochi.group.memberships(user) or []:
         subjects["@" + group] = True
@@ -878,7 +895,10 @@ def feed_comments(user_id, post_data):
 	# With the ids each comment's writer picked, so an edit sends them on
 	# beside those it picks (the reader holds these rows; event_view does not
 	# send them to a viewer elsewhere).
-	all_comments = mochi.db.rows("select " + COMMENT_COLUMNS + ", mentions from comments where post=? order by created desc", post_data["id"])
+	# And whether the reader's own comment is kept from a send the feed's
+	# owner did not answer (pending), for the reader's page to offer to send
+	# it again.
+	all_comments = mochi.db.rows("select " + COMMENT_COLUMNS + ", mentions, pending from comments where post=? order by created desc", post_data["id"])
 	if not all_comments:
 		return []
 
@@ -906,6 +926,7 @@ def feed_comments(user_id, post_data):
 			c["body_markdown"] = mochi.text.markdown(c["body"])
 		c["user"] = user_id or ""
 		c["attachments"] = attachments_by_comment.get(c["id"], [])
+		c["pending"] = bool(c.get("pending")) and bool(user_id) and c["subscriber"] == user_id
 
 		anchor = c.get("attachment", "")
 		att = anchors.get(anchor) if anchor else None
@@ -2260,7 +2281,10 @@ def action_feed_tags(a):
 		a.error.label(403, "errors.access_denied")
 		return
 
-	tags = mochi.db.rows("select label, count(*) as count from tags where object in (select id from posts where feed=?) group by label order by count desc", feed_data["id"]) or []
+	# Counted over the posts the caller may read: a followers-only post's tags
+	# are for the owner and the subscribers, as the listing is (#376).
+	visible = visibility_sql("", user_id, viewer_subscribed(user_id, feed_data["id"], True))
+	tags = mochi.db.rows("select label, count(*) as count from tags where object in (select id from posts where feed=?" + visible + ") group by label order by count desc", feed_data["id"]) or []
 	return {"data": {"tags": tags}}
 
 # Update the user's interests in a post's topics from their own reaction to it:
@@ -2923,6 +2947,46 @@ def database_upgrade(version):
 		# A post and a comment keep the ids their writer picked as mentioned,
 		# so an edit tells by id who it mentions anew.
 		mentions_schema_create()
+	if version == 40:
+		# A post's copies on other networks are made by a scheduled step once
+		# the create has answered (publishing); a web feed's article images
+		# are looked up by one (images); a comment kept without its owner's
+		# answer says so (comments.pending); and the access notices a feed
+		# relays are counted apart (notices.relay).
+		publishing_schema_create()
+		images_schema_create()
+		pending_schema_create()
+		relay_schema_create()
+
+# publishing_schema_create lays the table of the posts whose copies on other
+# networks a scheduled step makes (schedule_post_publish): the accounts the
+# writer chose, as a JSON list, or '' for the feed's own; and its state,
+# 'pending' until the step has run and 'failed', with what the copies went
+# without (unsent, a JSON list of lines), where it could not make them all.
+def publishing_schema_create():
+	mochi.db.execute("create table if not exists publishing ( post text not null primary key, feed text not null, accounts text not null default '', state text not null default 'pending', unsent text not null default '', created integer not null )")
+	mochi.db.execute("create index if not exists publishing_feed on publishing( feed )")
+
+# images_schema_create lays the table of the web feed posts whose article
+# image is still to be looked up (schedule_rss_images): the item's link, and
+# when it was booked.
+def images_schema_create():
+	mochi.db.execute("create table if not exists images ( post text not null primary key, feed text not null, link text not null, created integer not null )")
+	mochi.db.execute("create index if not exists images_feed on images( feed, created )")
+
+# pending_schema_create lays the mark of a comment this server keeps for a
+# feed held elsewhere whose owner did not answer its send: 1 until a resend
+# is answered.
+def pending_schema_create():
+	if "pending" not in [c["name"] for c in mochi.db.table("comments")]:
+		mochi.db.execute("alter table comments add column pending integer not null default 0")
+
+# relay_schema_create lays the feed a counted access notice was relayed
+# through, '' for one a feed told for itself (access_granted_counted).
+def relay_schema_create():
+	if "relay" not in [c["name"] for c in mochi.db.table("notices")]:
+		mochi.db.execute("alter table notices add column relay text not null default ''")
+	mochi.db.execute("create index if not exists notices_relay on notices( relay, created )")
 
 # mentions_schema_create lays the column of the ids a post's or comment's
 # writer picked as mentioned: a JSON list, or '' where the writer's client
@@ -3080,6 +3144,10 @@ def database_create():
 	waiting_schema_create()
 	notices_schema_create()
 	mentions_schema_create()
+	publishing_schema_create()
+	images_schema_create()
+	pending_schema_create()
+	relay_schema_create()
 	mochi.db.execute("create index if not exists saved_user_created on saved( user, created )")
 
 	# Attachments now live in this database, owned by the shared library.
@@ -3568,20 +3636,20 @@ def action_view(a):
 		# Relevance sort for a single feed, tagged or not
 		posts = mochi.db.rows(
 			"select p.*, " + score_expr + " as effective_score from posts p left join post_scores ps on p.id = ps.post and ps.viewer = ? where p.feed = ?" + tag_filter + unread_filter_p + hidden_filter_p + page_filter_p + " order by effective_score desc, p.created desc, p.id desc limit ? offset ?",
-			user_id, feed_data["id"], valid_tags, page_args, limit + 1, position)
+			[user_id, feed_data["id"]] + valid_tags + page_args + [limit + 1, position])
 	elif relevance_sort and not feed_data:
 		# Relevance sort across all subscribed feeds, tagged or not
 		posts = mochi.db.rows(
 			"select p.*, " + score_expr + " as effective_score from posts p inner join subscribers s on p.feed = s.feed left join post_scores ps on p.id = ps.post and ps.viewer = ? where s.id = ?" + tag_filter + unread_filter_p + hidden_filter_p + page_filter_p + " order by effective_score desc, p.created desc, p.id desc limit ? offset ?",
-			user_id, user_id, valid_tags, page_args, limit + 1, position)
+			[user_id, user_id] + valid_tags + page_args + [limit + 1, position])
 	elif feed_data and tag_filter:
 		# Tag filter without relevance sort
-		posts = mochi.db.rows("select p.* from posts p where p.feed=?" + tag_filter + unread_filter_p + hidden_filter_p + page_filter_p + " order by " + order_p + " limit ? offset ?", feed_data["id"], valid_tags, page_args, limit + 1, position)
+		posts = mochi.db.rows("select p.* from posts p where p.feed=?" + tag_filter + unread_filter_p + hidden_filter_p + page_filter_p + " order by " + order_p + " limit ? offset ?", [feed_data["id"]] + valid_tags + page_args + [limit + 1, position])
 	elif feed_data:
-		posts = mochi.db.rows("select * from posts where feed=?" + unread_filter + hidden_filter + page_filter + " order by " + order_by + " limit ? offset ?", feed_data["id"], page_args, limit + 1, position)
+		posts = mochi.db.rows("select * from posts where feed=?" + unread_filter + hidden_filter + page_filter + " order by " + order_by + " limit ? offset ?", [feed_data["id"]] + page_args + [limit + 1, position])
 	elif tag_filter:
 		# All subscribed feeds, tagged, without relevance sort
-		posts = mochi.db.rows("select p.* from posts p inner join subscribers s on p.feed = s.feed where s.id = ?" + tag_filter + unread_filter_p + hidden_filter_p + page_filter_p + " order by " + order_p + " limit ? offset ?", user_id, valid_tags, page_args, limit + 1, position)
+		posts = mochi.db.rows("select p.* from posts p inner join subscribers s on p.feed = s.feed where s.id = ?" + tag_filter + unread_filter_p + hidden_filter_p + page_filter_p + " order by " + order_p + " limit ? offset ?", [user_id] + valid_tags + page_args + [limit + 1, position])
 	else:
 		# All subscribed feeds without relevance sort. The subscription as a
 		# filter, not a join: a join starts from the subscriber rows and sorts
@@ -3591,7 +3659,7 @@ def action_view(a):
 		# score orders are quicker from the feed indexes, which find a feed's
 		# unread posts or its whole set directly.
 		walk = "+" if not scored and not unread_filter_p else ""
-		posts = mochi.db.rows("select p.* from posts p where " + walk + "p.feed in (select feed from subscribers where id=?)" + unread_filter_p + hidden_filter_p + page_filter_p + " order by " + order_p + " limit ? offset ?", user_id, page_args, limit + 1, position)
+		posts = mochi.db.rows("select p.* from posts p where " + walk + "p.feed in (select feed from subscribers where id=?)" + unread_filter_p + hidden_filter_p + page_filter_p + " order by " + order_p + " limit ? offset ?", [user_id] + page_args + [limit + 1, position])
 
 	# The rows came from `select *`: the read column is the storage account's
 	# own state, which an anonymous caller is not.
@@ -3671,6 +3739,7 @@ def action_view(a):
 	mine_by_post = {}
 	sources_by_post = {}
 	copies_by_post = copies_by_posts([p["id"] for p in posts])
+	publishing_by_post = publishing_by_posts([p["id"] for p in posts]) if user_id else {}
 	if post_ids:
 		for row in mochi.db.rows("select object, id, label, qid, source, relevance from tags where object in (" + placeholders + ")", *post_ids) or []:
 			tags_by_post.setdefault(row["object"], []).append(row)
@@ -3731,6 +3800,9 @@ def action_view(a):
 			rss = posts[i]["data"]["rss"]
 			posts[i]["source"] = {"name": rss["source"], "url": rss.get("link", ""), "type": "rss"}
 		posts[i]["copies"] = copies_by_post.get(posts[i]["id"], [])
+		# Where its copies on other networks stand, for the writer alone.
+		if owned_ids.get(posts[i]["feed"]) and publishing_by_post.get(posts[i]["id"]):
+			posts[i]["publishing"] = publishing_by_post[posts[i]["id"]]
 		# The viewer's own vote in the post's poll (phase 17).
 		if user_id and posts[i]["data"].get("poll"):
 			posts[i]["voted"] = [row["option"] for row in mochi.db.rows("select option from votes where post=? and voter=? order by option", posts[i]["id"], user_id)]
@@ -4254,17 +4326,21 @@ def action_probe(a):
 		a.error.label(400, "errors.no_url_provided")
 		return
 
+	# An address that names no feed (a person's on another network, a page
+	# that is not a feed's) is answered as a feed not found, as one that names
+	# a feed no server holds is, so a client asks no more of the status.
+
 	# mochi://<peer>/<entity> - a share link pins the owner's peer directly,
 	# so a private feed (never directory-listed) resolves without a hostname.
 	if url.startswith("mochi://"):
 		rest = url[len("mochi://"):]
 		if "/" not in rest:
-			a.error.label(400, "errors.invalid_url_format")
+			a.error.label(404, "errors.feed_not_found")
 			return
 		peer, path = rest.split("/", 1)
 		feed_id = path.split("/")[0]
 		if not peer or not mochi.text.valid(feed_id, "entity"):
-			a.error.label(400, "errors.invalid_url_format")
+			a.error.label(404, "errors.feed_not_found")
 			return
 		response = mochi.remote.request(feed_id, "feeds", "info", {"feed": feed_id}, peer)
 		if response.get("error"):
@@ -4307,15 +4383,15 @@ def action_probe(a):
 		else:
 			feed_id = feed_path
 	else:
-		a.error.label(400, "errors.invalid_url_format")
+		a.error.label(404, "errors.feed_not_found")
 		return
 
 	if not server or server == protocol:
-		a.error.label(400, "errors.could_not_extract_server")
+		a.error.label(404, "errors.feed_not_found")
 		return
 
 	if not feed_id or (not mochi.text.valid(feed_id, "entity") and not mochi.text.valid(feed_id, "fingerprint")):
-		a.error.label(400, "errors.could_not_extract_feed_id")
+		a.error.label(404, "errors.feed_not_found")
 		return
 
 	peer = mochi.remote.peer(server)
@@ -4799,45 +4875,57 @@ def source_copy(source, original):
 	return {"id": copy_id, "body": body, "format": format, "transformed": transformed}
 
 # post_create keeps a post the feed's owner writes, in markdown or plain
-# text, with the attachments save(post) keeps for it, publishes it to the
-# feed's accounts or those named, sends it to the subscribers and copies it
-# into the feeds that take this one as a source. mentions is the ids the
-# writer picked as mentioned (mention_ids), None from a client that sends
-# none. Answers (post id, attachments, None), or (None, None, failure).
-def post_create(feed, user_id, user_name, body, data, features, accounts, save, format="markdown", unsent=None, mentions=None, given=None):
+# text, with the attachments save(post) keeps for it, sends it to the
+# subscribers, copies it into the feeds that take this one as a source, and
+# books its publishing to the feed's accounts or those named
+# (schedule_post_publish), which runs once the create has answered. mentions
+# is the ids the writer picked as mentioned (mention_ids), None from a client
+# that sends none. Answers (post id, attachments, None), or (None, None,
+# failure).
+def post_create(feed, user_id, user_name, body, data, features, accounts, save, format="markdown", mentions=None, given=None):
 	feed_id = feed["id"]
 	post_uid = identifier(given)
 	chosen = post_uid == given
 
-	# A post sent again under the id its writer's client chose: while the
-	# first is still under way it is told to wait; once that one has made the
-	# post, it is answered as the first was, and nothing is done twice. Any
-	# other holder of the id refuses it. The post's files are saved before its
-	# row, so a create that failed saving them leaves no row to be answered
-	# with, and a resend makes the post afresh.
-	if chosen and creating(post_uid):
-		return None, None, (409, "errors.still_sending")
-	if identifier_held(post_uid):
-		if chosen and post_repeat(post_uid, feed_id, user_id):
-			# What its copies went without, as the first answered it.
-			lines = mochi.cache.read("unsent/" + post_uid)
-			if lines and unsent != None:
-				unsent.extend(json.decode(str(lines)))
-			return post_uid, attachment_list(post_uid), None
-		return None, None, (409, "errors.duplicate_id")
+	# A post sent again under the id its writer's client chose: once the
+	# first has made the post, it is answered as the first was, and nothing is
+	# done twice; while the first is still under way and has not, it is told
+	# to wait. Any other holder of the id refuses it. The post's files are
+	# saved before its row, so a create that failed saving them leaves no row
+	# to be answered with, and a resend makes the post afresh once the
+	# marker lapses (creating). The made post is asked first, so a create that
+	# died once its row was written is answered as made at once, and again
+	# once this call holds the id: a first that made the post since the test
+	# before let go of it on ending.
+	held = post_held(post_uid, feed_id, user_id, chosen)
+	if held:
+		return held
 	if not chosen:
-		return post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, unsent, mentions)
-	mochi.cache.write("creating/" + post_uid, "1")
-	made = post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, unsent, mentions)
-	# Kept for a resend whose first answer was lost, to answer as it did.
-	if unsent:
-		mochi.cache.write("unsent/" + post_uid, json.encode(unsent))
-	mochi.cache.delete("creating/" + post_uid)
+		return post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions, False)
+	if not creating_start(post_uid):
+		return None, None, (409, "errors.still_sending")
+	held = post_held(post_uid, feed_id, user_id, chosen)
+	if held:
+		creating_end(post_uid)
+		return held
+	made = post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions, not claims())
+	creating_end(post_uid)
 	return made
 
+# post_held(post_uid, feed_id, user_id, chosen) -> what a create under an id
+# something here holds already answers: the post a resend asks for, as the
+# first answered, or a refusal; None where nothing holds the id.
+def post_held(post_uid, feed_id, user_id, chosen):
+	if not identifier_held(post_uid):
+		return None
+	if chosen and post_repeat(post_uid, feed_id, user_id):
+		return post_uid, attachment_list(post_uid), None
+	return None, None, (409, "errors.duplicate_id")
+
 # post_make writes the post post_create has cleared to be made, under
-# post_uid. Answers as post_create does.
-def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, unsent, mentions):
+# post_uid; marked says a creating marker holds the id, which is shortened
+# once the files are saved. Answers as post_create does.
+def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions, marked):
 	feed_id = feed["id"]
 	now = mochi.time.now()
 	data_value = json.encode(data) if data else ""
@@ -4846,6 +4934,9 @@ def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts
 	# The files first: a failure saving them leaves no post to be answered
 	# with.
 	attachments = kept(post_uid) or save(post_uid)
+	if marked:
+		creating_mark(post_uid, created_phase())
+	creating_race(post_uid, "files")
 
 	# Unread for its writer too, like anyone's: a feed shown unread only lists
 	# it until it has been on screen.
@@ -4854,13 +4945,16 @@ def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts
 	if features:
 		clause, values = features_sql(features)
 		mochi.db.execute("update posts set " + clause + " where id=?", *(values + [post_uid]))
+	creating_race(post_uid, "row")
+	# Copies on the accounts the feed publishes to, or those the writer chose
+	# for this post, are made once the create has answered: each is a request
+	# to another network, with the post's files, which can take minutes.
+	# Subscribers learn of them as they are made (post/copies, decision 31).
+	publishing_book(feed, post_uid, accounts, now)
 	mochi.db.commit.fire("posts", "insert", post_uid)
 	set_feed_updated(feed_id)
 
-	# Copies on the accounts the feed publishes to, or those the writer chose
-	# for this post; subscribers learn of them with the post (decision 31).
 	post = mochi.db.row("select * from posts where id=?", post_uid)
-	copies = publish_post(feed, post_uid, body, format, attachments, accounts, None, post, unsent)
 	webmention_send(feed, post_uid, [body], post)
 
 	# Send post to subscribers with attachment metadata piggybacked
@@ -4872,8 +4966,6 @@ def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts
 		post_event["mentions"] = mentions
 	if attachments:
 		post_event["attachments"] = [{"id": att["id"], "name": att["name"], "size": att["size"], "content_type": att.get("type", ""), "caption": att.get("caption", ""), "score": att.get("score", 0), "created": att.get("created", now)} for att in attachments]
-	if copies:
-		post_event["copies"] = copies
 	broadcast_event(feed_id, "post/create", post_event, user_id)
 	if body:
 		notify_mentions(feed_id, post_uid, body, user_id, user_name, "", mentions)
@@ -4981,9 +5073,9 @@ def action_post_create(a):
         a.error.label(413, "errors.upload_too_large")
         return
 
-    # What a copy on another network went without, for the client to say.
-    unsent = []
-    post_uid, attachments, failure = post_create(feed, user_id, a.user.identity.name, body, data, features, accounts, lambda post: attachment_save(a, post, captions=captions), unsent=unsent, mentions=mention_ids(a.input("mentions")), given=a.input("id"))
+    # What a copy on another network went without is told once its step has
+    # run, by a notification and on the post (schedule_post_publish).
+    post_uid, attachments, failure = post_create(feed, user_id, a.user.identity.name, body, data, features, accounts, lambda post: attachment_save(a, post, captions=captions), mentions=mention_ids(a.input("mentions")), given=a.input("id"))
     if failure:
         fail(a, failure)
         return
@@ -4991,8 +5083,7 @@ def action_post_create(a):
         "data": {
             "id": post_uid,
             "feed": feed_visible(feed, is_feed_owner(user_id, feed)),
-            "attachments": attachments,
-            "unsent": unsent
+            "attachments": attachments
         }
     }
 
@@ -5610,6 +5701,8 @@ def feed_rows_delete(handle, feed_id):
 	handle.execute("delete from reactions where feed=?", feed_id)
 	handle.execute("delete from boosts where post in (select id from posts where feed=?)", feed_id)
 	handle.execute("delete from copies where post in (select id from posts where feed=?)", feed_id)
+	handle.execute("delete from publishing where feed=?", feed_id)
+	handle.execute("delete from images where feed=?", feed_id)
 	handle.execute("delete from votes where post in (select id from posts where feed=?)", feed_id)
 	handle.execute("delete from likes where object in (select id from posts where feed=?) or object in (select id from comments where feed=?)", feed_id, feed_id)
 	handle.execute("delete from replies where comment in (select id from comments where feed=?)", feed_id)
@@ -5856,13 +5949,15 @@ def mention_stored(ids):
 	return json.encode(ids) if ids != None else ""
 
 # mention_reaches(subscriber, name, body, mentions) -> whether a post or
-# comment mentions the subscriber: by id where its writer's ids came (a list,
-# or a row's stored column), else by their name in its text.
+# comment mentions the subscriber: by their name in its text, and where its
+# writer's ids came (a list, or a row's stored column) by id as well. The ids
+# choose between people of one name and never stand for the text, so a
+# writer cannot tell people its text does not visibly mention.
 def mention_reaches(subscriber, name, body, mentions):
+	if not mention_named(body, name):
+		return False
 	ids = mention_ids(mentions) if type(mentions) == "string" else mentions
-	if ids != None:
-		return subscriber in ids
-	return mention_named(body, name)
+	return ids == None or subscriber in ids
 
 # mention_before(subscriber, name, before, mentions) -> whether the text an
 # edit replaced already mentioned the subscriber, so the edit does not tell
@@ -5872,7 +5967,11 @@ def mention_reaches(subscriber, name, body, mentions):
 # None) is matched by name, so a name the old text held counts as mentioned
 # before as well.
 def mention_before(subscriber, name, before, mentions):
-	if mention_reaches(subscriber, name, before.get("body", ""), before.get("mentions", "")):
+	stored = mention_ids(before.get("mentions", "") or "")
+	if stored != None:
+		if subscriber in stored:
+			return True
+	elif mention_named(before.get("body", ""), name):
 		return True
 	return mentions == None and mention_named(before.get("body", ""), name)
 
@@ -5936,17 +6035,84 @@ def identifier(given):
 	return mochi.uid()
 
 # CREATING is how long, in seconds, a create under the id its writer's
-# client chose holds the id against a resend: longer than a create can run
-# (core's Starlark time limit, 300 seconds unless an operator sets another),
-# so a marker lapses only once its create has ended.
+# client chose holds the id against a resend while it saves the files:
+# longer than a create can run (core's Starlark time limit, 300 seconds
+# unless an operator sets another), so the files of a create still saving
+# them are never saved twice.
 CREATING = 330
+
+# CREATED_PHASE is how long the id is held once the files are saved: the
+# work after them is local (the row, the broadcast) or answered as a repeat
+# by the feed's owner (a comment's request), so a create that dies there
+# frees its id for a resend within a minute rather than five and a half. The
+# marker and its phases are for a core without claims (claims): there a
+# marker lapses only with time.
+CREATED_PHASE = 60
+
+# claims() -> whether core holds a name for the call that claimed it
+# (mochi.lock) and lets go of it when the call ends, however it ends: a
+# create holds its id that way, and needs no marker.
+def claims():
+	return hasattr(mochi, "lock")
+
+# creating_start(id) -> whether this call may make the create under id, which
+# it then holds against a resend until creating_end: a claim, or, on a core
+# without claims, a marker of CREATING seconds. False while another call
+# holds it.
+def creating_start(id):
+	if claims():
+		return mochi.lock.claim("creating/" + id)
+	if creating(id):
+		return False
+	creating_mark(id, CREATING)
+	return True
+
+# creating_end(id) lets go of a create under id this call started. A claim
+# goes with the call.
+def creating_end(id):
+	if not claims():
+		mochi.cache.delete("creating/" + id)
+
+# creating_mark(id, lifetime) marks a create under id under way for lifetime
+# seconds from now, the marker's content: each phase writes its own.
+def creating_mark(id, lifetime):
+	mochi.cache.write("creating/" + id, str(lifetime))
 
 # creating(id) -> whether a create under id is under way here. A resend whose
 # first is still working is told to wait rather than answered before the
-# first knows its outcome, or doing its work twice.
+# first knows its outcome, or doing its work twice. A marker whose content is
+# no lifetime (one an older version wrote) holds for CREATING.
 def creating(id):
-	age = mochi.cache.age("creating/" + id)
-	return age != None and age < CREATING
+	if claims():
+		return mochi.lock.held("creating/" + id)
+	name = "creating/" + id
+	age = mochi.cache.age(name)
+	if age == None:
+		return False
+	text = str(mochi.cache.read(name) or "")
+	lifetime = int(text) if text.isdigit() and len(text) < 6 and text != "1" else CREATING
+	return age < min(lifetime, CREATING)
+
+# created_phase() -> CREATED_PHASE, or the shorter one a test sets as
+# "creating/phase" on a development server.
+def created_phase():
+	return development("creating/phase", CREATED_PHASE)
+
+# creating_race(id, point) ends the call where a test has a create under id
+# die at point ("files", once its files are saved; "row", once its row is
+# written), once for each id: "races/create" on a development server.
+def creating_race(id, point):
+	race_once("races/create", id, point)
+
+# race_once(setting, id, point) ends the call at point where a test sets it
+# as setting on a development server, once for each id. event_comment_add
+# reads "races/comment": "early", before it has asked anything of a
+# comment; "taken", once it has kept it, so its answer is lost.
+def race_once(setting, id, point):
+	if development(setting, "") != point or mochi.cache.age(setting + "/" + id) != None:
+		return
+	mochi.cache.write(setting + "/" + id, "1")
+	development_raise(setting)
 
 # kept(id, kind) -> the files a create under id that died after saving them
 # kept, which a resend takes as its own: a set is saved whole or not at all,
@@ -5996,21 +6162,28 @@ def segment_valid(value):
 # post}, None) or (None, failure). A comment sent again under the id its
 # writer's client chose is told to wait while the first is still under way
 # (see post_create); each path answers it as the first was once that one has
-# made it.
+# made it, and a comment made already is answered so at once, whatever the
+# marker says.
 def comment_create(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made=None, writer="", mentions=None):
 	chosen = bool(input_id) and identifier(input_id) == input_id
-	if not chosen:
-		return comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions)
-	if creating(input_id):
+	if not chosen or comment_made(input_id, user_id):
+		return comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions, False)
+	if not creating_start(input_id):
 		return None, (409, "errors.still_sending")
-	mochi.cache.write("creating/" + input_id, "1")
-	result, failure = comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions)
-	mochi.cache.delete("creating/" + input_id)
+	result, failure = comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions, not claims())
+	creating_end(input_id)
 	return result, failure
 
-# comment_make writes the comment comment_create has cleared to be made.
-# Answers as comment_create does.
-def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions):
+# comment_made(id, user) -> whether id names a comment of the user's that is
+# made: kept on a feed here, or taken by the owner of the feed it was sent
+# to. A copy kept from a send the owner did not answer (pending) is not.
+def comment_made(id, user):
+	return mochi.db.exists("select 1 from comments where id=? and subscriber=? and pending=0", id, user)
+
+# comment_make writes the comment comment_create has cleared to be made;
+# marked says a creating marker holds the id, which is shortened once the
+# files are saved. Answers as comment_create does.
+def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions, marked):
 	# Get local feed data if available
 	feed = None
 	if feed_id and (mochi.text.valid(feed_id, "entity") or mochi.text.valid(feed_id, "fingerprint")):
@@ -6047,8 +6220,12 @@ def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_i
 		now = mochi.time.now()
 		# The files first, as a post's are (post_make).
 		attachments = kept(uid, "comment") or save(uid)
+		if marked:
+			creating_mark(uid, created_phase())
+		creating_race(uid, "files")
 		mochi.db.execute("insert into comments (id, feed, post, parent, subscriber, name, body, created, attachment, mentions) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 			uid, feed_id, post_id, parent_id, user_id, user_name, body, now, anchor, mention_stored(mentions))
+		creating_race(uid, "row")
 		mochi.db.commit.fire("comments", "insert", uid)
 
 		# The replies from the commenter's own accounts, wherever the post or
@@ -6105,33 +6282,37 @@ def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_i
 	anchor = comment_anchor(post_id, target_feed_id, anchor_input)
 
 	# The files are saved first: the owner pulls their bytes from this server
-	# while it answers, and its fetch responder finds the feed through the
-	# comment row - so a subscriber who holds the post writes that row before
-	# asking. The row references the feed and post rows, which a viewer who
-	# never subscribed does not hold - the insert failed the foreign key and
-	# the request was never sent - and an owner who refuses must leave no
-	# copy behind, so a refusal deletes it again.
+	# once it has taken the comment, and its fetch responder finds the feed
+	# through the comment row - so a subscriber who holds the post writes that
+	# row before asking, marked pending until the owner answers. The row
+	# references the feed and post rows, which a viewer who never subscribed
+	# does not hold - the insert failed the foreign key and the request was
+	# never sent - and an owner who refuses must leave no copy behind, so a
+	# refusal deletes it again.
 	# A resend after a lost answer finds the files the first attempt kept for
 	# the owner to pull: they are sent again as they are, not saved a second
-	# time. What that attempt made, its files, its replies elsewhere and its
-	# copy here, may be the comment the owner took: a resend that fails
-	# leaves them as they are.
+	# time. What that attempt made, its files and its copy here, may be the
+	# comment the owner took: a resend that does not reach the owner leaves
+	# them as they are.
 	earlier = kept(uid, "comment")
 	attachments = earlier or save(uid)
-	published = mochi.db.exists("select 1 from replies where comment=?", uid)
+	if marked:
+		creating_mark(uid, created_phase())
+	creating_race(uid, "files")
 	held = bool(feed) and mochi.db.exists("select id from posts where id=? and feed=?", post_id, target_feed_id)
 	if held:
-		mochi.db.execute("insert or ignore into comments ( id, feed, post, parent, subscriber, name, body, created, attachment, mentions ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )",
+		mochi.db.execute("insert or ignore into comments ( id, feed, post, parent, subscriber, name, body, created, attachment, mentions, pending ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1 )",
 			uid, target_feed_id, post_id, parent_id, user_id, user_name, body, now, anchor, mention_stored(mentions))
 
-	# Send comment to feed owner with attachment metadata, and with the
-	# replies it went out as from the commenter's own accounts (decision 31):
-	# the replies first, so the owner can match them when they arrive by the
-	# network, and withdrawn again if the owner refuses the comment.
+	# Send comment to feed owner with attachment metadata. The replies it
+	# goes out as from the commenter's own accounts (decision 31) are made
+	# once the owner has taken it (schedule_comment_replies), so the owner's
+	# answer waits on no other network, and none is made for a comment the
+	# owner refuses; those an app made already (made) go with it.
 	submit_data = {"id": uid, "post": post_id, "parent": parent_id, "body": body, "name": user_name, "attachment": anchor_input}
 	if attachments:
 		submit_data["attachments"] = [{"id": att["id"], "name": att["name"], "size": att["size"], "content_type": att.get("type", ""), "score": att.get("score", 0), "created": att.get("created", now)} for att in attachments]
-	copies = reply_publish(post_id, parent_id, uid, body, account, made, writer)
+	copies = replies_made(uid, made)
 	if copies:
 		submit_data["copies"] = copies
 	# The people picked as mentioned, for the owner to tell (an owner that
@@ -6146,28 +6327,103 @@ def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_i
 	response = mochi.remote.request(target_feed_id, "feeds", "comment/add", submit_data)
 	if response.get("error"):
 		mochi.log.info("comment_create: remote request failed: %s", response.get("error"))
-		# No answer came once the request had gone: the owner may have taken
-		# the comment, and be pulling its files through the copy here. All of
-		# it stays, for a resend to settle with the owner.
-		if response.get("transport") and response.get("code") == 504:
+		# No answer came once the request had gone (504), or the owner's
+		# handler failed part way (500): the owner may have taken the comment.
+		# All of it stays, the copy here pending, for a resend to settle with
+		# the owner; so does what an earlier send kept when this one could not
+		# be sent (502).
+		if response.get("transport") and (response.get("code") != 502 or own or earlier):
 			return None, remote_failure(response, 502)
-		if not earlier:
-			attachment_clear(uid, kind="comment")  # attachment-ok: the comment this call just made, unwound when the owner refused it
-		if not published:
-			reply_delete(uid)
-		# The copy here goes where this send made it, or where the owner said
-		# no: an earlier send's stays while the owner was not reached.
-		if held and (not own or not response.get("transport")):
-			mochi.db.execute("delete from comments where id=? and feed=?", uid, target_feed_id)
+		# The owner refused it, having first looked for it as a resend of one
+		# it holds (event_comment_add), so it holds none of it: the files, the
+		# replies and the copy here go together, an earlier send's as well.
+		# Or this send, the first, never reached the owner.
+		attachment_clear(uid, kind="comment")  # attachment-ok: the user's own comment, which the owner does not hold, unwound
+		reply_delete(uid)
+		mochi.db.execute("delete from comments where id=? and feed=? and subscriber=?", uid, target_feed_id, user_id)
 		return None, remote_failure(response, 502)
 
 	# The local copy is the one a subscriber sees: the owner's comment/create
-	# broadcast is excluded from the commenter.
-	if held:
-		mochi.db.commit.fire("comments", "insert", uid)
+	# broadcast is excluded from the commenter. Taken by the owner, it is no
+	# longer pending.
+	if held or own:
+		mochi.db.execute("update comments set pending=0 where id=? and feed=? and subscriber=?", uid, target_feed_id, user_id)
+		mochi.db.commit.fire("comments", "update" if own else "insert", uid)
 		follow(target_feed_id, post_id)
+		comment_replies_book(uid, account, writer, made)
 
 	return {"id": uid, "feed": target_feed_id, "post": post_id}, None
+
+# replies_made(comment_id, made) -> the copies of a comment an app made
+# already on another network (as a Bluesky app writes one), kept as the
+# comment's, as its event carries them.
+def replies_made(comment_id, made):
+	entries = []
+	for entry in made or []:
+		replies_record(comment_id, entry["account"], entry)
+		entries.append({"address": entry["address"], "network": entry["network"], "remote": entry["remote"], "url": entry.get("url", "")})
+	return entries
+
+# comment_replies_book books the replies a comment the user sent to a feed
+# held elsewhere goes out as on other networks (schedule_comment_replies),
+# once the feed's owner has taken it.
+def comment_replies_book(comment_id, account, writer, made):
+	mochi.schedule.after("schedule_comment_replies", {"comment": comment_id, "account": account or "", "writer": writer or "", "made": made or []}, 0)
+
+# schedule_comment_replies makes the replies a comment the feed's owner has
+# taken goes out as from the commenter's accounts, wherever the post or the
+# comment answered is on another network (reply_publish), and tells the
+# owner of them (comment/copies/submit), who holds them back until each copy
+# confirms the claim, as for those a comment carries. A step that dies part
+# way is followed by its lease run; each network keys a reply on the comment
+# and the account, so none is made twice.
+def schedule_comment_replies(e):
+	if e.source != "schedule":
+		return
+	comment_id = e.data.get("comment", "")
+	comment = mochi.db.row("select * from comments where id=?", comment_id) if type(comment_id) == "string" and comment_id else None
+	if not comment or comment.get("pending") or owned(comment["feed"]):
+		return
+	lease = None
+	if not e.data.get("retry"):
+		lease = mochi.schedule.after("schedule_comment_replies", dict(e.data, retry=True), development("publish/lease", PUBLISH_LEASE))
+	made = e.data.get("made") if listlike(e.data.get("made")) else []
+	made = [m for m in made if type(m) == "dict" and type(m.get("account")) == "string" and type(m.get("address")) == "string" and type(m.get("remote")) == "string"]
+	copies = reply_publish(comment["post"], comment.get("parent", "") or "", comment_id, comment["body"], str(e.data.get("account", "") or ""), made, str(e.data.get("writer", "") or ""))
+	if copies:
+		mochi.message.send(headers(e.user.identity.id, comment["feed"], "comment/copies/submit"), {"comment": comment_id, "copies": copies})
+	if lease:
+		mochi.schedule.cancel(lease.id)
+
+# The copies of a comment a subscriber's server made on other networks once
+# this feed had taken the comment (schedule_comment_replies): claims, as the
+# copies a comment carries are (event_comment_add), told to the subscribers
+# as each copy confirms it.
+def event_comment_copies_submit(e):
+	user_id = e.user.identity.id if e.user and e.user.identity else None
+	feed_id = e.header("to")
+	commenter_id = e.header("from")
+	feed_data = feed_by_id(user_id, feed_id)
+	if not feed_data or not owned(feed_data["id"]):
+		return
+	comment_id = e.content("comment")
+	if not mochi.text.valid(comment_id, "id"):
+		return
+	if not mochi.db.exists("select 1 from comments where id=? and feed=? and subscriber=?", comment_id, feed_data["id"], commenter_id):
+		return
+	# Bounded across every send, as one comment event's claims are.
+	room = copies_maximum - mochi.db.row("select count(*) as total from replies where comment=?", comment_id)["total"]
+	copies = e.content("copies")
+	if room <= 0 or not listlike(copies):
+		return
+	claims = replies_store(comment_id, list(copies)[:room])
+	waiting = []
+	for c in claims:
+		if reply_claimed(dict(c, comment=comment_id), {"feed": feed_data["id"], "id": comment_id}):
+			reply_vouch(feed_data["id"], comment_id, c["remote"])
+		else:
+			waiting.append(c)
+	reply_book(comment_id, commenter_id, waiting)
 
 def action_comment_create(a):
     if not a.user:
@@ -6389,8 +6645,13 @@ def action_comment_asset(a):
 		row = None
 	subscriber = row["subscriber"] if row else ""
 	# A person on another network has no Mochi server to stream from: their
-	# avatar is where their network keeps it, which the lookup answers.
+	# avatar is fetched from where their network keeps it by this server.
 	if subscriber and not mochi.text.valid(subscriber, "entity"):
+		if asset == "avatar" and hasattr(mochi.account, "picture"):
+			person_picture(a, subscriber)
+			return
+		# A core from before mochi.account.picture: the browser is sent to the
+		# address the person's server names.
 		found = mochi.account.resolve(subscriber) if asset == "avatar" else None
 		if found and safe_link(found.get("avatar", "")):
 			a.header("Cache-Control", "private, max-age=300")
@@ -6399,6 +6660,35 @@ def action_comment_asset(a):
 		a.error.label(404, "errors.asset_not_set", asset=asset, log=False)
 		return
 	return asset_serve(a, subscriber, "people", asset)
+
+# How long a person's avatar fetched from their network is served from the
+# cache before it is fetched again.
+PERSON_PICTURE_AGE = 86400
+
+def person_picture(a, person):
+	"""Serve the avatar of a person on another network, which this server
+	fetches (mochi.account.picture) and keeps in the cache: a reader's browser
+	that loaded it from the person's server would tell that server who read
+	the feed and when. A copy older than PERSON_PICTURE_AGE is fetched again,
+	and served still where the fetch fails. The caller has authorised the
+	request."""
+	entry = "person/" + mochi.crypto.hash.sha256(person) + "/avatar"
+	kind = mochi.cache.read(entry + ".type", maximum=100)
+	age = mochi.cache.age(entry + ".type")
+	if kind and age != None and age < PERSON_PICTURE_AGE and a.write.cache(entry, str(kind)):
+		return
+	answer = mochi.account.picture(person)
+	data = answer.get("body") if type(answer) == "dict" else None
+	fetched = attachment_sniff(data) if data else ""
+	if fetched.startswith("image/") and fetched != "image/svg+xml" and mochi.cache.write(entry, data) != None:
+		# The type is kept only once the picture is, so a type found is a
+		# picture cached.
+		mochi.cache.write(entry + ".type", fetched)
+		if a.write.cache(entry, fetched):
+			return
+	elif kind and a.write.cache(entry, str(kind)):
+		return
+	a.error.label(404, "errors.asset_not_set", asset="avatar", log=False)
 
 # Helper to recursively delete a comment and its replies
 def delete_comment_tree(comment_id, withdraw=False):
@@ -6753,6 +7043,14 @@ def action_access_set(a):
     if len(subject) > 255:
         a.error.label(400, "errors.subject_too_long")
         return
+    # A role (#user, #administrator) is one of core's tiers that
+    # access_decided cannot see, since an app cannot read a person's role:
+    # a cap on one would refuse a subscriber through core and then let the
+    # implicit subscriber grant in anyway. No client offers one; a rule
+    # already stored can still be revoked.
+    if subject.startswith("#"):
+        a.error.label(400, "errors.invalid_subject")
+        return
 
     if not level:
         a.error.label(400, "errors.level_required")
@@ -7076,20 +7374,41 @@ def event_comment_create(e): # feeds_comment_create_event
 # again by sending under a new one.
 ACCESS_GRANTED_LIMIT = 10
 
-# access_granted_counted() -> whether another notice may be raised for a feed
-# not held here, counting it: at most ACCESS_GRANTED_LIMIT in any hour. The
-# count is kept in the user's own database (notices), where it lasts, and the
-# count and its new row are one transaction, so notices arriving together
-# cannot both take the last place.
-def access_granted_counted():
+# How many access notices for feeds not held here each feed held here may
+# relay in an hour (event_access_relayed): counted apart from those feeds
+# tell for themselves, so strangers cannot use up a relay's place, and per
+# relay, so the owner of one feed held here cannot raise them without end.
+ACCESS_RELAYED_LIMIT = 10
+
+# access_granted_limit(relay) -> the hourly ceiling for notices told through
+# relay, '' for those feeds tell for themselves.
+def access_granted_limit(relay):
+	if relay:
+		return development("grants/relayed", ACCESS_RELAYED_LIMIT)
+	return development("grants/limit", ACCESS_GRANTED_LIMIT)
+
+# access_granted_room(relay) -> whether the hour's count of notices told
+# through relay has room for another, counting nothing: a relayed grant's
+# feed is asked after only while it could be told.
+def access_granted_room(relay=""):
+	held = mochi.db.row("select count(*) as count from notices where relay=? and created>?", relay, mochi.time.now() - 3600)
+	return not held or held["count"] < access_granted_limit(relay)
+
+# access_granted_counted(relay) -> whether another notice may be raised for a
+# feed not held here, counting it: at most ACCESS_GRANTED_LIMIT in any hour
+# from feeds telling for themselves, and ACCESS_RELAYED_LIMIT through each
+# feed held here that relays. The count is kept in the user's own database
+# (notices), where it lasts, and the count and its new row are one
+# transaction, so notices arriving together cannot both take the last place.
+def access_granted_counted(relay=""):
 	now = mochi.time.now()
 	tx = mochi.db.transaction()
 	tx.execute("delete from notices where created<=?", now - 3600)
-	held = tx.row("select count(*) as count from notices")
-	if held and held["count"] >= development("grants/limit", ACCESS_GRANTED_LIMIT):
+	held = tx.row("select count(*) as count from notices where relay=?", relay)
+	if held and held["count"] >= access_granted_limit(relay):
 		tx.commit()
 		return False
-	tx.execute("insert into notices (created) values (?)", now)
+	tx.execute("insert into notices (created, relay) values (?, ?)", now, relay)
 	tx.commit()
 	return True
 
@@ -7100,23 +7419,28 @@ def access_granted_counted():
 # with its share link, which offers to subscribe; feeds not held here raise
 # ACCESS_GRANTED_LIMIT such notices an hour at most, from all servers together.
 def event_access_granted(e):
-	access_granted_tell(e, e.header("from"), False)
+	access_granted_tell(e, e.header("from"), "")
 
 # The same grant told through another feed of its owner's that we hold
 # (access_relay): the owner is someone we subscribe to, and only their server
 # can send from that feed, so it is told past the limit strangers share, which
 # one server could otherwise fill to keep every other grant untold for the
-# hour. Through a feed we do not hold it is nobody's word for the feed it
-# names, and is dropped; the grant's own event is told as any is.
+# hour, and counted against the relaying feed's own ACCESS_RELAYED_LIMIT, as
+# nothing binds the feed it names to that owner. Through a feed we do not
+# hold it is nobody's word for the feed it names, and is dropped; the grant's
+# own event is told as any is.
 def event_access_relayed(e):
-	if not feed_by_id(e.user.identity.id, e.header("from")):
+	relay = feed_by_id(e.user.identity.id, e.header("from"))
+	if not relay:
 		return
-	access_granted_tell(e, e.content("feed"), True)
+	access_granted_tell(e, e.content("feed"), relay["id"])
 
-# access_granted_tell(e, feed_id, related) raises the notice of a grant in a
-# feed: one we do not hold counts towards ACCESS_GRANTED_LIMIT unless its
-# owner is someone we subscribe to (related).
-def access_granted_tell(e, feed_id, related):
+# access_granted_tell(e, feed_id, relay) raises the notice of a grant in a
+# feed: one we do not hold counts towards ACCESS_GRANTED_LIMIT, or, told
+# through a feed we hold (relay), towards that feed's ACCESS_RELAYED_LIMIT.
+# A feed we do not hold, told through another, is named as it answers for
+# itself, never by the name the relay gives.
+def access_granted_tell(e, feed_id, relay):
 	if type(feed_id) != "string" or not mochi.text.valid(feed_id, "entity"):
 		return
 	level = e.content("level")
@@ -7130,7 +7454,18 @@ def access_granted_tell(e, feed_id, related):
 		name = feed_data["name"]
 		url = post_url(feed_id, "")
 	else:
-		if not related and not access_granted_counted():
+		if not access_granted_room(relay):
+			return
+		if relay:
+			# The feed a relayed notice names is only the relaying owner's
+			# word: it is asked on the server the notice came from, and must
+			# answer as a feed the user may view, under its own name.
+			peer = e.header("peer") if not e.header("local") else ""
+			information = mochi.remote.request(feed_id, "feeds", "info", {}, peer)
+			if type(information) != "dict" or information.get("id") != feed_id or not mochi.text.valid(information.get("name"), "name"):
+				return
+			name = information["name"]
+		if not access_granted_counted(relay):
 			return
 		url = "/feeds/find?link=mochi://" + e.header("peer") + "/" + feed_id
 	# Each grant its own event: the same level granted again later is news, a
@@ -7915,6 +8250,19 @@ def event_comment_edit(e):
 	# comment/edit WebSocket notification is fired by the commit hook above
 	# (see mochi.db.commit.fire / on_db_commit at the top of this file).
 
+# The copies of a post the feed's owner made on other networks once the post
+# had gone out (schedule_post_publish), for a subscriber to show as the
+# owner's own do (decision 31).
+def event_post_copies(e):
+	feed_data = feed_by_id(e.user.identity.id, e.header("from"))
+	if not feed_data:
+		return
+	post_id = e.content("post")
+	if type(post_id) != "string" or not mochi.db.exists("select 1 from posts where id=? and feed=?", post_id, feed_data["id"]):
+		return
+	copies_store(post_id, e.content("copies"))
+	mochi.db.commit.fire("posts", "update", post_id)
+
 # A copy of a comment its Note has confirmed, told by the feed's owner
 # (reply_vouch), who holds claimed copies back until then. A comment of the
 # user's own keeps the copies its accounts made, which the owner does not
@@ -8614,8 +8962,13 @@ PART_TIME = 60
 # feed, throttle or delay without rewriting this file: "parts/rows" and
 # "parts/time" (PART_ROWS, PART_TIME), "views/rows", "views/time" and
 # "views/gathered" (VIEW_*), "grants/limit" (ACCESS_GRANTED_LIMIT),
-# "checks/delay", "checks/wait" and "checks/maximum" (CHECK_DELAY, CHECK_WAIT,
-# CHECKS_MAXIMUM), "polls/budget", "polls/lock" and "polls/safety" (POLL_*),
+# "grants/relayed" (ACCESS_RELAYED_LIMIT), "publish/delay" and
+# "publish/lease" (PUBLISH_LEASE), "fail/publish", "adopt/delay",
+# "images/count", "images/pace" and "images/lease" (IMAGE_COUNT, IMAGE_PACE,
+# IMAGE_LEASE),
+# "creating/phase" (CREATED_PHASE), "checks/delay", "checks/wait" and
+# "checks/maximum" (CHECK_DELAY, CHECK_WAIT, CHECKS_MAXIMUM), "polls/budget",
+# "polls/lock" and "polls/safety" (POLL_*),
 # "schema/comments" and "schema/reactions" (schema_comments,
 # schema_reactions), "jobs/interval" (ACCOUNT_JOBS_INTERVAL),
 # "resync/throttle" (RESYNC_THROTTLE), "fill/waits" (fill_waits, as a JSON
@@ -8742,9 +9095,16 @@ def development_merged(row, fields):
 # transaction, and another after it: feed_drop), "resync" (a resync starts
 # while a subscribe's pull is on its way: action_subscribe), "note" (a
 # comment's event confirms the Note it carries as "race" just after the
-# comment's claims are read: event_comment_add) and "taken", a label's
+# comment's claims are read: event_comment_add), "taken", a label's
 # start (a subscriber's tag of such a label is taken back while the owner
-# looks it up: tag_drain).
+# looks it up: tag_drain), and "categories" (a run of schedule_rss_tags dies
+# once a post's tags are made and before the post is carried forward, once
+# for each post: schedule_rss_tags).
+
+# development_raise(why) ends the call in an error, where a test has it fail:
+# this file's fail answers a refusal, so the builtin one is out of reach.
+def development_raise(why):
+	{}[why]
 
 # qid_search(label, language) -> list or None: mochi.qid.search, or None, as
 # Wikidata not answering, for a label a test names in "fail/wikidata" on a
@@ -9734,9 +10094,9 @@ def event_view(e):
 	if post_id:
 		posts = mochi.db.rows("select * from posts where id=? and feed=?" + hidden, post_id, feed_id)
 	elif tag:
-		posts = mochi.db.rows("select * from posts where feed=? and exists (select 1 from tags t where t.object=posts.id and lower(t.label)=?)" + hidden + page_filter + " order by created desc, id desc limit ?", feed_id, tag, page_args, limit + 1)
+		posts = mochi.db.rows("select * from posts where feed=? and exists (select 1 from tags t where t.object=posts.id and lower(t.label)=?)" + hidden + page_filter + " order by created desc, id desc limit ?", [feed_id, tag] + page_args + [limit + 1])
 	else:
-		posts = mochi.db.rows("select * from posts where feed=?" + hidden + page_filter + " order by created desc, id desc limit ?", feed_id, page_args, limit + 1)
+		posts = mochi.db.rows("select * from posts where feed=?" + hidden + page_filter + " order by created desc, id desc limit ?", [feed_id] + page_args + [limit + 1])
 
 	has_more = not post_id and len(posts) > limit
 	if has_more:
@@ -9860,6 +10220,26 @@ def event_attachment_fetch(e):
 
 	attachment_respond(e, feed, authorize, member=bound)
 
+# schedule_comment_adopt takes in the bytes of the files a comment from a
+# subscriber's server carried (event_comment_add), from that server, as the
+# feed's own: each that cannot be pulled now stays remote, pulled on first
+# serve.
+def schedule_comment_adopt(e):
+	if e.source != "schedule":
+		return
+	comment_id = e.data.get("comment", "")
+	comment = mochi.db.row("select id, feed from comments where id=?", comment_id) if type(comment_id) == "string" and comment_id else None
+	if not comment or not owned(comment["feed"]):
+		return
+	ids = e.data.get("attachments")
+	if not listlike(ids):
+		return
+	for id in list(ids)[:attachment_adopt_maximum]:
+		row = attachment_row(id) if attachment_identifier(id) else None
+		# Only the comment's own: the step's data names them, its rows bind them.
+		if row and row["object"] == comment_id and row.get("kind") == "comment":
+			attachment_adopt(id, comment["feed"], 0)
+
 # Handle comment add request (stream-based request/response)
 def event_comment_add(e):
 	user_id = e.user.identity.id if e.user and e.user.identity else None
@@ -9870,6 +10250,20 @@ def event_comment_add(e):
 	feed_data = feed_by_id(user_id, feed_id)
 	if not feed_data:
 		e.stream.write({"error": "errors.feed_not_found"})
+		return
+
+	# The same comment sent again by its commenter, the first answer lost, is
+	# answered as the first was before anything else is asked of it, so a
+	# refusal always means this feed holds none of it: the commenter's server
+	# then unwinds what it kept (comment_make).
+	input_id = e.content("id")
+	if input_id and not mochi.text.valid(input_id, "id"):
+		e.stream.write({"error": "errors.invalid_comment_id"})
+		return
+	if input_id:
+		race_once("races/comment", input_id, "early")
+	if input_id and mochi.db.exists("select 1 from comments where id=? and feed=? and subscriber=?", input_id, feed_id, commenter_id):
+		e.stream.write({"id": input_id})
 		return
 
 	# Check if commenter has permission to comment
@@ -9909,19 +10303,11 @@ def event_comment_add(e):
 		return
 
 	# Preserve the caller-generated ID when provided so optimistic UI state
-	# stays in sync. Only in the shape this server mints, and only when no post
-	# or comment has it: the id keys the comment's attachments and reactions.
-	input_id = e.content("id")
-	if input_id and not mochi.text.valid(input_id, "id"):
-		e.stream.write({"error": "errors.invalid_comment_id"})
-		return
+	# stays in sync. Only in the shape this server mints (checked above), and
+	# only when no post or comment has it: the id keys the comment's
+	# attachments and reactions.
 	uid = input_id or mochi.uid()
 	if identifier_held(uid):
-		# The same comment sent again by its commenter, the first answer lost:
-		# answered as the first was, not refused or stored twice.
-		if input_id and comment_repeat(uid, feed_id, post_id, commenter_id):
-			e.stream.write({"id": uid})
-			return
 		e.stream.write({"error": "errors.duplicate_id"})
 		return
 
@@ -9939,11 +10325,16 @@ def event_comment_add(e):
 		uid, feed_id, post_id, parent_id, commenter_id, name, body, now, anchor, mention_stored(mentions))
 	mochi.db.commit.fire("comments", "insert", uid)
 
-	# Store the request's attachment metadata and take the bytes in from the
-	# commenter now, while it is online; a pull that fails heals on serve.
+	# Store the request's attachment metadata, and take the bytes in from the
+	# commenter once this has answered (schedule_comment_adopt), so the
+	# commenter's server is not kept waiting on every file; a pull that fails
+	# heals on serve.
 	attachments = e.content("attachments") or []
 	if attachments:
-		attachment_accept(attachments, commenter_id, uid, feed_id, kind="comment")
+		accepted = attachment_store(attachments, commenter_id, uid, kind="comment")  # attachment-ok: the handler checked the commenter's comment access above
+		if accepted:
+			# "adopt/delay" on a development server holds the step back.
+			mochi.schedule.after("schedule_comment_adopt", {"comment": uid, "attachments": accepted[:attachment_adopt_maximum]}, development("adopt/delay", 0))
 	# The copies are the commenter's word: the owner forwards only those a
 	# copy has confirmed, and tells of the rest as each is (reply_vouch).
 	claims = replies_store(uid, e.content("copies"))
@@ -9997,6 +10388,7 @@ def event_comment_add(e):
 	if body:
 		notify_mentions(feed_id, post_id, body, commenter_id, name, uid, mentions)
 
+	race_once("races/comment", uid, "taken")
 	e.stream.write({"id": uid})
 
 # The OpenGraph tags of a feed's page, or of a post's, for link previews.
@@ -10599,13 +10991,9 @@ def ingest_rss_items(source_id, feed_id, items, user_id=None, notify=True, deadl
 	# Whether a post's categories wait to become tags (schedule_rss_tags).
 	tagging = False
 
-	# The article images this run may still look up (rss_preview), and until
-	# when: each is an outbound fetch charged to the budget the sources'
-	# own fetches share, and a source being added waits on them.
-	previews = PREVIEW_COUNT
-	previews_deadline = now + PREVIEW_BUDGET
-	if deadline != None and deadline < previews_deadline:
-		previews_deadline = deadline
+	# Whether a post's article image waits to be looked up
+	# (schedule_rss_images).
+	imaging = False
 
 	for item in items:
 		# The budget is checked between items, not only between sources, so
@@ -10684,12 +11072,10 @@ def ingest_rss_items(source_id, feed_id, items, user_id=None, notify=True, deadl
 
 		# Store structured RSS data for rich rendering. The feed's own image is
 		# often a tiny thumbnail, and many items carry none, so the article's
-		# og:image is looked up here as the item is stored, and sent on with
-		# it: viewing a post never fetches.
+		# og:image is looked up once the item is stored (schedule_rss_images),
+		# at the pace the app's fetches share, and sent on: viewing a post
+		# never fetches, and neither adding a source nor a poll waits on it.
 		image = safe_link(item.get("image", ""))
-		if link and previews > 0 and mochi.time.now() < previews_deadline:
-			previews -= 1
-			image = rss_preview(link) or image
 		rss_data = {"title": title, "link": link, "html": description_html}
 		# The item as the feed gave it, kept where a transform changed it,
 		# for rss_listed to know the item when it is listed again.
@@ -10733,6 +11119,9 @@ def ingest_rss_items(source_id, feed_id, items, user_id=None, notify=True, deadl
 			mochi.db.execute("insert or ignore into categories (post, feed, labels, ai) values (?, ?, ?, ?)",
 				post_id, feed_id, json.encode(labels), 1 if ai_mode in ("tag", "tag+deduplicate") else 0)
 			tagging = True
+		if link:
+			mochi.db.execute("insert or ignore into images (post, feed, link, created) values (?, ?, ?, ?)", post_id, feed_id, link, now)
+			imaging = True
 
 		# On to the feed's accounts, with the source's name and link; the
 		# backfill when a source is added is not news and does not go out.
@@ -10756,6 +11145,8 @@ def ingest_rss_items(source_id, feed_id, items, user_id=None, notify=True, deadl
 
 	if tagging:
 		categories_book([feed_id], 0)
+	if imaging:
+		images_book(feed_id, 0)
 
 	if count > 0:
 		set_feed_updated(feed_id)
@@ -10850,10 +11241,11 @@ def wikidata_wait(since):
 
 # categories_keep puts back the labels of a post's categories not yet looked
 # up, behind every other post's. since is when Wikidata first did not answer
-# for them, or 0.
+# for them, or 0. The post's row is replaced in one statement, so it is never
+# out of the table: a new row, and with it a place at the end.
 def categories_keep(post_id, feed_id, labels, ai, since):
 	value = {"labels": labels, "since": since} if since else labels
-	mochi.db.execute("insert or ignore into categories (post, feed, labels, ai) values (?, ?, ?, ?)",
+	mochi.db.execute("insert or replace into categories (post, feed, labels, ai) values (?, ?, ?, ?)",
 		post_id, feed_id, json.encode(value), ai)
 
 # categories_release lets every post of a feed held back for its categories
@@ -10865,11 +11257,91 @@ def categories_release(feed_id):
 		mochi.schedule.after("schedule_ai_tag", {"feed": feed_id, "post": row["post"], "broadcast": True}, 0)
 		mochi.db.execute("update categories set ai=0 where post=? and ai=1", row["post"])
 
-# How many article images one ingestion of a source's items may look up, and
-# for how many seconds: each is a fetch of up to ten seconds, out of the
-# hundred a minute the app's fetches share, the sources' own included.
-PREVIEW_COUNT = 5
-PREVIEW_BUDGET = 15
+# How many article images one run of schedule_rss_images looks up, for how
+# many seconds at most, and how long the next run of the feed waits: each is
+# a fetch of up to ten seconds, out of the hundred a minute the app's fetches
+# share, the sources' own included.
+IMAGE_COUNT = 5
+IMAGE_BUDGET = 30
+IMAGE_PACE = 60
+
+# How long, in seconds, a run of schedule_rss_images may take before the run
+# booked behind it takes over: past the compute limit.
+IMAGE_LEASE = 400
+
+# images_waiting -> the feeds a run of schedule_rss_images is booked for.
+def images_waiting():
+	waiting = {}
+	for se in mochi.schedule.list():
+		if se.event == "schedule_rss_images":
+			waiting[se.data.get("feed", "")] = True
+	return waiting
+
+# images_book books a run of schedule_rss_images for the feed where none
+# waits, so a feed's runs follow one another.
+def images_book(feed_id, delay):
+	if feed_id not in images_waiting():
+		mochi.schedule.after("schedule_rss_images", {"feed": feed_id}, delay)
+
+# schedule_rss_images looks up the article image of the posts a web feed
+# brought (images, booked by ingest_rss_items), a few a run, oldest first,
+# and keeps the one found in the post's data, telling the subscribers
+# (post/image) and the owner's pages. Each post is tried once: its row goes
+# before the lookup, so a page whose fetch ends the run is not fetched for
+# ever. The run books its follower first, which takes what is left at the
+# pace the fetches share, or over from a run that died.
+def schedule_rss_images(e):
+	if e.source != "schedule":
+		return
+	feed_id = e.data.get("feed", "")
+	if type(feed_id) != "string" or not feed_id:
+		return
+	if feed_id in images_waiting():
+		return
+	if not mochi.db.exists("select 1 from images where feed=?", feed_id):
+		return
+	follower = mochi.schedule.after("schedule_rss_images", {"feed": feed_id}, development("images/lease", IMAGE_LEASE))
+	deadline = mochi.time.now() + IMAGE_BUDGET
+	for row in mochi.db.rows("select post, link from images where feed=? order by created, rowid limit ?", feed_id, development("images/count", IMAGE_COUNT)) or []:
+		if mochi.time.now() >= deadline:
+			break
+		mochi.db.execute("delete from images where post=?", row["post"])
+		post = mochi.db.row("select data from posts where id=? and feed=?", row["post"], feed_id)
+		if not post:
+			continue
+		image = rss_preview(row["link"])
+		if not image:
+			continue
+		data = json.decode(post["data"] or "{}", None)
+		if type(data) != "dict" or type(data.get("rss")) != "dict" or data["rss"].get("image") == image:
+			continue
+		data["rss"]["image"] = image
+		mochi.db.execute("update posts set data=? where id=?", json.encode(data), row["post"])
+		broadcast_event(feed_id, "post/image", {"post": row["post"], "image": image})
+		broadcast_websocket(feed_id, {"type": "post/edit", "feed": feed_id, "post": row["post"]})
+	mochi.schedule.cancel(follower.id)
+	if mochi.db.exists("select 1 from images where feed=?", feed_id):
+		images_book(feed_id, development("images/pace", IMAGE_PACE))
+
+# The article image of a web feed's post the owner looked up once the post
+# had gone out (schedule_rss_images).
+def event_post_image(e):
+	feed_data = feed_by_id(e.user.identity.id, e.header("from"))
+	if not feed_data:
+		return
+	post_id = e.content("post")
+	image = e.content("image")
+	if type(post_id) != "string" or type(image) != "string" or len(image) > 2000 or safe_link(image) != image or not image:
+		return
+	post = mochi.db.row("select data from posts where id=? and feed=?", post_id, feed_data["id"])
+	if not post:
+		return
+	data = json.decode(post["data"] or "{}", None)
+	if type(data) != "dict" or type(data.get("rss")) != "dict":
+		return
+	data["rss"]["image"] = image
+	mochi.db.execute("update posts set data=? where id=?", json.encode(data), post_id)
+	mochi.db.commit.fire("posts", "update", post_id)
 
 # rss_preview is an item's article's og:image, or "" where there is none, the
 # app may not reach its host, or the fetch fails.
@@ -10881,8 +11353,9 @@ def rss_preview(link):
 def schedule_rss_tags(e):
 	"""Make tags of the categories of the posts a web feed brought, each
 	resolved to its Wikidata entity, within a budget, leaving what is left to
-	the next run. A post is taken from the categories table before its labels
-	are looked up, so two runs for one feed never both make its tags. The
+	the next run. A post leaves the categories table only once it is carried
+	forward, so a run that dies part way leaves it to the lease run; a feed's
+	runs are one at a time, so two never both make its tags. The
 	subscribers are sent the new tags as one batch and the owner's pages each
 	one; a post that came while the feed tagged with AI goes on to that
 	instead, which sends the post with every tag."""
@@ -10919,9 +11392,13 @@ def schedule_rss_tags(e):
 		if mochi.time.now() >= deadline:
 			break
 		post_id = row["post"]
-		if mochi.db.execute("delete from categories where post=?", post_id) == 0:
-			continue
+		# The row stays until the post is carried forward (its rest put back,
+		# its AI tagging booked) and goes only then: a run that dies on the
+		# way leaves it for the lease run, which looks its labels up again and
+		# skips the tags already made. Runs for a feed are one at a time
+		# (categories_waiting), so no other run takes it meanwhile.
 		if not mochi.db.exists("select 1 from posts where id=? and feed=?", post_id, feed_id):
+			mochi.db.execute("delete from categories where post=?", post_id)
 			continue
 		decoded = json.decode(row["labels"], None)
 		since = 0
@@ -10948,12 +11425,20 @@ def schedule_rss_tags(e):
 				continue
 			qid = results[0]["qid"]
 			# One tag per entity: another label for the same one is skipped.
-			if mochi.db.exists("select 1 from tags where object=? and qid=?", post_id, qid):
+			# One a run that died left made and unsent goes in this run's
+			# batch, which a subscriber takes once however often it comes.
+			made = mochi.db.row("select id, label from tags where object=? and qid=?", post_id, qid)
+			if made:
+				if not row["ai"] and made["id"] not in [u["id"] for u in updates]:
+					updates.append({"id": made["id"], "object": post_id, "label": made["label"], "qid": qid, "relevance": 0, "source": "rss"})
 				continue
 			tag_id = mochi.uid()
 			mochi.db.execute("insert or ignore into tags (id, object, label, qid, source) values (?, ?, ?, ?, 'rss')", tag_id, post_id, label, qid)
 			if not row["ai"] and mochi.db.exists("select 1 from tags where id=?", tag_id):
 				updates.append({"id": tag_id, "object": post_id, "label": label, "qid": qid, "relevance": 0, "source": "rss"})
+		if development("races/categories", False) and mochi.cache.age("races/categories/" + post_id) == None:
+			mochi.cache.write("races/categories/" + post_id, "1")
+			development_raise("races/categories")
 		if kept:
 			# Wikidata did not answer. The posts held back for their
 			# categories, this one among them, go on to AI tagging and their
@@ -10968,6 +11453,8 @@ def schedule_rss_tags(e):
 			break
 		if row["ai"]:
 			mochi.schedule.after("schedule_ai_tag", {"feed": feed_id, "post": post_id, "broadcast": True}, 0)
+		# Carried forward: only now does the post leave the table.
+		mochi.db.execute("delete from categories where post=?", post_id)
 	# Cancelled before the table is read: a post stored since by one who saw
 	# the run waiting, and booked none, is then in the table.
 	mochi.schedule.cancel(lease.id)
@@ -12536,9 +13023,12 @@ def publish_post(feed, post_id, body, format, attachments, accounts=None, source
 			object = publish_object(acc, text, link, attachments, sourced, features, quote, unsent)
 		# A sourced post may wait for the relay's budget on a hosted Bluesky
 		# account (decision 30).
-		result = mochi.account.object.create(acc["id"], object, key=post_id + "|" + acc["id"], sourced=bool(source))
+		# "fail/publish" on a development server has every network refuse.
+		result = None if development("fail/publish", False) else mochi.account.object.create(acc["id"], object, key=post_id + "|" + acc["id"], sourced=bool(source))
 		if not result:
 			mochi.log.warn("Feeds could not publish post %s to %s", post_id, acc.get("identifier", acc["id"]))
+			if unsent != None:
+				unsent.append(mochi.app.label("publish.failed", account=acc.get("identifier", "") or acc.get("label", "") or acc.get("type", "")))
 			continue
 		copy = copy_record(feed_id, post_id, acc, result)
 		if copy:
@@ -12546,6 +13036,86 @@ def publish_post(feed, post_id, body, format, attachments, accounts=None, source
 	if source and copies:
 		published_record(feed_id, source.get("remote", ""))
 	return copies
+
+# How long, in seconds, a publishing step may run before another takes over
+# what it left: longer than a call can run (core's Starlark time limit).
+PUBLISH_LEASE = 600
+
+# publishing_book books the copies of a post just made on the accounts the
+# writer chose (accounts, a list) or the feed's own (None), for
+# schedule_post_publish to make once the create has answered: only where the
+# feed is public and has somewhere to publish, as publish_post would.
+def publishing_book(feed, post_id, accounts, now):
+	if feed.get("privacy", "public") != "public":
+		return
+	if accounts == None and not publish_rows(feed["id"]):
+		return
+	if accounts != None and not accounts:
+		return
+	mochi.db.execute("insert or replace into publishing (post, feed, accounts, state, unsent, created) values (?, ?, ?, 'pending', '', ?)",
+		post_id, feed["id"], json.encode(accounts) if accounts != None else "", now)
+	# "publish/delay" on a development server holds the step back.
+	mochi.schedule.after("schedule_post_publish", {"post": post_id}, development("publish/delay", 0))
+
+# publishing_by_posts -> {post: {state, unsent?}} for the posts of the list
+# whose copies are still being made ('pending') or could not all be made
+# ('failed', with what they went without).
+def publishing_by_posts(post_ids):
+	result = {}
+	if not post_ids:
+		return result
+	marks = ",".join(["?" for _ in post_ids])
+	for row in mochi.db.rows("select post, state, unsent from publishing where post in (" + marks + ")", *post_ids) or []:
+		entry = {"state": row["state"]}
+		if row["state"] == "failed":
+			lines = json.decode(row["unsent"], []) if row["unsent"] else []
+			entry["unsent"] = [str(line) for line in lines] if listlike(lines) else []
+		result[row["post"]] = entry
+	return result
+
+# schedule_post_publish makes the copies of a post on other networks that
+# its create booked (publishing_book), tells the subscribers of those made
+# (post/copies), and keeps on the post, and tells the writer by a
+# notification, what they went without: an account that took no copy, a file
+# a copy went without. A step that dies part way is followed by its lease
+# run, which makes only the copies still missing (publish_post skips an
+# account holding one, and each network keys its create on the post); the
+# lease run books none of its own, and holds the post as failed while it
+# works, so a post is never left publishing for good.
+def schedule_post_publish(e):
+	if e.source != "schedule":
+		return
+	post_id = e.data.get("post", "")
+	booked = mochi.db.row("select * from publishing where post=?", post_id) if type(post_id) == "string" and post_id else None
+	if not booked or (booked["state"] != "pending" and not e.data.get("retry")):
+		return
+	post = mochi.db.row("select * from posts where id=?", post_id)
+	feed = mochi.db.row("select * from feeds where id=?", booked["feed"])
+	if not post or not feed:
+		mochi.db.execute("delete from publishing where post=?", post_id)
+		return
+	lease = None
+	if e.data.get("retry"):
+		mochi.db.execute("update publishing set state='failed', unsent=? where post=?", json.encode([mochi.app.label("publish.interrupted")]), post_id)
+	else:
+		lease = mochi.schedule.after("schedule_post_publish", {"post": post_id, "retry": True}, development("publish/lease", PUBLISH_LEASE))
+	accounts = json.decode(booked["accounts"], None) if booked["accounts"] else None
+	if accounts != None and not listlike(accounts):
+		accounts = []
+	unsent = []
+	copies = publish_post(feed, post_id, post["body"], post.get("format", "markdown"), attachment_list(post_id), accounts, None, post, unsent)
+	if copies:
+		broadcast_event(feed["id"], "post/copies", {"post": post_id, "copies": copies_present(post_id)})
+	if unsent:
+		mochi.db.execute("update publishing set state='failed', unsent=? where post=?", json.encode(unsent), post_id)
+		send_notification(feed["id"], "publish", mochi.app.label("notifications.title.publish"), "\n".join(unsent), post_id, post_url(feed["id"], post_id))
+	else:
+		mochi.db.execute("delete from publishing where post=?", post_id)
+	if lease:
+		mochi.schedule.cancel(lease.id)
+	# The writer's pages read the post again, its copies and their state:
+	# with no sender, which a page would take for its own change and skip.
+	broadcast_websocket(feed["id"], {"type": "post/edit", "feed": feed["id"], "post": post_id})
 
 def publish_update(feed, post_id, body, format, attachments, post=None, unsent=None):
 	"""A new version of a post reaches each copy (decision 25), copies on
@@ -12587,6 +13157,8 @@ def publish_delete(post_id):
 		if acc:
 			mochi.account.object.delete(acc["id"], row["remote"])
 	mochi.db.execute("delete from copies where post=?", post_id)
+	mochi.db.execute("delete from publishing where post=?", post_id)
+	mochi.db.execute("delete from images where post=?", post_id)
 
 def publish_forget(feed_id, account_id):
 	"""Delete the feed's copies on one account, when the user chooses to as
@@ -12752,7 +13324,7 @@ def function_atproto_skeleton(context, account, feed, cursor, limit):
 	page_filter, page_args = page_where(place, "p.")
 	limit = min(max(number(limit) or 50, 1), 100)
 	sql = "select p.id, p.data, p.created, c.remote as copy from posts p left join copies c on c.post=p.id and c.account=? where p.feed=? and p.visibility!='followers'" + page_filter + " order by p.created desc, p.id desc limit ?"
-	rows = mochi.db.rows(sql, account, row["feed"], page_args, limit)
+	rows = mochi.db.rows(sql, [account, row["feed"]] + page_args + [limit])
 	posts = []
 	for p in rows:
 		record = post_record(p)
@@ -12773,20 +13345,35 @@ def publish_counts(feed_id):
 	return counts
 
 def action_publish_set(a):
-	"""Set the feed's publish list. The copies on an account that leaves it
-	are kept, and counted in the answer so the client can offer to delete them."""
+	"""Put one account on the feed's publish list or take it off (account,
+	on), or set the whole list (accounts, from clients a release older). The
+	copies on an account that leaves it are kept, and counted in the answer
+	so the client can offer to delete them. A change of one account leaves
+	the rest of the list as it stands, so two changes made at once, in two
+	pages or on two devices, do not overwrite each other."""
 	feed = publish_feed(a)
 	if not feed:
 		return
 	if feed.get("privacy", "public") != "public":
 		a.error.label(400, "errors.feed_not_public")
 		return
-	accounts, ok = publish_inputs(a)
-	if not ok:
-		a.error.label(400, "errors.invalid_accounts")
-		return
-	accounts = accounts or []
 	before = publish_list(feed["id"])
+	account = a.input("account")
+	if account != None:
+		on = a.input("on", "")
+		if type(account) != "string" or on not in ("true", "false") or (on == "true" and not publish_account(account)):
+			a.error.label(400, "errors.invalid_accounts")
+			return
+		if on == "true":
+			accounts = before if account in before else before + [account]
+		else:
+			accounts = [id for id in before if id != account]
+	else:
+		accounts, ok = publish_inputs(a)
+		if not ok:
+			a.error.label(400, "errors.invalid_accounts")
+			return
+		accounts = accounts or []
 	now = mochi.time.now()
 	for id in accounts:
 		publish_add(feed["id"], id, now)
@@ -14854,36 +15441,58 @@ def fediverse_admitted(acc, post, actor):
 	post: as the feed's rules have it for the feed's own posts, and on a post
 	of a person followed through the account, also for that person and for
 	anyone else the account follows, whose replies in the thread reach it
-	because it follows them. A deny for the person always holds."""
-	if fediverse_may_comment(acc, post["feed"], actor):
+	because it follows them. The feed's rules always hold where they decide:
+	a deny for the person or for anyone."""
+	decided = network_comment(post["feed"], actor)
+	if decided != None:
+		return decided
+	if fediverse_follower(acc, actor):
 		return True
-	if access_denied(actor, "feed/" + post["feed"], "comment"):
-		return False
 	if not post.get("remote") or not mochi.db.exists("select 1 from source_posts s join sources o on o.id=s.source where s.post=? and o.account=?", post["id"], acc["id"]):
 		return False
 	return actor == post.get("author") or followed_source(acc, actor) != None
 
 def fediverse_may_comment(acc, feed_id, actor):
-	"""Who may reply (decided 2026-10-02): the feed's own rules first - a deny
-	for the person, then a grant for them or for anyone - and otherwise a
-	follower of the account, as a subscriber may comment. The grant to any
-	signed-in user ("+") is for Mochi users, not a person on another network,
-	as a non-subscriber's comment is refused unless anyone may comment."""
-	resource = "feed/" + feed_id
-	operations = ["manage", "*"] + ACCESS_LEVELS[ACCESS_LEVELS.index("comment"):]
-	granted = False
-	for rule in (mochi.access.list.resource(resource) or []):
-		if rule.get("operation") not in operations:
-			continue
-		if rule.get("subject") == actor:
-			if not rule.get("grant"):
-				return False
-			granted = True
-		elif rule.get("subject") == "*" and rule.get("grant"):
-			granted = True
-	if granted:
-		return True
+	"""Who may reply (decided 2026-10-02): the feed's own rules first
+	(network_comment), and where they leave it to the person's standing, a
+	follower of the account, as a subscriber may comment."""
+	decided = network_comment(feed_id, actor)
+	if decided != None:
+		return decided
+	return fediverse_follower(acc, actor)
+
+def fediverse_follower(acc, actor):
 	return len(mochi.account.followers(acc["id"], actor=actor) or []) > 0
+
+# network_comment(feed_id, actor) -> True where the feed's rules let a person
+# on another network comment, False where they refuse it, None where it is
+# theirs as a subscriber's is: a follower's, and not a stranger's. The rules
+# are walked as core walks them for a subscriber (check_access_user): the
+# person's own rule first, then the one for anyone signed in ("+"), then the
+# one for anyone ("*"), each by its rule for commenting, else for every
+# operation, and the first that holds one decides. A grant to anyone signed in
+# is how a public feed lets its subscribers comment, and is a follower's,
+# whom the rule cannot name, while a grant to anyone is anyone's; a deny for
+# anyone signed in, or for anyone where no rule for them decides, caps a
+# follower as it caps a subscriber, however their reply arrives.
+def network_comment(feed_id, actor):
+	rules = {}
+	for rule in (mochi.access.list.resource("feed/" + feed_id) or []):
+		rules[(rule.get("subject"), rule.get("operation"))] = bool(rule.get("grant"))
+	if rules.get((actor, "manage")):
+		return True
+	decided = {}
+	for subject in (actor, "+", "*"):
+		decided[subject] = rules.get((subject, "comment"), rules.get((subject, "*")))
+	if decided[actor] != None:
+		return decided[actor]
+	if decided["+"] == False:
+		return False
+	if decided["*"] == True:
+		return True
+	if decided["+"] == None and decided["*"] == False:
+		return False
+	return None
 
 def fediverse_mentions(acc, note):
 	for tag in note.get("tag") or []:
@@ -15408,7 +16017,7 @@ def linked_comment(acc, post, parent, actor, name, page, body, format, remote, c
 	# own event has brought it already, it was told there.
 	if not owned(post["feed"]):
 		return mochi.db.exists("select 1 from comments where feed=? and remote=? and subscriber=?", post["feed"], remote, actor)
-	if access_denied(actor, "feed/" + post["feed"], "comment"):
+	if network_comment(post["feed"], actor) == False:
 		return False
 	if not body.strip() or not mochi.text.valid(body, "text"):
 		return False

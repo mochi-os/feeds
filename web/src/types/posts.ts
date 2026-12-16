@@ -70,6 +70,15 @@ export interface PostCopy {
   url: string
 }
 
+// A post's copies on other networks while they are made after the post, as
+// its owner reads them: still being made, or made without something - an
+// account that took no copy, a file a copy went without - a line each,
+// worded by the server in the user's language.
+export interface PostPublishing {
+  state: 'pending' | 'failed'
+  unsent?: string[]
+}
+
 // Post from backend
 export interface Post {
   id: string
@@ -92,6 +101,8 @@ export interface Post {
   read: number
   source?: PostSource
   copies?: PostCopy[]
+  // Only for the feed's owner, and only until every copy is made.
+  publishing?: PostPublishing
   // How many times the post was boosted on other networks
   boosts?: number
   score?: number
@@ -140,6 +151,7 @@ export interface FeedPost {
   read?: number
   source?: PostSource
   copies?: PostCopy[]
+  publishing?: PostPublishing
   // How many times the post was boosted on other networks
   boosts?: number
   score?: number
@@ -227,7 +239,6 @@ export interface CreatePostResponse {
     id: string
     post?: string
     attachments: Attachment[]
-    unsent?: string[] // what a copy on another network went without, in the user's language
   }
 }
 

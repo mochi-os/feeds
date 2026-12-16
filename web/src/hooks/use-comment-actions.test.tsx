@@ -226,6 +226,67 @@ describe('useCommentActions resending', () => {
   })
 })
 
+// A comment whose answer was lost and whose draft was given back is settled
+// by a read of the post that shows it made: the draft goes, and the id with
+// it, so the same words written again are a new comment.
+describe('a failed comment shown made after all', () => {
+  beforeEach(() => {
+    i18n.load('en', {})
+    i18n.activate('en')
+    createComment.mockReset()
+  })
+
+  it('takes back the draft it gave back, and lets its id go', async () => {
+    const error = vi.spyOn(toast, 'error').mockImplementation(() => '')
+    const client = new QueryClient()
+    const key = ['posts', 'feed-1', { aggregate: false }]
+    const list = (comments: object[]) =>
+      client.setQueryData(key, {
+        pages: [{ posts: [{ id: 'post-1', feedId: 'feed-1', comments }] }],
+        pageParams: [undefined],
+      })
+    list([])
+    const { result } = renderHook(
+      () => {
+        const [drafts, setDrafts] = useState<Record<string, string>>({})
+        return {
+          drafts,
+          actions: useCommentActions({
+            currentUserId: 'user-1',
+            currentUserName: 'Me',
+            commentDrafts: drafts,
+            setCommentDrafts: setDrafts,
+          }),
+        }
+      },
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>
+            <I18nProvider i18n={i18n}>{children}</I18nProvider>
+          </QueryClientProvider>
+        ),
+      }
+    )
+    createComment.mockRejectedValueOnce(new Error('lost'))
+    await act(() =>
+      result.current.actions
+        .handleAddComment('feed-1', 'post-1', 'A comment')
+        .catch(() => {})
+    )
+    // CONTROL: the failed send gave its draft back.
+    expect(result.current.drafts['post-1']).toBe('A comment')
+    const first = createComment.mock.calls[0][0].id
+    act(() => list([{ id: first, body: 'A comment', replies: [] }]))
+    await waitFor(() => expect(result.current.drafts['post-1']).toBe(''))
+    createComment.mockResolvedValue({ data: {} })
+    await act(() =>
+      result.current.actions.handleAddComment('feed-1', 'post-1', 'A comment')
+    )
+    expect(createComment.mock.calls[1][0].id).not.toBe(first)
+    error.mockRestore()
+  })
+})
+
 // The list keeps its own copy of the posts, re-synced from the caches: one
 // holding the comment already is not given it twice.
 describe('a comment in the feed list', () => {
@@ -432,24 +493,187 @@ describe('a comment in the posts caches', () => {
 
   const sentId = (call: number) => createComment.mock.calls[call][0].id
 
-  // Shown on the page, the first was made though its answer was lost: the
-  // same comment sent now is a second one, meant.
-  it('sends the same comment as a new one once the first shows', async () => {
-    createComment.mockRejectedValue(new Error('lost'))
+  // Shown on the page as made, the first went through: the same comment
+  // sent meanwhile is that one, and nothing more is sent.
+  it('sends nothing more once the page shows the comment made', async () => {
+    createComment.mockImplementation(() => new Promise(() => {}))
     const { result, fold } = cached()
-    const send = () =>
-      act(() =>
-        result.current
-          .handleAddComment('feed-1', 'post-1', 'A comment')
-          .catch(() => {})
-      )
-    await send()
-    // CONTROL: not yet shown, the same comment goes under the same id.
-    await send()
-    expect(sentId(1)).toBe(sentId(0))
+    act(() => {
+      void result.current.handleAddComment('feed-1', 'post-1', 'A comment')
+    })
     fold([{ id: sentId(0), body: 'A comment', replies: [] }])
-    await send()
-    expect(sentId(2)).not.toBe(sentId(0))
+    act(() => {
+      void result.current.handleAddComment('feed-1', 'post-1', 'A comment')
+    })
+    expect(createComment).toHaveBeenCalledTimes(1)
+  })
+
+  // A send whose answer is lost, where a read of the post meanwhile shows
+  // the comment made, went through: no error, and no draft given back.
+  it('takes a lost answer for the comment made where the page shows it', async () => {
+    const error = vi.spyOn(toast, 'error').mockImplementation(() => '')
+    let refuse: (error: unknown) => void = () => {}
+    createComment.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          refuse = reject
+        })
+    )
+    const { result, posts, fold } = cached()
+    let sent: Promise<void> = Promise.resolve()
+    act(() => {
+      sent = result.current.handleAddComment('feed-1', 'post-1', 'A comment')
+    })
+    fold([
+      { id: sentId(0), body: 'A comment', replies: [] },
+      { id: 'comment-1', replies: [] },
+    ])
+    await act(async () => {
+      refuse(new Error('lost'))
+      await sent
+    })
+    expect(error).not.toHaveBeenCalled()
+    for (const post of posts())
+      expect(post?.comments.map((c) => c.id)).toEqual([sentId(0), 'comment-1'])
+    error.mockRestore()
+  })
+
+  // THE POINT of #210: the copy a server kept from a send the feed's owner
+  // never answered is listed, but pending: the same comment sent again goes
+  // under its id, which settles it, not a new one beside it.
+  it('sends a comment again under its id where the page lists it pending', async () => {
+    createComment.mockRejectedValueOnce(new Error('lost'))
+    const { result, fold } = cached()
+    await act(() =>
+      result.current
+        .handleAddComment('feed-1', 'post-1', 'A comment')
+        .catch(() => {})
+    )
+    fold([{ id: sentId(0), body: 'A comment', pending: true, replies: [] }])
+    createComment.mockResolvedValue({ data: {} })
+    await act(() =>
+      result.current.handleAddComment('feed-1', 'post-1', 'A comment')
+    )
+    expect(sentId(1)).toBe(sentId(0))
+  })
+
+  it('sends a reply again under its id where the page lists it pending', async () => {
+    createComment.mockRejectedValueOnce(new Error('lost'))
+    const { result, fold } = cached()
+    const reply = () =>
+      result.current.handleReplyToComment(
+        'feed-1',
+        'post-1',
+        'comment-1',
+        'An answer'
+      )
+    await act(() => reply().catch(() => {}))
+    fold([
+      {
+        id: 'comment-1',
+        replies: [{ id: sentId(0), body: 'An answer', pending: true }],
+      },
+    ])
+    createComment.mockResolvedValue({ data: {} })
+    await act(() => reply())
+    expect(sentId(1)).toBe(sentId(0))
+  })
+
+  // A reply the page shows made went through though its answer was lost:
+  // the same reply sent again sends nothing.
+  it('sends no reply again once the page shows it made', async () => {
+    createComment.mockRejectedValueOnce(new Error('lost'))
+    const { result, fold } = cached()
+    const reply = () =>
+      result.current.handleReplyToComment(
+        'feed-1',
+        'post-1',
+        'comment-1',
+        'An answer'
+      )
+    await act(() => reply().catch(() => {}))
+    fold([{ id: 'comment-1', replies: [{ id: sentId(0), body: 'An answer' }] }])
+    await act(() => reply())
+    expect(createComment).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes a lost answer for the reply made where the page shows it', async () => {
+    const error = vi.spyOn(toast, 'error').mockImplementation(() => '')
+    let refuse: (error: unknown) => void = () => {}
+    createComment.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          refuse = reject
+        })
+    )
+    const { result, posts, fold } = cached()
+    let sent: Promise<void> = Promise.resolve()
+    act(() => {
+      sent = result.current.handleReplyToComment(
+        'feed-1',
+        'post-1',
+        'comment-1',
+        'An answer'
+      )
+    })
+    fold([{ id: 'comment-1', replies: [{ id: sentId(0), body: 'An answer' }] }])
+    await act(async () => {
+      refuse(new Error('lost'))
+      await sent
+    })
+    expect(error).not.toHaveBeenCalled()
+    for (const post of posts())
+      expect(post?.comments[0].replies?.map((r) => r.id)).toEqual([sentId(0)])
+    error.mockRestore()
+  })
+
+  // Retry on a pending copy sends it under its own id, with what it
+  // answers; the files that send kept go on from the server.
+  it('retries a pending comment under its id, and shows it sent', async () => {
+    createComment.mockResolvedValue({ data: {} })
+    const { result, posts, fold } = cached()
+    const pending = {
+      id: 'kept',
+      body: 'An answer',
+      parent: 'comment-1',
+      attachment: 'a1',
+      mentions: ['ann'],
+      pending: true,
+      replies: [],
+    }
+    fold([{ id: 'comment-1', replies: [pending] }])
+    await act(() =>
+      result.current.handleRetryComment(
+        'feed-1',
+        'post-1',
+        pending as never
+      )
+    )
+    expect(createComment).toHaveBeenCalledWith({
+      feed: 'feed-1',
+      post: 'post-1',
+      body: 'An answer',
+      parent: 'comment-1',
+      id: 'kept',
+      attachment: 'a1',
+      mentions: ['ann'],
+    })
+    for (const post of posts())
+      expect(post?.comments[0].replies?.[0].pending).toBeUndefined()
+  })
+
+  it('keeps a pending comment pending when its retry fails', async () => {
+    const error = vi.spyOn(toast, 'error').mockImplementation(() => '')
+    createComment.mockRejectedValue(new Error('Owner unreachable'))
+    const { result, posts, fold } = cached()
+    const pending = { id: 'kept', body: 'A comment', pending: true, replies: [] }
+    fold([pending])
+    await act(() =>
+      result.current.handleRetryComment('feed-1', 'post-1', pending as never)
+    )
+    expect(error).toHaveBeenCalledWith('Owner unreachable')
+    for (const post of posts()) expect(post?.comments[0].pending).toBe(true)
+    error.mockRestore()
   })
 
   // Shown only as it is sent, the first is not yet made: the same comment
