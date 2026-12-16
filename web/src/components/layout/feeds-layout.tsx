@@ -14,7 +14,6 @@ import {
   naturalCompare,
   toast,
   useAuthStore,
-  usePreloadWhenIdle,
 } from '@mochi/web'
 import { Bookmark, Plus, RefreshCw, Rss, Search } from 'lucide-react'
 import { useFeedsStore } from '@/stores/feeds-store'
@@ -24,7 +23,6 @@ import { useCreatePost } from '@/hooks/use-create-post'
 import { setLastFeed } from '@/hooks/use-feeds-storage'
 import { CreateFeedDialog } from '@/features/feeds/components/create-feed-dialog'
 import { NewPostDialog } from '@/features/feeds/components/new-post-dialog'
-import { newPostForm } from '@/features/feeds/components/new-post-part'
 
 function FeedsLayoutInner() {
   const { t } = useLingui()
@@ -100,10 +98,6 @@ function FeedsLayoutInner() {
   // Handle new post submission
   const { submit: handleNewPost, progress: createProgress } = useCreatePost()
 
-  // The dialog mounts only once a feed's New post names it, so its form is
-  // asked for here, once the page has settled, to be there for the first press.
-  usePreloadWhenIdle(newPostForm)
-
   const sidebarData: SidebarData = useMemo(() => {
     // Show full feed navigation regardless of context
     // Sort feeds alphabetically by name
@@ -132,7 +126,7 @@ function FeedsLayoutInner() {
     const allFeedsItem: NavItem = {
       id: 'all-feeds',
       title: allFeedsLabel,
-      url: '/',
+      url: APP_ROUTES.HOME,
       onSelect: () => setLastFeed(null),
       icon: Rss,
       aggregate: true,

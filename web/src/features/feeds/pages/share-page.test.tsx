@@ -22,7 +22,8 @@ const state = vi.hoisted(() => ({
   load: vi.fn(),
   submit: vi.fn(),
   navigate: vi.fn(),
-  canGoBack: false,
+  /** The window's history length: above one, there is a page to go back to. */
+  length: 1,
   back: vi.fn(),
   shellBack: vi.fn(),
   shell: false,
@@ -76,17 +77,19 @@ vi.mock('@/api/feeds', () => ({
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-router')>()),
   useNavigate: () => state.navigate,
-  useRouter: () => ({
-    history: { canGoBack: () => state.canGoBack, back: state.back },
-  }),
 }))
+// In the shell, the shell decides; outside it, lib/web's own decision runs,
+// on the window's history.
 vi.mock('@mochi/web', async (importOriginal) => {
   const original = await importOriginal<typeof import('@mochi/web')>()
   return {
     ...original,
     useScreenSize: () => ({ isMobile: false }),
     isInShell: () => state.shell,
-    shellNavigateBack: (otherwise?: () => void) => state.shellBack(otherwise),
+    shellNavigateBack: (otherwise?: () => void) =>
+      state.shell
+        ? state.shellBack(otherwise)
+        : original.shellNavigateBack(otherwise),
   }
 })
 
@@ -131,8 +134,13 @@ describe('the share address', () => {
     state.loaded = true
     state.submit = vi.fn().mockResolvedValue(undefined)
     state.navigate = vi.fn()
-    state.canGoBack = false
-    state.back = vi.fn()
+    state.length = 1
+    state.back = vi
+      .spyOn(window.history, 'back')
+      .mockImplementation(() => undefined)
+    vi.spyOn(window.history, 'length', 'get').mockImplementation(
+      () => state.length
+    )
     state.shellBack = vi.fn()
     state.shell = false
     state.create = vi.fn()
@@ -144,6 +152,7 @@ describe('the share address', () => {
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     window.history.replaceState(null, '', '/')
   })
 
@@ -196,8 +205,35 @@ describe('the share address', () => {
     expect(state.back).not.toHaveBeenCalled()
   })
 
+  // A share whose words already hold its address, with space around them,
+  // fills the post as Chat's share words it: the address once, no stray
+  // space.
+  it('words the share through the one function Chat uses', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/feeds/share?text=++See+https%3A%2F%2Fexample.org%2Fe1+tonight++&url=https%3A%2F%2Fexample.org%2Fe1'
+    )
+    show()
+    expect(await screen.findByLabelText('Post content')).toHaveValue(
+      'See https://example.org/e1 tonight'
+    )
+  })
+
+  it('trims the words before the address', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/feeds/share?text=Launch+party++&url=https%3A%2F%2Fexample.org%2Fe1'
+    )
+    show()
+    expect(await screen.findByLabelText('Post content')).toHaveValue(
+      'Launch party\n\nhttps://example.org/e1'
+    )
+  })
+
   it('asks before Cancel throws away what was shared, and stays when told to keep it', async () => {
-    state.canGoBack = true
+    state.length = 2
     show()
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
     expect(await screen.findByText('Discard draft?')).toBeTruthy()
@@ -207,7 +243,7 @@ describe('the share address', () => {
   })
 
   it('goes back when closed without posting', async () => {
-    state.canGoBack = true
+    state.length = 2
     show()
     await cancel()
     await waitFor(() => expect(state.back).toHaveBeenCalledTimes(1))
@@ -216,7 +252,7 @@ describe('the share address', () => {
   })
 
   it('goes back through the shell when inside it', async () => {
-    state.canGoBack = true
+    state.length = 2
     state.shell = true
     show()
     await cancel()

@@ -8,13 +8,13 @@
 // and post. Nothing is posted until they do; posting opens the feed, and
 // closing without posting goes back to where they came from.
 import { useMemo, useRef, useState } from 'react'
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Button,
   EmptyState,
   Main,
-  isInShell,
+  shareMessage,
   shareRead,
   shellNavigateBack,
   usePageTitle,
@@ -32,7 +32,6 @@ export function SharePage() {
   const { t } = useLingui()
   usePageTitle(t`Share`)
   const navigate = useNavigate()
-  const router = useRouter()
   const feeds = useFeedsStore((state) => state.feeds)
   const loaded = useFeedsStore((state) => state.loaded)
   const { openCreateFeedDialog } = useSidebarContext()
@@ -43,9 +42,7 @@ export function SharePage() {
 
   // Read once: what was shared does not change while the page is open.
   const [shared] = useState(() => shareRead(window.location.search))
-  const body = shared.url
-    ? `${shared.text}\n\n${shared.url}`.trim()
-    : shared.text
+  const body = shareMessage(shared)
 
   const owned = useMemo(() => feeds.filter((feed) => feed.isOwner), [feeds])
 
@@ -66,19 +63,8 @@ export function SharePage() {
       return
     }
     // Back to the app the share came from; with nowhere to go back to,
-    // Feeds' home. In the shell the shell knows, and says so: a page reached
-    // from another app starts this frame's history afresh, and the window's
-    // own history counts pages of other sites the shell will not go back to.
-    const home = () => void navigate({ to: '/', replace: true })
-    if (isInShell()) {
-      shellNavigateBack(home)
-      return
-    }
-    if (router.history.canGoBack() || window.history.length > 1) {
-      router.history.back()
-      return
-    }
-    home()
+    // Feeds' home.
+    shellNavigateBack(() => void navigate({ to: '/', replace: true }))
   }
 
   if (!loaded) return <Main />

@@ -48,6 +48,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   ConfirmDialog,
+  preloadWhenIdle,
   type MentionUser,
 } from '@mochi/web'
 import {
@@ -72,6 +73,7 @@ import { useReadFilter } from '@/hooks/use-read-filter'
 import type { FeedGoneReason } from '@/hooks/useFeedWebsocket'
 import { OptionsMenu } from '@/components/options-menu'
 import { FeedGone } from '@/features/feeds/components/feed-gone'
+import { newPostForm } from '@/features/feeds/components/new-post-part'
 import { FeedBanner } from '../components/feed-banner'
 import { FeedPosts } from '../components/feed-posts'
 import { FollowButton } from '../components/follow-button'
@@ -403,6 +405,14 @@ export function EntityFeedPage({
   // Determine permissions and subscription status
   const canPost = permissions?.manage || _initialPermissions?.manage || false
   const canManage = permissions?.manage || _initialPermissions?.manage || false
+
+  // The New post dialog mounts only once New post names it, so its form is
+  // asked for once the page has settled, to be there for the first press:
+  // only where that press can come, a signed-in reader who can post here.
+  useEffect(
+    () => (isLoggedIn && canPost ? preloadWhenIdle(newPostForm) : undefined),
+    [isLoggedIn, canPost]
+  )
   const isSubscribed = feedSummary.isSubscribed
   const canUnsubscribe = isSubscribed && !canManage
   const canSubscribe =

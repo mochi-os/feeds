@@ -6135,10 +6135,11 @@ def comment_repeat(id, feed, post, subscriber):
 
 # segment_valid(value) -> whether an id another server chose can stand as one
 # segment of a request path: letters, digits, "_" and "-". Every client puts
-# a comment's or post's id into the paths it requests (the commenter's avatar
-# is fetched from <feed>/-/<post>/<comment>/asset), so an id holding "/", "?",
-# "#", "\" or ".." would aim the reader's request at another action. Wider
-# than the uid shape: comment ids older servers minted are six characters.
+# a comment's id into the paths it requests (the commenter's avatar is
+# fetched from <feed>/-/<post>/<comment>/asset), so an id holding "/", "?",
+# "#", "\" or ".." would aim the reader's request at another action. The
+# comment-id shape only, wider than the uid shape: comment ids older servers
+# minted are six characters. A post's id is checked as "id".
 SEGMENT_CHARACTERS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-"
 
 def segment_valid(value):
@@ -8788,7 +8789,8 @@ def schema_import(feed_id, schema):
 	added = {}
 	for p in schema_list(schema, "posts"):
 		id = p.get("id", "")
-		if not segment_valid(id) or withheld.get(id):
+		# A post's id has core's uid shape, as event_post_create holds it to.
+		if type(id) != "string" or not mochi.text.valid(id, "id") or withheld.get(id):
 			continue
 		# The features, author and remote id a post event would carry, each
 		# checked as event_post_create checks it. One that fails is left out
@@ -15603,6 +15605,17 @@ def boost_from_network(acc, post, actor, delta):
 		person = account_person(actor)
 		account_notify(acc, "notifications.account.shared", person["name"], text_cut(strip_html(post["body"]), 200), post_url(post["feed"], post["id"]), "boost:" + actor + ":" + post["id"])
 
+def follow_event(actor, activity):
+	"""The key of the notification of a follow: the Follow activity's own id,
+	so the same activity delivered again tells no one twice while a follow
+	made again, after an unfollow, is a new activity and is told. Digested,
+	as an id is an address of any length; one with none is keyed on the
+	follower and when it arrived."""
+	id = activity.get("id")
+	if type(id) == "string" and id:
+		return "follow:" + mochi.crypto.hash.sha256(id)
+	return "follow:" + actor + ":" + str(mochi.time.now())
+
 def function_activitypub_receive(context, account, activities):
 	"""The activities core's engine queued for a hosted account, each verified
 	as from the actor it names. A follow and a mention raise notifications;
@@ -15630,7 +15643,7 @@ def function_activitypub_receive(context, account, activities):
 			continue
 		if kind == "Follow":
 			person = account_person(actor)
-			account_notify(acc, "notifications.account.followed", person["name"], person["address"], person["page"], "follow:" + actor)
+			account_notify(acc, "notifications.account.followed", person["name"], person["address"], person["page"], follow_event(actor, activity))
 		elif kind == "Create":
 			fediverse_created(acc, actor, object)
 		elif kind == "Update":

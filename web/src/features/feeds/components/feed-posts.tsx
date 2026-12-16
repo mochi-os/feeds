@@ -299,7 +299,7 @@ export type PostCommentsListProps = {
   /** Byte progress of an in-flight reply upload */
   progress?: Upload | null
   onReact: (commentId: string, reaction: ReactionId | '') => void
-  onEdit?: (commentId: string, body: string) => void
+  onEdit?: (commentId: string, body: string, mentions?: string[]) => void
   onDelete?: (commentId: string) => void
   onRetry?: (comment: FeedComment) => void | Promise<void>
   onModerate?: (
