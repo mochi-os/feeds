@@ -12484,9 +12484,10 @@ def webmention_denied(feed_id, subject):
 
 def function_webmention_receive(context, source, target, entity, deleted, kind="mention", author=None, content="", url="", published=0):
 	"""A page's mention of a public post here, checked by core: a reply or
-	a mention is a comment by the page's author, a like a reaction, and a
-	repost or a bookmark is not shown. A mention sent again replaces its
-	comment; one whose page is gone, or no longer links, takes it away."""
+	a mention is a comment by the page's author, where the feed lets them or
+	anyone comment, a like a reaction, and a repost or a bookmark is not
+	shown. A mention sent again replaces its comment; one whose page is gone,
+	or no longer links, takes it away."""
 	feed = mochi.db.row("select * from feeds where id=?", entity)
 	if not feed:
 		return None
@@ -12516,6 +12517,12 @@ def function_webmention_receive(context, source, target, entity, deleted, kind="
 	if existing:
 		if existing["body"] != body:
 			comment_edit_from_network(existing, body, mochi.time.now())
+		return None
+	# A page's author has no standing with the feed, as a subscriber or a
+	# follower has, so only a rule letting them, or anyone, comment admits
+	# their mention as a comment (decided 2026-12-16); a comment already taken
+	# follows its page, as one from another network follows its note.
+	if network_comment(feed["id"], actor, signed=False) != True:
 		return None
 	now = mochi.time.now()
 	created = number(published)
@@ -15476,8 +15483,11 @@ def fediverse_follower(acc, actor):
 # is how a public feed lets its subscribers comment, and is a follower's,
 # whom the rule cannot name, while a grant to anyone is anyone's; a deny for
 # anyone signed in, or for anyone where no rule for them decides, caps a
-# follower as it caps a subscriber, however their reply arrives.
-def network_comment(feed_id, actor):
+# follower as it caps a subscriber, however their reply arrives. Someone signed
+# in nowhere the feed knows, as a web page's author is (signed=False), is
+# walked as core walks an anonymous caller: their own rule, then the one for
+# anyone, the rule for anyone signed in deciding nothing for them.
+def network_comment(feed_id, actor, signed=True):
 	rules = {}
 	for rule in (mochi.access.list.resource("feed/" + feed_id) or []):
 		rules[(rule.get("subject"), rule.get("operation"))] = bool(rule.get("grant"))
@@ -15488,6 +15498,8 @@ def network_comment(feed_id, actor):
 		decided[subject] = rules.get((subject, "comment"), rules.get((subject, "*")))
 	if decided[actor] != None:
 		return decided[actor]
+	if not signed:
+		return decided["*"]
 	if decided["+"] == False:
 		return False
 	if decided["*"] == True:
