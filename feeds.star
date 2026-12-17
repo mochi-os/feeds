@@ -4892,25 +4892,22 @@ def post_create(feed, user_id, user_name, body, data, features, accounts, save, 
 	# done twice; while the first is still under way and has not, it is told
 	# to wait. Any other holder of the id refuses it. The post's files are
 	# saved before its row, so a create that failed saving them leaves no row
-	# to be answered with, and a resend makes the post afresh once the
-	# marker lapses (creating). The made post is asked first, so a create that
-	# died once its row was written is answered as made at once, and again
-	# once this call holds the id: a first that made the post since the test
-	# before let go of it on ending.
+	# to be answered with, and a resend makes the post afresh, its claim
+	# having gone with the call that failed. The made post is asked first, so
+	# a create that died once its row was written is answered as made at
+	# once, and again once this call holds the id: a first that made the post
+	# since the test before let go of it on ending.
 	held = post_held(post_uid, feed_id, user_id, chosen)
 	if held:
 		return held
 	if not chosen:
-		return post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions, False)
+		return post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions)
 	if not creating_start(post_uid):
 		return None, None, (409, "errors.still_sending")
 	held = post_held(post_uid, feed_id, user_id, chosen)
 	if held:
-		creating_end(post_uid)
 		return held
-	made = post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions, not claims())
-	creating_end(post_uid)
-	return made
+	return post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions)
 
 # post_held(post_uid, feed_id, user_id, chosen) -> what a create under an id
 # something here holds already answers: the post a resend asks for, as the
@@ -4923,9 +4920,8 @@ def post_held(post_uid, feed_id, user_id, chosen):
 	return None, None, (409, "errors.duplicate_id")
 
 # post_make writes the post post_create has cleared to be made, under
-# post_uid; marked says a creating marker holds the id, which is shortened
-# once the files are saved. Answers as post_create does.
-def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions, marked):
+# post_uid. Answers as post_create does.
+def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts, save, format, mentions):
 	feed_id = feed["id"]
 	now = mochi.time.now()
 	data_value = json.encode(data) if data else ""
@@ -4934,8 +4930,6 @@ def post_make(feed, post_uid, user_id, user_name, body, data, features, accounts
 	# The files first: a failure saving them leaves no post to be answered
 	# with.
 	attachments = kept(post_uid) or save(post_uid)
-	if marked:
-		creating_mark(post_uid, created_phase())
 	creating_race(post_uid, "files")
 
 	# Unread for its writer too, like anyone's: a feed shown unread only lists
@@ -6034,69 +6028,14 @@ def identifier(given):
 		return given
 	return mochi.uid()
 
-# CREATING is how long, in seconds, a create under the id its writer's
-# client chose holds the id against a resend while it saves the files:
-# longer than a create can run (core's Starlark time limit, 300 seconds
-# unless an operator sets another), so the files of a create still saving
-# them are never saved twice.
-CREATING = 330
-
-# CREATED_PHASE is how long the id is held once the files are saved: the
-# work after them is local (the row, the broadcast) or answered as a repeat
-# by the feed's owner (a comment's request), so a create that dies there
-# frees its id for a resend within a minute rather than five and a half. The
-# marker and its phases are for a core without claims (claims): there a
-# marker lapses only with time.
-CREATED_PHASE = 60
-
-# claims() -> whether core holds a name for the call that claimed it
-# (mochi.lock) and lets go of it when the call ends, however it ends: a
-# create holds its id that way, and needs no marker.
-def claims():
-	return hasattr(mochi, "lock")
-
 # creating_start(id) -> whether this call may make the create under id, which
-# it then holds against a resend until creating_end: a claim, or, on a core
-# without claims, a marker of CREATING seconds. False while another call
-# holds it.
+# it then holds against a resend: core's claim (mochi.lock), tested and taken
+# in one step and let go of when the call ends, however it ends. A resend
+# whose first is still working is told to wait rather than answered before
+# the first knows its outcome, or doing its work twice. False while another
+# call holds it.
 def creating_start(id):
-	if claims():
-		return mochi.lock.claim("creating/" + id)
-	if creating(id):
-		return False
-	creating_mark(id, CREATING)
-	return True
-
-# creating_end(id) lets go of a create under id this call started. A claim
-# goes with the call.
-def creating_end(id):
-	if not claims():
-		mochi.cache.delete("creating/" + id)
-
-# creating_mark(id, lifetime) marks a create under id under way for lifetime
-# seconds from now, the marker's content: each phase writes its own.
-def creating_mark(id, lifetime):
-	mochi.cache.write("creating/" + id, str(lifetime))
-
-# creating(id) -> whether a create under id is under way here. A resend whose
-# first is still working is told to wait rather than answered before the
-# first knows its outcome, or doing its work twice. A marker whose content is
-# no lifetime (one an older version wrote) holds for CREATING.
-def creating(id):
-	if claims():
-		return mochi.lock.held("creating/" + id)
-	name = "creating/" + id
-	age = mochi.cache.age(name)
-	if age == None:
-		return False
-	text = str(mochi.cache.read(name) or "")
-	lifetime = int(text) if text.isdigit() and len(text) < 6 and text != "1" else CREATING
-	return age < min(lifetime, CREATING)
-
-# created_phase() -> CREATED_PHASE, or the shorter one a test sets as
-# "creating/phase" on a development server.
-def created_phase():
-	return development("creating/phase", CREATED_PHASE)
+	return mochi.lock.claim("creating/" + id)
 
 # creating_race(id, point) ends the call where a test has a create under id
 # die at point ("files", once its files are saved; "row", once its row is
@@ -6163,17 +6102,14 @@ def segment_valid(value):
 # post}, None) or (None, failure). A comment sent again under the id its
 # writer's client chose is told to wait while the first is still under way
 # (see post_create); each path answers it as the first was once that one has
-# made it, and a comment made already is answered so at once, whatever the
-# marker says.
+# made it, and a comment made already is answered so at once.
 def comment_create(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made=None, writer="", mentions=None):
 	chosen = bool(input_id) and identifier(input_id) == input_id
 	if not chosen or comment_made(input_id, user_id):
-		return comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions, False)
+		return comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions)
 	if not creating_start(input_id):
 		return None, (409, "errors.still_sending")
-	result, failure = comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions, not claims())
-	creating_end(input_id)
-	return result, failure
+	return comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions)
 
 # comment_made(id, user) -> whether id names a comment of the user's that is
 # made: kept on a feed here, or taken by the owner of the feed it was sent
@@ -6181,10 +6117,16 @@ def comment_create(feed_id, post_id, parent_id, user_id, user_name, body, anchor
 def comment_made(id, user):
 	return mochi.db.exists("select 1 from comments where id=? and subscriber=? and pending=0", id, user)
 
-# comment_make writes the comment comment_create has cleared to be made;
-# marked says a creating marker holds the id, which is shortened once the
-# files are saved. Answers as comment_create does.
-def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions, marked):
+# The transport failures of a send to a feed's owner that never reached the
+# owner's handler, so the owner took nothing: the stream could not be opened
+# (502), or the owner's server refused it before its handler ran, as an event
+# it does not admit (404), for now (503), or as content too large to read
+# (413). Any other, a 500 or 504, may have followed the owner taking it.
+COMMENT_UNSENT = (404, 413, 502, 503)
+
+# comment_make writes the comment comment_create has cleared to be made.
+# Answers as comment_create does.
+def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_input, account, input_id, save, made, writer, mentions):
 	# Get local feed data if available
 	feed = None
 	if feed_id and (mochi.text.valid(feed_id, "entity") or mochi.text.valid(feed_id, "fingerprint")):
@@ -6221,8 +6163,6 @@ def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_i
 		now = mochi.time.now()
 		# The files first, as a post's are (post_make).
 		attachments = kept(uid, "comment") or save(uid)
-		if marked:
-			creating_mark(uid, created_phase())
 		creating_race(uid, "files")
 		mochi.db.execute("insert into comments (id, feed, post, parent, subscriber, name, body, created, attachment, mentions) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 			uid, feed_id, post_id, parent_id, user_id, user_name, body, now, anchor, mention_stored(mentions))
@@ -6297,8 +6237,6 @@ def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_i
 	# them as they are.
 	earlier = kept(uid, "comment")
 	attachments = earlier or save(uid)
-	if marked:
-		creating_mark(uid, created_phase())
 	creating_race(uid, "files")
 	held = bool(feed) and mochi.db.exists("select id from posts where id=? and feed=?", post_id, target_feed_id)
 	if held:
@@ -6331,14 +6269,14 @@ def comment_make(feed_id, post_id, parent_id, user_id, user_name, body, anchor_i
 		# No answer came once the request had gone (504), or the owner's
 		# handler failed part way (500): the owner may have taken the comment.
 		# All of it stays, the copy here pending, for a resend to settle with
-		# the owner; so does what an earlier send kept when this one could not
-		# be sent (502).
-		if response.get("transport") and (response.get("code") != 502 or own or earlier):
+		# the owner; so does what an earlier send kept when this one never
+		# reached the owner's handler (COMMENT_UNSENT).
+		if response.get("transport") and (response.get("code") not in COMMENT_UNSENT or own or earlier):
 			return None, remote_failure(response, 502)
 		# The owner refused it, having first looked for it as a resend of one
 		# it holds (event_comment_add), so it holds none of it: the files, the
 		# replies and the copy here go together, an earlier send's as well.
-		# Or this send, the first, never reached the owner.
+		# Or this send, the first, never reached the owner's handler.
 		attachment_clear(uid, kind="comment")  # attachment-ok: the user's own comment, which the owner does not hold, unwound
 		reply_delete(uid)
 		mochi.db.execute("delete from comments where id=? and feed=? and subscriber=?", uid, target_feed_id, user_id)
@@ -6666,30 +6604,56 @@ def action_comment_asset(a):
 # cache before it is fetched again.
 PERSON_PICTURE_AGE = 86400
 
+# How long a failed fetch of a person's avatar keeps it from being fetched
+# again: a copy already held is served meanwhile.
+PERSON_PICTURE_FAILED = 3600
+
 def person_picture(a, person):
 	"""Serve the avatar of a person on another network, which this server
 	fetches (mochi.account.picture) and keeps in the cache: a reader's browser
 	that loaded it from the person's server would tell that server who read
 	the feed and when. A copy older than PERSON_PICTURE_AGE is fetched again,
-	and served still where the fetch fails. The caller has authorised the
-	request."""
+	and served still where the fetch fails. A fetch that failed is not tried
+	again for PERSON_PICTURE_FAILED: the route is public, and each try is a
+	lookup and a transfer of up to 4 MB. Only a signed-in caller's failure
+	is kept: an anonymous request runs on the owner's storage under core's
+	budget for strangers, so a visitor who had spent their share would
+	otherwise keep the picture from the owner and every reader for that
+	time. The caller has authorised the request."""
 	entry = "person/" + mochi.crypto.hash.sha256(person) + "/avatar"
 	kind = mochi.cache.read(entry + ".type", maximum=100)
 	age = mochi.cache.age(entry + ".type")
 	if kind and age != None and age < PERSON_PICTURE_AGE and a.write.cache(entry, str(kind)):
 		return
-	answer = mochi.account.picture(person)
-	data = answer.get("body") if type(answer) == "dict" else None
-	fetched = attachment_sniff(data) if data else ""
-	if fetched.startswith("image/") and fetched != "image/svg+xml" and mochi.cache.write(entry, data) != None:
-		# The type is kept only once the picture is, so a type found is a
-		# picture cached.
-		mochi.cache.write(entry + ".type", fetched)
-		if a.write.cache(entry, fetched):
-			return
-	elif kind and a.write.cache(entry, str(kind)):
+	failed = mochi.cache.age(entry + ".failed")
+	if failed == None or failed >= PERSON_PICTURE_FAILED:
+		answer = mochi.account.picture(person)
+		fetched = person_picture_type(answer)
+		if fetched and mochi.cache.write(entry, answer["body"]) != None:
+			# The type is kept only once the picture is, so a type found is a
+			# picture cached.
+			mochi.cache.write(entry + ".type", fetched)
+			kind = fetched
+		elif a.user:
+			mochi.cache.write(entry + ".failed", "")
+	if kind and a.write.cache(entry, str(kind)):
 		return
 	a.error.label(404, "errors.asset_not_set", asset="avatar", log=False)
+
+# person_picture_type(answer) -> string: the type a picture mochi.account.picture
+# answered is kept and served as: the type core gives where it names an image
+# other than SVG, which covers every raster type core reads, AVIF and HEIF
+# among them; else what its bytes are; "" where there is no picture to serve.
+def person_picture_type(answer):
+	if type(answer) != "dict" or not answer.get("body"):
+		return ""
+	given = answer.get("type")
+	if type(given) == "string" and len(given) <= 100 and given.startswith("image/") and given != "image/svg+xml":
+		return given
+	sniffed = attachment_sniff(answer["body"])
+	if sniffed.startswith("image/") and sniffed != "image/svg+xml":
+		return sniffed
+	return ""
 
 # Helper to recursively delete a comment and its replies
 def delete_comment_tree(comment_id, withdraw=False):
@@ -7388,13 +7352,6 @@ def access_granted_limit(relay):
 		return development("grants/relayed", ACCESS_RELAYED_LIMIT)
 	return development("grants/limit", ACCESS_GRANTED_LIMIT)
 
-# access_granted_room(relay) -> whether the hour's count of notices told
-# through relay has room for another, counting nothing: a relayed grant's
-# feed is asked after only while it could be told.
-def access_granted_room(relay=""):
-	held = mochi.db.row("select count(*) as count from notices where relay=? and created>?", relay, mochi.time.now() - 3600)
-	return not held or held["count"] < access_granted_limit(relay)
-
 # access_granted_counted(relay) -> whether another notice may be raised for a
 # feed not held here, counting it: at most ACCESS_GRANTED_LIMIT in any hour
 # from feeds telling for themselves, and ACCESS_RELAYED_LIMIT through each
@@ -7455,7 +7412,11 @@ def access_granted_tell(e, feed_id, relay):
 		name = feed_data["name"]
 		url = post_url(feed_id, "")
 	else:
-		if not access_granted_room(relay):
+		# Counted before anything is asked, whatever the answer: a relayed
+		# notice's lookup is a request this server sends, and a relaying
+		# owner whose server answers it badly would otherwise have it sent
+		# for every notice without end.
+		if not access_granted_counted(relay):
 			return
 		if relay:
 			# The feed a relayed notice names is only the relaying owner's
@@ -7466,8 +7427,6 @@ def access_granted_tell(e, feed_id, relay):
 			if type(information) != "dict" or information.get("id") != feed_id or not mochi.text.valid(information.get("name"), "name"):
 				return
 			name = information["name"]
-		if not access_granted_counted(relay):
-			return
 		url = "/feeds/find?link=mochi://" + e.header("peer") + "/" + feed_id
 	# Each grant its own event: the same level granted again later is news, a
 	# retry of one grant is not. A grant from an older server names none.
@@ -8967,8 +8926,7 @@ PART_TIME = 60
 # "grants/relayed" (ACCESS_RELAYED_LIMIT), "publish/delay" and
 # "publish/lease" (PUBLISH_LEASE), "fail/publish", "adopt/delay",
 # "images/count", "images/pace" and "images/lease" (IMAGE_COUNT, IMAGE_PACE,
-# IMAGE_LEASE),
-# "creating/phase" (CREATED_PHASE), "checks/delay", "checks/wait" and
+# IMAGE_LEASE), "checks/delay", "checks/wait" and
 # "checks/maximum" (CHECK_DELAY, CHECK_WAIT, CHECKS_MAXIMUM), "polls/budget",
 # "polls/lock" and "polls/safety" (POLL_*),
 # "schema/comments" and "schema/reactions" (schema_comments,
@@ -12475,6 +12433,17 @@ def webmention_post(feed, target):
 		return None
 	return post
 
+def webmention_origin(link):
+	"""A web link's scheme, host and port, lowercased: the origin of the page
+	it names, or '' for a link that names none."""
+	if not safe_link(link):
+		return ""
+	scheme, rest = link.strip().split("://", 1)
+	host = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0].split("@")[-1].lower()
+	if not host:
+		return ""
+	return scheme.lower() + "://" + host
+
 def webmention_denied(feed_id, subject):
 	"""Whether the feed denies someone, by a rule naming them."""
 	for rule in (mochi.access.list.resource("feed/" + feed_id) or []):
@@ -12504,7 +12473,12 @@ def function_webmention_receive(context, source, target, entity, deleted, kind="
 	if not check_event_access(None, feed["id"], "view"):
 		return None
 	author = author if type(author) == "dict" else {}
-	actor = safe_link(str(author.get("url", "") or "")) or source
+	# Core confirmed that the page links here, not that the person it names
+	# wrote it, so the author it claims is taken only on the page's own
+	# origin: a claim to someone elsewhere, such as a person the feed lets
+	# comment, is the page's own.
+	claimed = safe_link(str(author.get("url", "") or ""))
+	actor = claimed if claimed and webmention_origin(claimed) == webmention_origin(source) else source
 	name = str(author.get("name", "") or "")[:200] or source
 	if webmention_denied(feed["id"], actor) or webmention_denied(feed["id"], source):
 		return None
