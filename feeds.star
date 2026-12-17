@@ -12451,12 +12451,13 @@ def webmention_denied(feed_id, subject):
 			return True
 	return False
 
-def function_webmention_receive(context, source, target, entity, deleted, kind="mention", author=None, content="", url="", published=0):
+def function_webmention_receive(context, source, target, entity, deleted, kind="mention", author=None, content="", url="", published=0, final=""):
 	"""A page's mention of a public post here, checked by core: a reply or
 	a mention is a comment by the page's author, where the feed lets them or
 	anyone comment, a like a reaction, and a repost or a bookmark is not
 	shown. A mention sent again replaces its comment; one whose page is gone,
-	or no longer links, takes it away."""
+	or no longer links, takes it away. Final is the address the source ended
+	at where it redirected, the page core read."""
 	feed = mochi.db.row("select * from feeds where id=?", entity)
 	if not feed:
 		return None
@@ -12476,11 +12477,14 @@ def function_webmention_receive(context, source, target, entity, deleted, kind="
 	# Core confirmed that the page links here, not that the person it names
 	# wrote it, so the author it claims is taken only on the page's own
 	# origin: a claim to someone elsewhere, such as a person the feed lets
-	# comment, is the page's own.
+	# comment, is the page's own. The page is the one core read, where the
+	# source redirected, so an open redirect on a site the feed trusts does not
+	# lend that site's origin to a page elsewhere.
+	page = safe_link(str(final or "")) or source
 	claimed = safe_link(str(author.get("url", "") or ""))
-	actor = claimed if claimed and webmention_origin(claimed) == webmention_origin(source) else source
-	name = str(author.get("name", "") or "")[:200] or source
-	if webmention_denied(feed["id"], actor) or webmention_denied(feed["id"], source):
+	actor = claimed if claimed and webmention_origin(claimed) == webmention_origin(page) else page
+	name = str(author.get("name", "") or "")[:200] or page
+	if webmention_denied(feed["id"], actor) or webmention_denied(feed["id"], source) or webmention_denied(feed["id"], page):
 		return None
 	if kind == "like":
 		reaction_from_network("post", post, source, name, "like")
