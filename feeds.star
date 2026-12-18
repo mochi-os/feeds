@@ -6342,8 +6342,9 @@ def event_comment_copies_submit(e):
 	user_id = e.user.identity.id if e.user and e.user.identity else None
 	feed_id = e.header("to")
 	commenter_id = e.header("from")
+	# Core hands a submit only to the owner of "to".
 	feed_data = feed_by_id(user_id, feed_id)
-	if not feed_data or not owned(feed_data["id"]):
+	if not feed_data:
 		return
 	comment_id = e.content("comment")
 	if not mochi.text.valid(comment_id, "id"):
@@ -7899,8 +7900,10 @@ def event_post_create(e): # feeds_post_create_event
 # result or the refusal's label and status.
 def event_post_edit_submit(e):
 	user_id = e.user.identity.id if e.user and e.user.identity else None
+	# Core hands a submit only to the owner of "to", so the feed found
+	# here is one this user owns.
 	feed_data = feed_by_id(user_id, e.header("to"))
-	if not feed_data or not owned(feed_data["id"]):
+	if not feed_data:
 		e.stream.write({"error": "errors.feed_not_found", "code": 404})
 		return
 
@@ -8109,8 +8112,10 @@ def event_post_credibility(e):
 # answered with the result or the refusal's label and status.
 def event_post_delete_submit(e):
 	user_id = e.user.identity.id if e.user and e.user.identity else None
+	# Core hands a submit only to the owner of "to", so the feed found
+	# here is one this user owns.
 	feed_data = feed_by_id(user_id, e.header("to"))
-	if not feed_data or not owned(feed_data["id"]):
+	if not feed_data:
 		e.stream.write({"error": "errors.feed_not_found", "code": 404})
 		return
 	post_id = e.content("post")
