@@ -2957,6 +2957,10 @@ def database_upgrade(version):
 		images_schema_create()
 		pending_schema_create()
 		relay_schema_create()
+	if version == 41:
+		# A like from a web page keeps the page's address (reactions.remote),
+		# so a web mention finds only the likes web mentions made.
+		remote_schema_create()
 
 # publishing_schema_create lays the table of the posts whose copies on other
 # networks a scheduled step makes (schedule_post_publish): the accounts the
@@ -2987,6 +2991,12 @@ def relay_schema_create():
 	if "relay" not in [c["name"] for c in mochi.db.table("notices")]:
 		mochi.db.execute("alter table notices add column relay text not null default ''")
 	mochi.db.execute("create index if not exists notices_relay on notices( relay, created )")
+
+# remote_schema_create lays the address a like from a web page is known by
+# (function_webmention_receive), '' for a reaction from anyone else.
+def remote_schema_create():
+	if "remote" not in [c["name"] for c in mochi.db.table("reactions")]:
+		mochi.db.execute("alter table reactions add column remote text not null default ''")
 
 # mentions_schema_create lays the column of the ids a post's or comment's
 # writer picked as mentioned: a JSON list, or '' where the writer's client
@@ -3148,6 +3158,7 @@ def database_create():
 	images_schema_create()
 	pending_schema_create()
 	relay_schema_create()
+	remote_schema_create()
 	mochi.db.execute("create index if not exists saved_user_created on saved( user, created )")
 
 	# Attachments now live in this database, owned by the shared library.
@@ -12450,9 +12461,11 @@ def webmention_origin(link):
 	return scheme.lower() + "://" + host
 
 def webmention_denied(feed_id, subject):
-	"""Whether the feed denies someone, by a rule naming them."""
+	"""Whether the feed blocks someone, by a rule naming them that denies
+	them the feed itself: the denials above a level granted (access_ceiling)
+	limit what they may do, and are judged where they do it."""
 	for rule in (mochi.access.list.resource("feed/" + feed_id) or []):
-		if rule.get("subject") == subject and not rule.get("grant"):
+		if rule.get("subject") == subject and not rule.get("grant") and rule.get("operation") in ("view", "*"):
 			return True
 	return False
 
@@ -12462,19 +12475,27 @@ def function_webmention_receive(context, source, target, entity, deleted, kind="
 	anyone comment, a like a reaction, and a repost or a bookmark is not
 	shown. A mention sent again replaces its comment; one whose page is gone,
 	or no longer links, takes it away. Final is the address the source ended
-	at where it redirected, the page core read."""
+	at where it redirected, the page core read.
+
+	A comment or a like is the page's, known by the page's address: a source
+	that redirects is only a way to it, and another address leading to the
+	same page finds the same comment rather than a copy of its own, which it
+	could later edit by leading elsewhere. Only the comments and likes web
+	mentions made are found, never one from another network at that
+	address."""
 	feed = mochi.db.row("select * from feeds where id=?", entity)
 	if not feed:
 		return None
 	post = webmention_post(feed, target)
 	if not post:
 		return None
-	existing = mochi.db.row("select * from comments where post=? and remote=?", post["id"], source)
+	page = safe_link(str(final or "")) or source
+	existing = mochi.db.row("select * from comments where post=? and remote=? and account=''", post["id"], page)
 	if deleted:
 		if existing:
 			comment_delete_from_network(existing)
-		if mochi.db.exists("select 1 from reactions where post=? and comment='' and subscriber=?", post["id"], source):
-			reaction_from_network("post", post, source, "", "")
+		if mochi.db.exists("select 1 from reactions where post=? and comment='' and subscriber=? and remote=?", post["id"], page, page):
+			reaction_from_network("post", post, page, "", "")
 		return None
 	if not check_event_access(None, feed["id"], "view"):
 		return None
@@ -12485,18 +12506,22 @@ def function_webmention_receive(context, source, target, entity, deleted, kind="
 	# comment, is the page's own. The page is the one core read, where the
 	# source redirected, so an open redirect on a site the feed trusts does not
 	# lend that site's origin to a page elsewhere.
-	page = safe_link(str(final or "")) or source
 	claimed = safe_link(str(author.get("url", "") or ""))
 	actor = claimed if claimed and webmention_origin(claimed) == webmention_origin(page) else page
 	name = str(author.get("name", "") or "")[:200] or page
 	if webmention_denied(feed["id"], actor) or webmention_denied(feed["id"], source) or webmention_denied(feed["id"], page):
 		return None
 	if kind == "like":
-		reaction_from_network("post", post, source, name, "like")
+		reaction_from_network("post", post, page, name, "like", remote=page)
 		return None
 	if kind not in ("reply", "mention"):
 		return None
 	body = str(content or "")[:5000]
+	# A page now naming another author is no longer the comment it made: that
+	# one goes, and the page is judged afresh as its new author's.
+	if existing and existing["subscriber"] != actor:
+		comment_delete_from_network(existing)
+		existing = None
 	if existing:
 		if existing["body"] != body:
 			comment_edit_from_network(existing, body, mochi.time.now())
@@ -12511,7 +12536,7 @@ def function_webmention_receive(context, source, target, entity, deleted, kind="
 	created = number(published)
 	if created <= 0 or created > now:
 		created = now
-	comment_from_network({"id": ""}, post, "", actor, name, safe_link(str(url or "")) or source, body, "text", source, created)
+	comment_from_network({"id": ""}, post, "", actor, name, safe_link(str(url or "")) or page, body, "text", page, created)
 	return None
 
 # ============================================================================
@@ -15538,7 +15563,7 @@ def comment_delete_from_network(comment):
 	broadcast_websocket(comment["feed"], {"type": "comment/delete", "feed": comment["feed"], "post": comment["post"], "comment": comment["id"], "sender": comment["subscriber"]})
 	broadcast_event(comment["feed"], "comment/delete", {"comment": comment["id"], "post": comment["post"]}, "")
 
-def reaction_from_network(kind, target, actor, name, reaction):
+def reaction_from_network(kind, target, actor, name, reaction, remote=""):
 	"""A reaction by a person on another network to a post or a comment, or its
 	removal, applied and fanned out; a reaction raises a notification. Only
 	the feed's owner can fan one out, so one on a comment of ours in another's
@@ -15560,7 +15585,7 @@ def reaction_from_network(kind, target, actor, name, reaction):
 		return True
 	if kind == "post":
 		if reaction:
-			mochi.db.execute("replace into reactions ( feed, post, subscriber, name, reaction ) values ( ?, ?, ?, ?, ? )", feed_id, post_id, actor, name, reaction)
+			mochi.db.execute("replace into reactions ( feed, post, subscriber, name, reaction, remote ) values ( ?, ?, ?, ?, ?, ? )", feed_id, post_id, actor, name, reaction, remote)
 		update_post_scores(post_id)
 		set_post_updated(post_id)
 		broadcast_event(feed_id, "post/react", {"feed": feed_id, "post": post_id, "subscriber": actor, "name": name, "reaction": reaction}, "")
