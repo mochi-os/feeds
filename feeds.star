@@ -12490,6 +12490,15 @@ def function_webmention_receive(context, source, target, entity, deleted, kind="
 	if not post:
 		return None
 	page = safe_link(str(final or "")) or source
+	# A source that now leads elsewhere no longer serves the page whose
+	# comment or like is kept under its own address: that one goes, rather
+	# than staying beside the one the page read makes.
+	if page != source:
+		earlier = mochi.db.row("select * from comments where post=? and remote=? and account=''", post["id"], source)
+		if earlier:
+			comment_delete_from_network(earlier)
+		if mochi.db.exists("select 1 from reactions where post=? and comment='' and subscriber=? and remote=?", post["id"], source, source):
+			reaction_from_network("post", post, source, "", "")
 	existing = mochi.db.row("select * from comments where post=? and remote=? and account=''", post["id"], page)
 	if deleted:
 		if existing:
