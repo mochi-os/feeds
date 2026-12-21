@@ -55,6 +55,7 @@ import {
   findCommentTextInTree,
   countCommentTree,
   absoluteRouteUrl,
+  CommentShareButton,
   CommentThreadBack,
   CommentThreadProvider,
   findCommentInTree,
@@ -1094,6 +1095,7 @@ export function FeedPosts({
   })
 
   const navigate = useNavigate()
+  const router = useRouter()
 
   // Only one post is edited at a time, so this guard lives up here too and
   // reads whichever post that is. An edit guards a change to a post that
@@ -1172,6 +1174,29 @@ export function FeedPosts({
       {posts.map((post) => {
         const hasRssTitle = Boolean(post.data?.rss?.title)
         const rssTitle = hasRssTitle ? getRssTitle(post) : ''
+        const showPostActions =
+          readOnly ||
+          canReact ||
+          canComment ||
+          isFeedOwner ||
+          post.isOwner ||
+          usePerPostPermissions ||
+          Boolean(post.boosts) ||
+          post.copies?.some(openable)
+        const sharePost = (
+          <CommentShareButton
+            getUrl={() =>
+              absoluteRouteUrl(router, {
+                to: '/$feedId/$postId',
+                params: {
+                  feedId: post.feedFingerprint ?? post.feedId,
+                  postId: post.id,
+                },
+              })
+            }
+            className='text-muted-foreground hover:text-foreground hover:bg-foreground/10 inline-flex size-7 items-center justify-center rounded-full transition-colors [&>svg]:size-4'
+          />
+        )
         // Built once per post: the lightbox comments panel and the inline
         // comment list share the same thread props, so allocate them once
         // instead of rebuilding ~15 closures per call, three times per post.
@@ -1826,15 +1851,12 @@ export function FeedPosts({
 
                 {/* Actions row - always visible */}
                 {/* For aggregate view (usePerPostPermissions), check post.permissions; otherwise use component permissions */}
+                {/* A post nobody can act on still gets its Share */}
+                {editingPost?.id !== post.id && !showPostActions && (
+                  <div className='mt-4 flex'>{sharePost}</div>
+                )}
                 {editingPost?.id !== post.id &&
-                  (readOnly ||
-                    canReact ||
-                    canComment ||
-                    isFeedOwner ||
-                    post.isOwner ||
-                    usePerPostPermissions ||
-                    !!post.boosts ||
-                    !!post.copies?.some(openable)) &&
+                  showPostActions &&
                   (() => {
                     // A post's copies on other networks, each opened from its
                     // menu, below the owner's own items.
@@ -1990,6 +2012,9 @@ export function FeedPosts({
                                     <TooltipContent>{t`Comment`}</TooltipContent>
                                   </Tooltip>
                                 )}
+
+                              {/* After Comment, where each comment has its own Share. */}
+                              {sharePost}
                             </ActionPillActions>
                           </ActionPill>
                           {savedOffered(isLoggedIn) && (
