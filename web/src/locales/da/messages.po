@@ -51,6 +51,7 @@ msgstr "(dig)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[ikke angivet]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# person} other {# personer}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# resultat} other {# resultater}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# resultat} other {# resultater}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# valgt} other {# valgt}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {for # år siden i dag} other {for # år siden i dag}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,26 +115,37 @@ msgstr "{0, plural, one {+# indlejret} other {+# indlejrede}}"
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {# kilde tilføjet indtil videre; resten følger} other {# kilder tilføjet indtil videre; resten følger}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# kilde tilføjet} other {# kilder tilføjet}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} dage"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# kopi slettet} other {# kopier slettet}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} timer"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {# opslag importeret indtil videre; resten følger} other {# opslag importeret indtil videre; resten følger}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} minutter"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# opslag importeret} other {# opslag importeret}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Feedet udgav # opslag der. Det forbliver, medmindre du sletter det.} other {Feedet udgav # opslag der. De forbliver, medmindre du sletter dem.}}"
 
 #. placeholder {0}: selectedFeed.name
-#: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "{0} settings"
 msgstr "{0}-indstillinger"
@@ -159,12 +176,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#u} other {#u}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Hentede # nyt opslag} other {Hentede # nye opslag}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Kilde tilføjet (# opslag importeret)} other {Kilde tilføjet (# opslag importeret)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# dag} other {# dage}}"
 
@@ -173,21 +194,25 @@ msgstr "{d, plural, one {# dag} other {# dage}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} til {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}-navn"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "{from} til {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# time} other {# timer}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minut} other {# minutter}}"
 
@@ -199,7 +224,11 @@ msgstr "{opponentName} tilbød remis"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Vis # anden kommentar til dette opslag} other {Vis # andre kommentarer til dette opslag}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Se # kommentar mere} other {Se # flere kommentarer}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekund} other {# sekunder}}"
 
@@ -367,7 +396,7 @@ msgid "Add field"
 msgstr "Tilføj felt"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Tilføj filer"
 
@@ -424,13 +453,6 @@ msgstr "Tilføj til eksisterende notifikationer"
 msgid "Add view"
 msgstr "Tilføj visning"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "{0} kilder tilføjet indtil videre; resten følger"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "Enig"
@@ -475,7 +497,6 @@ msgstr "Alle kommentarer"
 msgid "All day"
 msgstr "Hele dagen"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "Alle feeds"
@@ -488,10 +509,6 @@ msgstr "Alle markeret som læst"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "Tillad"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Tillad alle at søge efter {entityLabel}"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -507,13 +524,18 @@ msgstr "Tillad sortering efter"
 msgid "Also delete posts imported from this source"
 msgstr "Slet også indlæg importeret fra denne kilde"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Udgiv også til"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "Forbløffet"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Rav"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -589,7 +611,7 @@ msgstr "Stigende"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "kl. {0}"
 
@@ -683,6 +705,11 @@ msgstr "Banner opdateret"
 msgid "Binary file not shown"
 msgstr "Binær fil vises ikke"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Sort"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -698,7 +725,6 @@ msgid "Block {author}?"
 msgstr "Bloker {author}?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Bloker {name}"
 
@@ -706,10 +732,15 @@ msgstr "Bloker {name}"
 msgid "Block {name}?"
 msgstr "Bloker {name}?"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Bloker medlem"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
 msgstr "Blokeret"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -720,9 +751,15 @@ msgstr "Blokeret af"
 msgid "Blocked navigation to untrusted link"
 msgstr "Blokerede navigation til upålideligt link"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blokerer"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Blå"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -792,7 +829,7 @@ msgstr "Kamera ikke tilgængeligt"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -840,18 +877,22 @@ msgstr "Ændret"
 msgid "Changed {field}"
 msgstr "{field} ændret"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Klasse ændret"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Changed occurrence"
 msgstr "Ændret forekomst"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Tjek ind"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Indtjekning"
 
@@ -884,9 +925,15 @@ msgstr "Vælg en konto"
 msgid "Choose language"
 msgstr "Vælg sprog"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klasse"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -895,7 +942,6 @@ msgstr "Vælg sprog"
 msgid "Clear"
 msgstr "Ryd"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -925,13 +971,9 @@ msgstr "Luk"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Luk navigation"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Luk panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1069,10 +1111,6 @@ msgstr "Indhold ikke ændret"
 msgid "Content warning"
 msgstr "Indholdsadvarsel"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Kontekstuelle oplysninger og detaljer."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1100,6 +1138,7 @@ msgid "Copied"
 msgstr "Kopieret"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Kopieret til udklipsholder"
@@ -1114,6 +1153,10 @@ msgstr "Kopieret til udklipsholder"
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copy"
 msgstr "Kopier"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopier link"
 
 #: src/features/feeds/components/filters-section.tsx
 msgid "Could not add the filter"
@@ -1192,15 +1235,13 @@ msgstr "Kunne ikke verificere med den konto. Prøv venligst igen."
 msgid "Create"
 msgstr "Opret"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Opret {entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "Opret et nyt feed"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "Opret feed"
@@ -1236,14 +1277,15 @@ msgstr "Troværdighed"
 msgid "Credibility prompt"
 msgstr "Troværdighedsprompt"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Nuværende placering"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Brugerdefineret"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Cyan"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1369,11 +1411,6 @@ msgstr "Slet din konto på den gamle server"
 msgid "Deleted"
 msgstr "Slettet"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} kopier slettet"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} slettet"
@@ -1389,10 +1426,6 @@ msgstr "Faldende"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Beskrivelse"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Detaljepanel"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1470,6 +1503,11 @@ msgstr "Download"
 msgid "Download failed"
 msgstr "Download mislykkedes"
 
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplikeret af"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Duplikerer"
@@ -1591,18 +1629,17 @@ msgid "Failed to add account"
 msgstr "Kunne ikke tilføje konto"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Kunne ikke tilføje kommentar. Prøv igen."
+#: src/hooks/use-comment-actions.ts
+msgid "Failed to add comment"
+msgstr "Kunne ikke tilføje kommentar"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "Kunne ikke tilføje minde-kilde"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Kunne ikke tilføje svar. Prøv igen."
+msgid "Failed to add reply"
+msgstr "Kunne ikke tilføje svar"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1633,6 +1670,7 @@ msgid "Failed to clear saved posts"
 msgstr "De gemte opslag kunne ikke ryddes"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1642,12 +1680,17 @@ msgstr "Kunne ikke kopiere"
 msgid "Failed to create feed"
 msgstr "Kunne ikke oprette feed"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Kunne ikke oprette element"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Kunne ikke oprette link"
 
-#: src/components/layout/feeds-layout.tsx
+#: src/hooks/use-create-post.ts
 msgid "Failed to create post"
 msgstr "Kunne ikke oprette indlæg"
 
@@ -1722,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Kunne ikke indlæse feedkilder"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Kunne ikke indlæse feeds"
@@ -1837,10 +1881,6 @@ msgstr "Opslaget kunne ikke gemmes"
 msgid "Failed to save prompt"
 msgstr "Kunne ikke gemme prompt"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Kunne ikke gemme reaktion. Prøv igen."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1897,9 +1937,8 @@ msgstr "Kunne ikke opdatere kommentar"
 msgid "Failed to update credibility"
 msgstr "Kunne ikke opdatere troværdighed"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Kunne ikke opdatere reaktion"
 
@@ -1915,14 +1954,8 @@ msgstr "Kunne ikke opdatere overvågning"
 msgid "Failed to upload attachment"
 msgstr "Kunne ikke uploade vedhæftning"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "feed"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1943,10 +1976,6 @@ msgstr "Feed slettet"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Feed entity ID or fingerprint"
 msgstr "Feed-entitets-ID eller fingeraftryk"
-
-#: src/components/options-menu.tsx
-msgid "Feed link"
-msgstr "Feed-link"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Feed name is required"
@@ -1978,19 +2007,15 @@ msgstr "Feed ikke tilgængeligt"
 msgid "Feeds"
 msgstr "Feeds"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Hentede {count} nye indlæg"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Filer"
 
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/tag-filter.tsx
 msgid "Filtered by tag:"
 msgstr "Filtreret efter tag:"
 
@@ -2094,6 +2119,11 @@ msgstr "Fra tema"
 msgid "Go back"
 msgstr "Tilbage"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Grøn"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Gruppe"
@@ -2112,6 +2142,10 @@ msgstr "Gruppe: {0}"
 msgid "Hashtag"
 msgstr "Hashtag"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Hex-kode"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "Skjul indlæg"
@@ -2128,7 +2162,6 @@ msgstr "Historik"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "Hjem"
 
@@ -2137,6 +2170,8 @@ msgid "Hot"
 msgstr "Populære"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2169,21 +2204,11 @@ msgstr "Importér fulgte konti fra en fil"
 msgid "Import posts"
 msgstr "Importér opslag"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} importeret"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "{0} importeret indtil videre; resten følger"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Importerer {0} fulgte konti; {1} tilføjet indtil videre"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Importerer {0, plural, one {# fulgt konto} other {# fulgte konti}}; {1, plural, one {# tilføjet indtil videre} other {# tilføjet indtil videre}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2278,6 +2303,10 @@ msgstr "Skriv en kommentar"
 msgid "Leave empty to disable."
 msgstr "Lad være tomt for at deaktivere."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Kun bogstaver, tal, bindestreger og understregninger"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Kun bogstaver, tal, mellemrum, bindestreger og skråstreger"
@@ -2290,10 +2319,9 @@ msgstr "Lys"
 msgid "Like"
 msgstr "Synes godt om"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Link"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Links"
@@ -2365,7 +2393,7 @@ msgstr "Markér alle som læst"
 msgid "Mark all read"
 msgstr "Markér alle læst"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown understøttes"
 
@@ -2394,6 +2422,7 @@ msgstr "Minder"
 msgid "Memories source added"
 msgstr "Mindekilde tilføjet"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menu"
@@ -2435,18 +2464,24 @@ msgstr "Mandag"
 msgid "Month"
 msgstr "Måned"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Flere handlinger"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "Flere muligheder"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Flyt til"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
 msgstr "Flyttet"
-
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} flyttet"
 
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
@@ -2477,6 +2512,7 @@ msgstr "Dæmpet"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2542,6 +2578,10 @@ msgstr "Næste måned"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Næste år"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Nej"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2623,10 +2663,6 @@ msgstr "Ingen indlæg endnu"
 msgid "No results found"
 msgstr "Ingen resultater fundet"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Ingen resultater fundet."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "Ingen kilder"
@@ -2655,6 +2691,7 @@ msgstr "Ingen visninger"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2693,6 +2730,10 @@ msgstr "Følger ikke"
 msgid "Not found"
 msgstr "Ikke fundet"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Ikke sendt"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Ikke angivet"
@@ -2724,16 +2765,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Nummer"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Til"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "På denne dag for {0} {1, plural, one {år} other {år}} siden · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Til dette billede"
@@ -2750,7 +2781,6 @@ msgstr "Åbn handlinger"
 msgid "Open menu"
 msgstr "Åbn menu"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Åbn navigation"
@@ -2791,6 +2821,11 @@ msgstr "Indstillingsnavn"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Indstillinger"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Orange"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2841,7 +2876,7 @@ msgid "Person or community"
 msgstr "Person eller fællesskab"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Fotos og videoer"
 
@@ -2852,6 +2887,11 @@ msgstr "Udtryk, der skal skjules"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "Fastgør indlæg"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Lyserød"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2872,7 +2912,7 @@ msgstr "Prøv igen."
 msgid "Please wait a moment and try again."
 msgstr "Vent et øjeblik, og prøv igen."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Afstemning"
@@ -2882,15 +2922,16 @@ msgstr "Afstemning"
 msgid "Polling every {0}"
 msgstr "Henter hver {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Slå op"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Indlæggets indhold"
 
-#: src/components/layout/feeds-layout.tsx
+#: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Indlæg oprettet"
 
@@ -2906,6 +2947,10 @@ msgstr "Indlæg ikke fundet"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Post pinned"
 msgstr "Indlæg fastgjort"
+
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Slå op i et feed"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Post unpinned"
@@ -2955,6 +3000,10 @@ msgid "Processing…"
 msgstr "Behandler…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Prompt nulstillet til standard"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Prompt gemt"
 
@@ -2983,6 +3032,10 @@ msgstr "Udgiv til {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Udgivet som Bluesky-feed"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Udgiver til andre netværk"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3034,6 +3087,11 @@ msgstr "Optagelsen mislykkedes. Prøv igen."
 msgid "Recording produced no audio"
 msgstr "Optagelsen indeholdt ingen lyd"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Rød"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Omdirigerer til logind."
@@ -3047,6 +3105,7 @@ msgstr "Reducér interesse"
 msgid "Refresh source"
 msgstr "Opdater kilde"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Relaterer"
@@ -3074,6 +3133,7 @@ msgstr "Påmindelse"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3088,14 +3148,7 @@ msgstr "Fjern"
 msgid "Remove {0}"
 msgstr "Fjern {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Fjern {0}-filter"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3122,8 +3175,8 @@ msgstr "Fjern adgang?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Fjern indtjekning"
 
@@ -3146,6 +3199,10 @@ msgstr "Fjern emne"
 msgid "Remove link"
 msgstr "Fjern link"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Fjern medlem"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3165,8 +3222,8 @@ msgstr "Fjern kilde?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Fjern rejserute"
 
@@ -3202,6 +3259,7 @@ msgstr "Gentages"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3213,7 +3271,7 @@ msgid "Reply from another network"
 msgstr "Svar fra et andet netværk"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3256,9 +3314,18 @@ msgstr "Giv op"
 msgid "Resign game?"
 msgstr "Giv op i spillet?"
 
+#: ../../../lib/web/src/components/ui/sidebar.tsx
+msgid "Resize sidebar"
+msgstr "Tilpas sidepanelets størrelse"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Prøv igen"
+
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Prøv at indlæse feeds igen"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -3290,13 +3357,10 @@ msgid "RSS access revoked"
 msgstr "RSS-adgang tilbagekaldt"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS-feed"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS-URL kopieret til udklipsholderen"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3350,18 +3414,20 @@ msgstr "Score-prompt"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Søg"
 
 #: src/routes/_authenticated/find.tsx
 msgid "Search by name, ID, fingerprint, or URL"
 msgstr "Søg efter navn, ID, fingeraftryk eller URL"
+
+#: src/routes/_authenticated/find.tsx
+msgid "Search by name, ID, fingerprint, URL, or {example}"
+msgstr "Søg efter navn, ID, fingeraftryk, URL eller {example}"
 
 #: ../../../lib/web/src/components/ui/command.tsx
 msgid "Search for a command to run..."
@@ -3423,7 +3489,7 @@ msgid "Select group"
 msgstr "Vælg gruppe"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Vælg placering"
 
@@ -3451,6 +3517,10 @@ msgstr "Send igen"
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Send email"
 msgstr "Send e-mail"
+
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Send i en chat"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
@@ -3488,11 +3558,13 @@ msgstr "Sessionen er udløbet. Log ind igen."
 msgid "Set origin and destination"
 msgstr "Angiv oprindelse og destination"
 
+#: src/features/feeds/components/publishing-section.tsx
+msgid "Set up"
+msgstr "Opsæt"
+
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
-#: src/routes/_authenticated/$feedId_.settings.tsx
-#: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3506,6 +3578,8 @@ msgstr "Flere valg"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "Share"
 msgstr "Del"
 
@@ -3558,6 +3632,11 @@ msgstr "Logger ud..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Kun en enkelt tekstlinje"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Skifergrå"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3637,24 +3716,11 @@ msgstr "Indsend svar"
 msgid "Subscribe"
 msgstr "Abonnér"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Abonner for at få opdateringer"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Abonner for at få opdateringer fra dette feed"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Abonneret"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Abonneret feed"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3728,6 +3794,11 @@ msgstr "Træk boost tilbage"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "Tryk på bogmærket på et opslag for at gemme det her til senere."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Blågrøn"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3766,11 +3837,6 @@ msgstr "Kameraet er allerede i brug"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Anmodningen om kamera blev ikke besvaret"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Feedet udgav {0} opslag der. De forbliver, medmindre du sletter dem."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3871,13 +3937,6 @@ msgstr "Til"
 msgid "Toggle section"
 msgstr "Skift sektion"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Skift sidepanel"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Skift visningsindstillinger"
@@ -3886,7 +3945,7 @@ msgstr "Skift visningsindstillinger"
 msgid "Toggle watched filter"
 msgstr "Skift overvåget filter"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "For stor"
 
@@ -3895,8 +3954,13 @@ msgid "Too many requests"
 msgstr "For mange anmodninger"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Top"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Topniveau"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Translate to English, and show as bullet points."
@@ -3904,7 +3968,7 @@ msgstr "Oversæt til engelsk, og vis som punktopstilling."
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Rejser"
 
@@ -3925,10 +3989,6 @@ msgstr "Tirsdag"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Type"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Skriv en kommando eller søg"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3952,8 +4012,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Kan ikke omdirigere til login. Prøv igen."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Kan ikke synkronisere med feed-tjenesten. Viser cachede data."
+msgid "Unable to sync with the feeds service"
+msgstr "Kan ikke synkronisere med feed-tjenesten"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -3978,8 +4038,14 @@ msgid "United States"
 msgstr "USA"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4089,10 +4155,6 @@ msgstr "Videominiature"
 msgid "Video viewer: {0}"
 msgstr "Videofremviser: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Se {remaining} flere kommentarer"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4118,6 +4180,11 @@ msgstr "Kun læseadgang"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "Se det billede, som denne kommentar handler om"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Violet"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4147,7 +4214,6 @@ msgid "Watch"
 msgstr "Overvåg"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Overvåget"
 
@@ -4164,12 +4230,19 @@ msgstr "Vi har sendt en bekræftelseskode til <0>{0}</0>. Indtast koden nedenfor
 msgid "Wednesday"
 msgstr "Onsdag"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Hvid"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "År"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Ja"
+
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"
@@ -4180,6 +4253,7 @@ msgid "You do not have access to this section."
 msgstr "Du har ikke adgang til denne sektion."
 
 #: src/features/feeds/pages/feeds-list-page.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "You have no feeds yet."
 msgstr "Du har endnu ingen feeds."
 

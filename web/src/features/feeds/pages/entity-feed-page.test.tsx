@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { Feed, FeedPost } from '@/types'
+import type { Feed, FeedPermissions, FeedPost } from '@/types'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { useAuthStore } from '@mochi/web'
@@ -12,9 +12,15 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { prefetchPosts } from '@/hooks/use-infinite-posts'
+import { newPostForm } from '@/features/feeds/components/new-post-part'
 import { EntityFeedPage } from './entity-feed-page'
 
-const state = vi.hoisted(() => ({ get: vi.fn() }))
+const state = vi.hoisted(() => ({
+  get: vi.fn(),
+  last: vi.fn(),
+  /** The parts asked for once the page has settled. */
+  preloaded: [] as unknown[],
+}))
 
 vi.mock('@/api/feeds', () => ({
   feedsApi: {
@@ -25,8 +31,16 @@ vi.mock('@/api/feeds', () => ({
 // The posts arrive in the page's shape already.
 vi.mock('@/api/adapters', () => ({
   mapPosts: (posts?: unknown[]) => posts ?? [],
-  mapFeedsToSummaries: () => [],
+  mapFeedsToSummaries: (feeds: Feed[]) =>
+    feeds.map((feed) => ({
+      id: feed.id,
+      name: feed.name,
+      fingerprint: feed.fingerprint,
+      unreadPosts: 0,
+      isSubscribed: true,
+    })),
 }))
+vi.mock('@/hooks/use-feeds-storage', () => ({ setLastFeed: state.last }))
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
@@ -67,6 +81,10 @@ vi.mock('@mochi/web', async (original) => ({
   SortSelector: () => null,
   LoadMoreTrigger: () => null,
   Main: ({ children }: { children: ReactNode }) => <main>{children}</main>,
+  preloadWhenIdle: (part: unknown) => {
+    state.preloaded.push(part)
+    return () => {}
+  },
 }))
 
 const feed = { id: 'f1', fingerprint: 'fp', name: 'Feed' } as Feed
@@ -106,5 +124,62 @@ describe('feed page', () => {
     expect(await screen.findByText('p1')).toBeTruthy()
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(state.get).toHaveBeenCalledTimes(1)
+  })
+})
+
+function open(permissions?: FeedPermissions) {
+  const queries = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={queries}>
+      <I18nProvider i18n={i18n}>
+        <EntityFeedPage feed={feed} permissions={permissions} />
+      </I18nProvider>
+    </QueryClientProvider>
+  )
+}
+
+// The New post dialog's form is asked for once the page settles only where
+// New post can be pressed: a signed-in reader who can post to the feed.
+describe('the new post form before any press', () => {
+  const owner = { view: true, react: true, comment: true, manage: true }
+  const reader = { view: true, react: true, comment: true, manage: false }
+
+  beforeEach(() => {
+    state.preloaded = []
+  })
+
+  it('is asked for on a feed its signed-in reader can post to', async () => {
+    open(owner)
+    expect(await screen.findByText('p1')).toBeTruthy()
+    expect(state.preloaded).toEqual([newPostForm])
+  })
+
+  it('is not asked for by a reader who cannot post here', async () => {
+    open(reader)
+    expect(await screen.findByText('p1')).toBeTruthy()
+    expect(state.preloaded).toEqual([])
+  })
+
+  it('is not asked for by a reader who is not signed in', async () => {
+    useAuthStore.setState({ isAuthenticated: false })
+    open(owner)
+    expect(await screen.findByText('p1')).toBeTruthy()
+    expect(state.preloaded).toEqual([])
+  })
+})
+
+describe('the feed a reader opens', () => {
+  beforeEach(() => {
+    state.last.mockReset()
+  })
+
+  it('is not remembered: the app opens on the feed picked in its sidebar', async () => {
+    open()
+    expect(await screen.findByText('p1')).toBeTruthy()
+    // THE POINT: a notification or a link opens this page, and must not
+    // replace the reader's own pick.
+    expect(state.last).not.toHaveBeenCalled()
   })
 })

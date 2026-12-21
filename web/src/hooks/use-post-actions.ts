@@ -2,19 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback } from 'react'
-import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useCallback, useMemo } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { FeedPost, ReactionId } from '@/types'
 import { useLingui } from '@lingui/react/macro'
-import { toast, getErrorMessage } from '@mochi/web'
+import { toast, getErrorMessage, optimisticFields } from '@mochi/web'
 import { feedsApi } from '@/api/feeds'
 import { patchPostReaction } from '@/features/feeds/utils'
-
-export type UsePostActionsOptions = {
-  setPostsByFeed: React.Dispatch<
-    React.SetStateAction<Record<string, FeedPost[]>>
-  >
-}
+import { postPlaces } from './posts-cache'
 
 export type UsePostActionsResult = {
   /** React to a post */
@@ -25,62 +20,45 @@ export type UsePostActionsResult = {
   ) => void
 }
 
-export function usePostActions({
-  setPostsByFeed,
-}: UsePostActionsOptions): UsePostActionsResult {
+interface ReactionVariables {
+  feedId: string
+  postId: string
+  reaction: ReactionId | ''
+}
+
+/**
+ * Reactions to a post, the same on the feed's list, All feeds and the post's
+ * own page. The reaction shows on the click wherever the post is cached, and a
+ * refusal puts back the reaction fields alone, on that post: pages fetched,
+ * read marks and other reactions made while it was out all stay.
+ */
+export function usePostActions(): UsePostActionsResult {
   const { t } = useLingui()
   const queryClient = useQueryClient()
-  const handlePostReaction = useCallback(
-    (feedId: string, postId: string, reaction: ReactionId | '') => {
-      // Broad ['posts'] match (not ['posts', feedId]) so the same post is patched
-      // in every cache it appears in — the single feed AND the "All feeds"
-      // aggregate (['posts','__all__']) — and survives that view's pagination.
-      // The updater keys on post.id, so unrelated caches are untouched.
-      const previousPostsQueries = queryClient.getQueriesData<
-        InfiniteData<{ posts: FeedPost[] }>
-      >({
-        queryKey: ['posts'],
-      })
-      let previousFeedPosts: FeedPost[] = []
-
-      setPostsByFeed((current) => {
-        const posts = current[feedId] ?? []
-        previousFeedPosts = posts
-        const updated = posts.map((post) =>
-          post.id === postId ? patchPostReaction(post, reaction) : post
-        )
-        return { ...current, [feedId]: updated }
-      })
-
-      queryClient.setQueriesData<InfiniteData<{ posts: FeedPost[] }>>(
-        { queryKey: ['posts'] },
-        (data) => {
-          if (!data?.pages) return data
-          return {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              posts: page.posts.map((post) =>
-                post.id === postId ? patchPostReaction(post, reaction) : post
-              ),
-            })),
-          }
-        }
-      )
-
-      // Call API to set or remove reaction (empty string removes)
-      void feedsApi.reactToPost(feedId, postId, reaction).catch((error) => {
-        setPostsByFeed((current) => ({
-          ...current,
-          [feedId]: previousFeedPosts,
-        }))
-        previousPostsQueries.forEach(([key, data]) => {
-          queryClient.setQueryData(key, data)
-        })
-        toast.error(getErrorMessage(error, t`Failed to update reaction`))
-      })
+  const patch = useMemo(
+    () =>
+      optimisticFields(queryClient, {
+        places: postPlaces,
+        id: ({ postId }: ReactionVariables) => postId,
+        fields: ['reactions', 'userReaction'],
+        apply: (item: FeedPost, { reaction }) =>
+          patchPostReaction(item, reaction),
+      }),
+    [queryClient]
+  )
+  const { mutate } = useMutation({
+    mutationFn: ({ feedId, postId, reaction }: ReactionVariables) =>
+      feedsApi.reactToPost(feedId, postId, reaction),
+    onMutate: patch.onMutate,
+    onError: (error, _variables, context) => {
+      patch.rollback(context)
+      toast.error(getErrorMessage(error, t`Failed to update reaction`))
     },
-    [queryClient, setPostsByFeed, t]
+  })
+  const handlePostReaction = useCallback(
+    (feedId: string, postId: string, reaction: ReactionId | '') =>
+      mutate({ feedId, postId, reaction }),
+    [mutate]
   )
 
   return {

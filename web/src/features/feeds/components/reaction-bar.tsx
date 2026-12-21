@@ -103,7 +103,11 @@ export function ReactionBar({
             createPortal(
               <div
                 aria-hidden='true'
-                className='fixed inset-0 z-[59] md:hidden'
+                // Just under the popover, over any open modal (lib/web's
+                // --z-modal sits below --z-popover), so a picker opened over a
+                // dialog can be dismissed by a tap outside it, as post-tags
+                // does.
+                className='fixed inset-0 z-[calc(var(--z-popover)-1)] md:hidden'
                 onPointerDown={(e) => {
                   e.preventDefault()
                   e.stopPropagation()

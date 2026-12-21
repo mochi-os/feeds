@@ -87,4 +87,17 @@ describe('useFeeds', () => {
 
     expect(feedsApi.view).toHaveBeenCalledWith({ sort: 'new' })
   })
+
+  it("says why the feed list failed, in the server's words", async () => {
+    vi.mocked(feedsApi.view).mockRejectedValue({
+      response: { status: 503, data: { error: 'The server is restarting' } },
+    })
+    const { result } = renderHook(() => useFeeds(), { wrapper })
+
+    await act(() => result.current.refreshFeedsFromApi())
+
+    // THE POINT: not a fixed sentence promising cached data a first load
+    // does not have.
+    expect(result.current.error?.message).toBe('The server is restarting')
+  })
 })

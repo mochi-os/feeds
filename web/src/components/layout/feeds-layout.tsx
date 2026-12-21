@@ -2,28 +2,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useMemo } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
 import { APP_ROUTES } from '@/config/routes'
-import type { PostFeatures, PostPollInput } from '@/types'
 import { useLingui } from '@lingui/react/macro'
 import {
   AuthenticatedLayout,
   MapTilesProvider,
-  type PostData,
-  toast,
   type SidebarData,
   type NavItem,
   onShellMessage,
   naturalCompare,
-  useUploadProgress,
-  useAttachmentError,
+  toast,
+  useAuthStore,
 } from '@mochi/web'
-import { Bookmark, Plus, Rss, Search } from 'lucide-react'
-import { feedsApi } from '@/api/feeds'
+import { Bookmark, Plus, RefreshCw, Rss, Search } from 'lucide-react'
 import { useFeedsStore } from '@/stores/feeds-store'
-import { loadSaved } from '@/lib/saved'
+import { loadSaved, savedOffered } from '@/lib/saved'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
+import { useCreatePost } from '@/hooks/use-create-post'
+import { setLastFeed } from '@/hooks/use-feeds-storage'
 import { CreateFeedDialog } from '@/features/feeds/components/create-feed-dialog'
 import { NewPostDialog } from '@/features/feeds/components/new-post-dialog'
 
@@ -32,26 +29,23 @@ function FeedsLayoutInner() {
   const feeds = useFeedsStore((state) => state.feeds)
   const tiles = useFeedsStore((state) => state.tiles)
   const isLoading = useFeedsStore((state) => state.isLoading)
+  const error = useFeedsStore((state) => state.error)
   const refresh = useFeedsStore((state) => state.refresh)
   const load = useFeedsStore((state) => state.load)
+  const isLoggedIn = useAuthStore((state) => state.isAuthenticated)
   const {
     newPostDialogOpen,
-    newPostFeedId,
+    newPostFeed,
     closeNewPostDialog,
-    postRefreshHandler,
     createFeedDialogOpen,
     openCreateFeedDialog,
     closeCreateFeedDialog,
   } = useSidebarContext()
-  const queryClient = useQueryClient()
 
   useEffect(() => {
     // Load the feeds list for the sidebar, unless the route loader already
     // has; a load already under way is shared rather than repeated.
     if (!useFeedsStore.getState().loaded) void load()
-
-    // Hydrate the saved-posts mirror so bookmarks reflect server state
-    void loadSaved()
 
     // Refresh sidebar unread counts when tab regains focus
     const onVisible = () => {
@@ -77,73 +71,32 @@ function FeedsLayoutInner() {
     }
   }, [refresh, load])
 
-  // Find target feed(s) for NewPostDialog based on which feed's "New post" was clicked
-  // Empty string means "All feeds" - show all owned feeds
+  // Hydrate the saved-posts mirror so bookmarks reflect server state, where
+  // saved posts are offered (savedOffered).
+  const saved = savedOffered(isLoggedIn)
+  useEffect(() => {
+    if (saved) void loadSaved()
+  }, [saved])
+
+  // The feed whose New post was pressed, for NewPostDialog: the sidebar's
+  // record where it holds one, else the page's own. The sidebar may not have
+  // the feed yet (still loading, or a feed just made), and the dialog must
+  // open on the press, not later when the list catches up.
   const dialogFeeds = useMemo(() => {
-    if (newPostFeedId === '') {
-      // "All feeds" new post - show all owned feeds
-      return feeds.filter((f) => f.isOwner)
-    }
-    if (!newPostFeedId) return []
-    // Match on id, fingerprint, or stripped id (URL params might use fingerprint)
-    const feed = feeds.find(
-      (f) =>
-        f.id === newPostFeedId ||
-        f.fingerprint === newPostFeedId ||
-        f.id.replace(/^feeds\//, '') === newPostFeedId
+    if (!newPostFeed) return []
+    // The sidebar's list and a feed page may write an id with or without its
+    // feeds/ prefix, so the bare ids and the fingerprints are compared too.
+    const bare = (id: string) => id.replace(/^feeds\//, '')
+    const held = feeds.find(
+      (feed) =>
+        bare(feed.id) === bare(newPostFeed.id) ||
+        (!!feed.fingerprint && feed.fingerprint === newPostFeed.fingerprint)
     )
-    return feed ? [feed] : []
-  }, [feeds, newPostFeedId])
+    return [held ?? newPostFeed]
+  }, [feeds, newPostFeed])
 
   // Handle new post submission
-  const { progress: createProgress, upload } = useUploadProgress()
-  const attachmentError = useAttachmentError()
-  const handleNewPost = useCallback(
-    async (input: {
-      feedId: string
-      body: string
-      data?: PostData
-      files: File[]
-      captions: string[]
-      accounts?: string[]
-      features?: PostFeatures
-      poll?: PostPollInput
-    }) => {
-      try {
-        const payload = {
-          feed: input.feedId,
-          body: input.body,
-          data: input.data,
-          files: input.files,
-          captions: input.captions,
-          accounts: input.accounts,
-          features: input.features,
-          poll: input.poll,
-        }
-        if (input.files.length) {
-          await upload(
-            (onProgress) => feedsApi.createPost(payload, onProgress),
-            {
-              sizes: input.files.map((file) => file.size),
-            }
-          )
-        } else {
-          await feedsApi.createPost(payload)
-        }
-        // Invalidate TanStack Query cache (for individual feed pages)
-        await queryClient.invalidateQueries({
-          queryKey: ['posts', input.feedId],
-        })
-        // Call the home page refresh handler if registered
-        postRefreshHandler.current?.(input.feedId)
-        toast.success(t`Post created`)
-      } catch (error) {
-        toast.error(attachmentError(error, t`Failed to create post`))
-        throw error
-      }
-    },
-    [queryClient, postRefreshHandler, upload, t, attachmentError]
-  )
+  const { submit: handleNewPost, progress: createProgress } = useCreatePost()
 
   const sidebarData: SidebarData = useMemo(() => {
     // Show full feed navigation regardless of context
@@ -160,6 +113,9 @@ function FeedsLayoutInner() {
         id: feed.id,
         title: feed.name,
         url: APP_ROUTES.FEEDS.VIEW(id),
+        // Picking a feed here makes it the one the app opens on; opening it
+        // from a notification or a link does not.
+        onSelect: () => setLastFeed(id),
         icon: Rss,
         badge: feed.unreadPosts > 0 ? String(feed.unreadPosts) : undefined,
       }
@@ -170,7 +126,8 @@ function FeedsLayoutInner() {
     const allFeedsItem: NavItem = {
       id: 'all-feeds',
       title: allFeedsLabel,
-      url: '/',
+      url: APP_ROUTES.HOME,
+      onSelect: () => setLastFeed(null),
       icon: Rss,
       aggregate: true,
       badge: totalUnread > 0 ? String(totalUnread) : undefined,
@@ -178,16 +135,39 @@ function FeedsLayoutInner() {
 
     // Build action items (moved to bottom)
     const actionItems: NavItem[] = [
-      { title: t`Saved`, icon: Bookmark, url: '/saved' },
+      ...(saved ? [{ title: t`Saved`, icon: Bookmark, url: '/saved' }] : []),
       { title: t`Find feeds`, icon: Search, url: '/find' },
       { title: t`Create feed`, icon: Plus, onClick: openCreateFeedDialog },
     ]
+
+    // A roster that failed to load says so, with the server's reason and a
+    // way to ask again, rather than leaving an empty sidebar. A retry that
+    // fails again says why, since a refusal a retry cannot lift (a block, a
+    // session that ended) would otherwise look like nothing happened.
+    const retryItems: NavItem[] = error
+      ? [
+          {
+            title: t`Retry feeds load`,
+            meta: error,
+            // Whole in the tooltip, which the row's width would cut short.
+            tooltipAlways: true,
+            icon: RefreshCw,
+            onClick: () => {
+              void refresh().then(() => {
+                const reason = useFeedsStore.getState().error
+                if (reason) toast.error(reason)
+              })
+            },
+            className: 'text-destructive',
+          },
+        ]
+      : []
 
     const groups: SidebarData['navGroups'] = [
       {
         title: t`Feeds`,
         animateList: true,
-        items: [allFeedsItem, ...feedItems],
+        items: [allFeedsItem, ...feedItems, ...retryItems],
       },
       {
         title: '',
@@ -197,7 +177,7 @@ function FeedsLayoutInner() {
     ]
 
     return { navGroups: groups }
-  }, [feeds, openCreateFeedDialog, t])
+  }, [feeds, error, refresh, openCreateFeedDialog, saved, t])
 
   return (
     <MapTilesProvider tiles={tiles}>
@@ -205,7 +185,8 @@ function FeedsLayoutInner() {
         sidebarData={sidebarData}
         isLoadingSidebar={isLoading && feeds.length === 0}
       />
-      {/* NewPostDialog at layout level so it's always available */}
+      {/* NewPostDialog at layout level so it's always available. Its form
+          loads when it first opens, while the dialog shows at once. */}
       {dialogFeeds.length > 0 && (
         <NewPostDialog
           feeds={dialogFeeds}
@@ -216,7 +197,6 @@ function FeedsLayoutInner() {
             if (!open) closeNewPostDialog()
           }}
           hideTrigger
-          showFeedSelector={newPostFeedId === ''}
         />
       )}
       {/* CreateFeedDialog at layout level so it's always available */}

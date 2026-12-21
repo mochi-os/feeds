@@ -3,6 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import {
   useCommentActions,
   useFeeds,
@@ -38,6 +39,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  type MentionUser,
 } from '@mochi/web'
 import {
   ArrowRight,
@@ -52,13 +54,14 @@ import {
 import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { useSidebarContext } from '@/context/sidebar-context'
+import { patchCachedPost } from '@/hooks/posts-cache'
 import type { FeedsAnswer } from '@/hooks/use-feeds'
-import { setLastFeed } from '@/hooks/use-feeds-storage'
 import { useReadFilter } from '@/hooks/use-read-filter'
 import { OptionsMenu } from '@/components/options-menu'
 import { FeedPosts } from '../components/feed-posts'
 import { InlineFeedSearch } from '../components/inline-feed-search'
 import { RecommendedFeeds } from '../components/recommended-feeds'
+import { TagFilter } from '../components/tag-filter'
 import { usePostHandlers } from '../hooks'
 import { inListedOrder, sectionErrorFrom } from '../utils'
 
@@ -77,6 +80,11 @@ export function FeedsListPage({
   const { t } = useLingui()
   const [postsByFeed, setPostsByFeed] = useState<Record<string, FeedPost[]>>({})
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({})
+  // The people picked in each draft, held with the draft (FeedPosts).
+  const [commentPicks, setCommentPicks] = useState<
+    Record<string, MentionUser[]>
+  >({})
+  const [activeTag, setActiveTag] = useState<string | undefined>(undefined)
   const isLoggedIn = useAuthStore((state) => state.isAuthenticated)
   const currentUserId = useAuthStore((state) => state.identity)
   const currentUserName = useAuthStore((state) => state.name)
@@ -97,18 +105,11 @@ export function FeedsListPage({
     [setDefaultSort]
   )
 
-  const {
-    feeds,
-    setFeeds,
-    isLoadingFeeds,
-    refreshFeedsFromApi,
-    userId,
-    error,
-    hasAi,
-  } = useFeeds({
-    onPostsLoaded: setPostsByFeed,
-    initial,
-  })
+  const { feeds, isLoadingFeeds, refreshFeedsFromApi, userId, error, hasAi } =
+    useFeeds({
+      onPostsLoaded: setPostsByFeed,
+      initial,
+    })
 
   // Refresh both local state and Zustand store (sidebar) together
   const refreshFeedsAndStore = useCallback(async () => {
@@ -146,6 +147,7 @@ export function FeedsListPage({
   } = useInfinitePosts({
     feedId: null,
     aggregate: true,
+    tag: activeTag,
     sort,
     unread: readFilter === 'unread',
     enabled: isLoggedIn,
@@ -160,26 +162,19 @@ export function FeedsListPage({
     [refetchAggregate]
   )
 
-  const { postRefreshHandler, openCreateFeedDialog } = useSidebarContext()
-  useEffect(() => {
-    postRefreshHandler.current = (feedId: string) => {
-      void loadPostsForFeed(feedId, {
-        forceRefresh: true,
-        sort,
-        unread: readFilter === 'unread' ? '1' : undefined,
-      })
-    }
-    return () => {
-      postRefreshHandler.current = null
-    }
-  }, [postRefreshHandler, loadPostsForFeed, sort, readFilter])
+  const { openCreateFeedDialog } = useSidebarContext()
 
   usePageTitle(t`Feeds`)
 
-  // Store that we're on "All Feeds" view for restoration on next entry
+  // Opening All feeds clears every feed's notifications, as opening one feed
+  // clears its own.
   useEffect(() => {
-    setLastFeed(null)
-  }, [])
+    if (isLoggedIn) {
+      // Best-effort: a failure here (network, 401 during shell init) must not
+      // surface as an unhandled rejection.
+      void feedsApi.clearAllNotifications().catch(() => {})
+    }
+  }, [isLoggedIn])
 
   const subscribedFeeds = useMemo(
     () => feeds.filter((feed) => feed.isSubscribed || feed.isOwner),
@@ -205,9 +200,9 @@ export function FeedsListPage({
   }, [subscribedFeeds])
 
   // Bucket the flat aggregate list by feed into postsByFeed so the existing
-  // per-feed handlers and the allPosts merge below work unchanged. Reactions and
-  // read-marks are mirrored into the ['posts'] query cache by their handlers, so
-  // they survive this re-sync when a later page is fetched.
+  // per-feed handlers and the allPosts merge below work unchanged. Reactions,
+  // read marks and Mark all read are written into the ['posts'] query cache by
+  // their handlers, so they survive this re-sync when a later page is fetched.
   useEffect(() => {
     const grouped: Record<string, FeedPost[]> = {}
     for (const post of aggregatePosts) {
@@ -235,8 +230,8 @@ export function FeedsListPage({
     [subscribedFeeds]
   )
 
-  // Queue real-time new posts behind a "new posts available" pill instead of
-  // injecting them while the user is reading the aggregate timeline.
+  // Count real-time new posts in the page header instead of injecting them
+  // while the user is reading the aggregate timeline.
   const newPosts = usePendingItems()
   const scrollRef = useRef<HTMLDivElement>(null)
   const handleShowNewPosts = useCallback(() => {
@@ -249,7 +244,8 @@ export function FeedsListPage({
 
   // Auto-reveal pending posts when the user is (or returns) to the top of the
   // scroll container. Items that arrive while already at the top merge
-  // immediately; otherwise the pill stays until clicked or the user scrolls up.
+  // immediately; otherwise the count stays until clicked or the user scrolls
+  // up.
   useMergeOnScrollTop({
     scrollRef,
     active: newPosts.count > 0,
@@ -261,7 +257,7 @@ export function FeedsListPage({
     // A post/create can arrive for a post the timeline already shows — RSS
     // ingestion inserts the row immediately but defers the event until AI
     // tagging completes, so a load in between sees the post before its
-    // event. Counting it would raise a phantom "1 new post" pill.
+    // event. Counting it would show a phantom "1 new post" in the header.
     if (postId && aggregatePosts.some((post) => post.id === postId)) return
     newPosts.add(postId, feedId)
   })
@@ -332,15 +328,15 @@ export function FeedsListPage({
   const isLoadingSubscribedPosts =
     subscribedFeeds.length > 0 && allPosts.length === 0 && isLoadingPosts
 
-  const { handlePostReaction } = usePostActions({ setPostsByFeed })
+  const { handlePostReaction } = usePostActions()
 
   const {
     handleAddComment,
     handleReplyToComment,
+    handleRetryComment,
     handleCommentReaction,
     commentProgress,
   } = useCommentActions({
-    setFeeds,
     setPostsByFeed,
     currentUserId,
     currentUserName,
@@ -453,67 +449,98 @@ export function FeedsListPage({
     [defaultFeedFp, t]
   )
 
+  const queryClient = useQueryClient()
   const handleTagAdded = useCallback(
     async (feedId: string, postId: string, label: string) => {
       try {
         const tag = await feedsApi.addPostTag(feedId, postId, label)
+        const add = (p: FeedPost) => ({ ...p, tags: [...(p.tags || []), tag] })
         setPostsByFeed((current) => {
           const updated: typeof current = {}
           for (const key of Object.keys(current)) {
             updated[key] = current[key].map((p) =>
-              p.id === postId ? { ...p, tags: [...(p.tags || []), tag] } : p
+              p.id === postId ? add(p) : p
             )
           }
           return updated
         })
+        // The buckets are rebuilt from the query cache on the next page or
+        // refetch, so the tag goes there too.
+        patchCachedPost(queryClient, postId, add)
       } catch (error) {
         toast.error(getErrorMessage(error, t`Failed to add tag`))
         throw error
       }
     },
-    [t]
+    [queryClient, t]
   )
 
+  const handleTagFilter = useCallback((label: string) => {
+    setActiveTag((current) => (current === label ? undefined : label))
+  }, [])
+
   const handleMarkAllRead = useCallback(async () => {
-    // Badges and posts show read on the click. A refusal puts back only what
-    // this marked, so posts loaded meanwhile are left as they are, and adds
-    // the counts back rather than setting them, so new posts still count.
+    // Badges and posts show read on the click. The marks go into the ['posts']
+    // caches, which the page rebuilds its lists from, so a later page, a
+    // websocket frame or a reaction does not undo them and the scroll observer
+    // does not mark them again. A refusal puts back only what this marked, so
+    // posts loaded meanwhile are left as they are, and adds the counts back
+    // rather than setting them, so new posts still count.
     const now = Date.now()
     const counts = subscribedFeeds.map(
       (feed) => [feed.id, feed.unreadPosts] as const
     )
     const marked = new Set<string>()
     for (const feed of subscribedFeeds) setUnread(feed.id, 0)
-    setPostsByFeed((current) => {
-      const updated: typeof current = {}
-      for (const key of Object.keys(current)) {
-        updated[key] = current[key].map((p) => {
-          if (p.read) return p
-          marked.add(p.id)
-          return { ...p, read: now }
-        })
-      }
-      return updated
+    const mark = (change: (post: FeedPost) => FeedPost) =>
+      queryClient.setQueriesData<InfiniteData<{ posts: FeedPost[] }>>(
+        { queryKey: ['posts'] },
+        (lists) =>
+          lists?.pages
+            ? {
+                ...lists,
+                pages: lists.pages.map((page) => ({
+                  ...page,
+                  posts: page.posts.map(change),
+                })),
+              }
+            : lists
+      )
+    mark((post) => {
+      if (post.read) return post
+      marked.add(post.id)
+      return { ...post, read: now }
     })
     try {
       // One class-level request marks every subscribed/owned feed read, instead
       // of a per-feed fan-out (#176).
       await feedsApi.readAllAggregate()
+      // The unread lists held for later no longer say what is unread, and the
+      // one on screen is asked for as it now is: all caught up.
+      queryClient.removeQueries({
+        queryKey: ['posts'],
+        predicate: (query) =>
+          (query.queryKey[2] as { unread?: boolean } | undefined)?.unread ===
+            true && query.getObserversCount() === 0,
+      })
+      if (readFilter === 'unread') void reloadAggregate()
       toast.success(t`All marked as read`)
     } catch (error) {
       for (const [id, count] of counts) adjustUnread(id, count)
-      setPostsByFeed((current) => {
-        const restored: typeof current = {}
-        for (const key of Object.keys(current)) {
-          restored[key] = current[key].map((p) =>
-            marked.has(p.id) && p.read === now ? { ...p, read: 0 } : p
-          )
-        }
-        return restored
-      })
+      mark((post) =>
+        marked.has(post.id) && post.read === now ? { ...post, read: 0 } : post
+      )
       toast.error(getErrorMessage(error, t`Failed to mark all as read`))
     }
-  }, [subscribedFeeds, setUnread, adjustUnread, setPostsByFeed, t])
+  }, [
+    subscribedFeeds,
+    setUnread,
+    adjustUnread,
+    queryClient,
+    readFilter,
+    reloadAggregate,
+    t,
+  ])
 
   useEffect(() => {
     void refreshFeedsFromApi()
@@ -678,12 +705,22 @@ export function FeedsListPage({
                 </div>
               ) : (
                 <>
+                  {activeTag && (
+                    <TagFilter
+                      tag={activeTag}
+                      onClear={() => setActiveTag(undefined)}
+                    />
+                  )}
                   <FeedPosts
                     posts={allPosts}
                     isFetchingNextPage={isFetchingNextPage}
                     commentDrafts={commentDrafts}
                     onDraftChange={(postId: string, value: string) =>
                       setCommentDrafts((prev) => ({ ...prev, [postId]: value }))
+                    }
+                    commentPicks={commentPicks}
+                    onPicksChange={(postId, picked) =>
+                      setCommentPicks((prev) => ({ ...prev, [postId]: picked }))
                     }
                     onAddComment={handleAddCommentAndRead}
                     onReplyToComment={handleReplyAndRead}
@@ -695,7 +732,9 @@ export function FeedsListPage({
                     onDeletePost={handleDeletePost}
                     onEditComment={handleEditComment}
                     onDeleteComment={handleDeleteComment}
+                    onRetryComment={handleRetryComment}
                     onTagAdded={handleTagAdded}
+                    onTagFilter={handleTagFilter}
                     onInterestUp={handleInterestUp}
                     onInterestDown={handleInterestDown}
                     onInterestRemove={handleInterestRemove}

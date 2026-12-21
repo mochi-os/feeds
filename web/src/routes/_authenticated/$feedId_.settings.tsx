@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useFeeds } from '@/hooks'
-import type { Feed, FeedSummary } from '@/types'
+import { parseFeedParams } from '@/config/routes'
+import { useRoutedFeed } from '@/hooks/use-routed-feed'
+import type { FeedSummary } from '@/types'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Button,
@@ -45,6 +46,8 @@ import {
   type AiPromptType,
   DISALLOWED_NAME_CHARS,
   MemberList,
+  paramShapes,
+  tryPath,
 } from '@mochi/web'
 import {
   Ban,
@@ -56,7 +59,6 @@ import {
   Trash2,
   UserMinus,
 } from 'lucide-react'
-import { mapFeedsToSummaries } from '@/api/adapters'
 import endpoints from '@/api/endpoints'
 import { feedsApi, type AccessRule } from '@/api/feeds'
 import { FiltersSection } from '@/features/feeds/components/filters-section'
@@ -64,13 +66,9 @@ import {
   PublishingSection,
   usePublishOffered,
 } from '@/features/feeds/components/publishing-section'
+import { toError } from '@/features/feeds/utils'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { useSidebarContext } from '@/context/sidebar-context'
-
-function toError(error: unknown, fallback: string): Error {
-  if (error instanceof Error) return error
-  return new Error(fallback)
-}
 
 type TabId = 'general' | 'publish' | 'access'
 
@@ -79,6 +77,7 @@ type SettingsSearch = {
 }
 
 export const Route = createFileRoute('/_authenticated/$feedId_/settings')({
+  params: { parse: parseFeedParams },
   validateSearch: (search: Record<string, unknown>): SettingsSearch => ({
     tab:
       search.tab === 'general' ||
@@ -98,17 +97,18 @@ interface Tab {
 
 // The owner's tabs, with Publish to before Access where the feed has
 // somewhere to publish, and the tab the address opens: a link to Publish to
-// holds it while that is asked, and opens the settings once it is not so.
+// opens the settings where it is not so. No tabs while that is asked, so the
+// strip is drawn once, with Publish to or without.
 export function settingsTabs(
   tab: TabId | undefined,
   publishable: boolean | undefined
-): { tabs: TabId[]; active: TabId } {
+): { tabs: TabId[] | null; active: TabId } {
   const active =
     tab === 'publish' && publishable === false ? 'general' : (tab ?? 'general')
-  const tabs: TabId[] =
-    publishable || active === 'publish'
-      ? ['general', 'publish', 'access']
-      : ['general', 'access']
+  if (publishable === undefined) return { tabs: null, active }
+  const tabs: TabId[] = publishable
+    ? ['general', 'publish', 'access']
+    : ['general', 'access']
   return { tabs, active }
 }
 
@@ -118,43 +118,32 @@ function FeedSettingsPage() {
   const navigate = useNavigate()
   const navigateSettings = Route.useNavigate()
   const { tab } = Route.useSearch()
-  const getCachedFeed = useFeedsStore((state) => state.getCachedFeed)
   const refreshSidebar = useFeedsStore((state) => state.refresh)
-  const cachedFeed = getCachedFeed(feedId)
 
   const setActiveTab = (newTab: TabId) => {
     void navigateSettings({ search: { tab: newTab }, replace: true })
   }
   const goBackToFeed = () => navigate({ to: '/$feedId', params: { feedId } })
-  const [remoteFeed, setRemoteFeed] = useState<FeedSummary | null>(
-    cachedFeed ?? null
-  )
-  const [isLoadingRemote, setIsLoadingRemote] = useState(false)
-  const [remoteFeedError, setRemoteFeedError] = useState<Error | null>(null)
-  const [remoteFeedNotFound, setRemoteFeedNotFound] = useState(false)
   const [isSubscribing, setIsSubscribing] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [showUnsubscribeDialog, setShowUnsubscribeDialog] = useState(false)
-  const fetchedRemoteRef = useRef<string | null>(null)
-  const [remoteRetryCount, setRemoteRetryCount] = useState(0)
 
-  const { feeds, setFeeds, isLoadingFeeds, refreshFeedsFromApi, mountedRef } =
-    useFeeds({})
-
-  const localFeed = useMemo(
-    () =>
-      feeds.find((feed) => feed.id === feedId || feed.fingerprint === feedId) ??
-      null,
-    [feeds, feedId]
-  )
-
-  const selectedFeed = localFeed ?? remoteFeed
+  const {
+    feed: selectedFeed,
+    isLoading: isLoadingFeed,
+    error: remoteFeedError,
+    notFound: remoteFeedNotFound,
+    retry: retryRemoteFeedLookup,
+    setFeeds,
+    refreshFeedsFromApi,
+  } = useRoutedFeed(feedId, t`Failed to load feed settings`)
 
   // Update page title when feed is loaded
-  usePageTitle(
-    selectedFeed?.name ? t`${selectedFeed.name} settings` : t`Settings`
-  )
+  const title = selectedFeed?.name
+    ? t`${selectedFeed.name} settings`
+    : t`Settings`
+  usePageTitle(title)
 
   // Register with sidebar context to keep feed expanded in sidebar
   const { setFeedId } = useSidebarContext()
@@ -162,79 +151,6 @@ function FeedSettingsPage() {
     setFeedId(feedId)
     return () => setFeedId(null)
   }, [feedId, setFeedId])
-
-  // Fetch feed from remote if not found locally
-  useEffect(() => {
-    if (localFeed) {
-      setRemoteFeedError(null)
-      setRemoteFeedNotFound(false)
-      return
-    }
-    if (isLoadingFeeds || fetchedRemoteRef.current === feedId) {
-      return
-    }
-
-    fetchedRemoteRef.current = feedId
-    setIsLoadingRemote(true)
-    setRemoteFeedError(null)
-    setRemoteFeedNotFound(false)
-
-    feedsApi
-      .get(feedId, { server: cachedFeed?.server })
-      .then((response) => {
-        if (!mountedRef.current) return
-        const feed = response.data?.feed
-        if (feed && 'id' in feed && feed.id) {
-          const mapped = mapFeedsToSummaries([feed as Feed], new Set())
-          if (mapped[0]) {
-            setRemoteFeed({ ...mapped[0], server: cachedFeed?.server })
-            return
-          }
-        }
-        setRemoteFeed(null)
-        setRemoteFeedNotFound(true)
-      })
-      .catch((error: unknown) => {
-        if (!mountedRef.current) return
-        const status = (error as { response?: { status?: number } })?.response
-          ?.status
-        if (status === 400 && cachedFeed) {
-          setRemoteFeed(cachedFeed)
-          return
-        }
-        if (status === 403 || status === 404) {
-          setRemoteFeed(null)
-          setRemoteFeedNotFound(true)
-          return
-        }
-        setRemoteFeedError(toError(error, t`Failed to load feed settings`))
-      })
-      .finally(() => {
-        if (mountedRef.current) {
-          setIsLoadingRemote(false)
-        }
-      })
-  }, [
-    feedId,
-    localFeed,
-    cachedFeed,
-    isLoadingFeeds,
-    mountedRef,
-    remoteRetryCount,
-    t,
-  ])
-
-  const retryRemoteFeedLookup = useCallback(() => {
-    fetchedRemoteRef.current = null
-    setRemoteFeed(cachedFeed ?? null)
-    setRemoteFeedError(null)
-    setRemoteFeedNotFound(false)
-    setRemoteRetryCount((c) => c + 1)
-  }, [cachedFeed])
-
-  useEffect(() => {
-    void refreshFeedsFromApi()
-  }, [refreshFeedsFromApi])
 
   const handleUnsubscribe = useCallback(async () => {
     if (!selectedFeed || isSubscribing) return
@@ -318,14 +234,16 @@ function FeedSettingsPage() {
     publish: { label: t`Publish to`, icon: <Share2 className='h-4 w-4' /> },
     access: { label: t`Access`, icon: <Shield className='h-4 w-4' /> },
   }
-  const tabs: Tab[] = shown.tabs.map((id) => ({ id, ...labels[id] }))
+  const tabs: Tab[] = (shown.tabs ?? []).map((id) => ({ id, ...labels[id] }))
 
-  if ((isLoadingFeeds || isLoadingRemote) && !selectedFeed) {
+  if (isLoadingFeed || !shown.tabs) {
     return (
       <>
         <PageHeader
-          title={t`Settings`}
-          icon={<Settings className='size-4 md:size-5' />}
+          title={title}
+          icon={
+            selectedFeed ? undefined : <Settings className='size-4 md:size-5' />
+          }
           back={{ label: t`Back to feed`, onFallback: goBackToFeed }}
         />
         <Main className='space-y-6'>
@@ -380,9 +298,7 @@ function FeedSettingsPage() {
   return (
     <>
       <PageHeader
-        title={
-          selectedFeed.name ? t`${selectedFeed.name} settings` : t`Settings`
-        }
+        title={title}
         back={{ label: t`Back to feed`, onFallback: goBackToFeed }}
       />
       <Main>
@@ -455,11 +371,13 @@ export function PrivacyRow({
 }) {
   const { t } = useLingui()
   const queryClient = useQueryClient()
-  const [changing, setChanging] = useState(false)
+  // Where the switch was moved to while its change goes: it moves when
+  // clicked, and goes back if the change is refused.
+  const [moving, setMoving] = useState<boolean | null>(null)
 
   const change = async (on: boolean) => {
     const next: 'public' | 'private' = on ? 'public' : 'private'
-    setChanging(true)
+    setMoving(on)
     try {
       await feedsApi.setPrivacy(feedId, next)
       onChanged(next)
@@ -469,7 +387,7 @@ export function PrivacyRow({
     } catch (e) {
       toast.error(getErrorMessage(e, t`Failed to save`))
     } finally {
-      setChanging(false)
+      setMoving(null)
     }
   }
 
@@ -477,9 +395,9 @@ export function PrivacyRow({
     <FieldRow label={t`Allow anyone to search for feed`} inline>
       <Switch
         aria-label={t`Allow anyone to search for feed`}
-        checked={privacy === 'public'}
+        checked={moving ?? privacy === 'public'}
         onCheckedChange={(on) => void change(on)}
-        loading={changing}
+        loading={moving !== null}
       />
     </FieldRow>
   )
@@ -1135,8 +1053,17 @@ export function SubscribersSection({
 
   const busy = removeSubscriber.isPending || blockSubscriber.isPending
   const name = pending?.name ?? ''
+  // The route serves a Mochi member only, so one on another network (a
+  // fediverse member is named by a web address) has no asset address, and the
+  // row shows their initials: an empty src draws no image and an absent style
+  // fetches none.
   const assetUrl = (id: string, asset: 'avatar' | 'style') =>
-    `${getAppPath()}/${endpoints.feeds.memberAsset(feedId, id, asset)}`
+    paramShapes.entity.test(id)
+      ? tryPath(
+          () =>
+            `${getAppPath()}/${endpoints.feeds.memberAsset(feedId, id, asset)}`
+        )
+      : undefined
 
   return (
     <Section title={t`Subscribers`}>
@@ -1148,7 +1075,7 @@ export function SubscribersSection({
         )}
         ownerId={ownerId}
         avatarUrls={(id) => ({
-          src: assetUrl(id, 'avatar'),
+          src: assetUrl(id, 'avatar') ?? '',
           styleUrl: assetUrl(id, 'style'),
         })}
         onRemove={

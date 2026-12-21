@@ -135,6 +135,44 @@ describe('Publishing section', () => {
     expect(switches[1]).toHaveAttribute('aria-checked', 'false')
   })
 
+  it('lists a network the server offers that no account is on, to set one up', async () => {
+    state.getPublish.mockResolvedValue({
+      accounts: accounts.slice(1),
+      publish: [],
+      copies: {},
+      offered: ['fediverse', 'bluesky'],
+    })
+    show()
+    expect(await screen.findByText('alice.bsky.social')).toBeTruthy()
+    expect(screen.getByText('ActivityPub')).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Set up' })).toHaveLength(1)
+  })
+
+  it('counts a linked Mastodon account as being on the fediverse', async () => {
+    state.getPublish.mockResolvedValue({
+      accounts,
+      publish: [],
+      copies: {},
+      offered: ['fediverse', 'bluesky'],
+    })
+    show()
+    expect(await screen.findByText('@alice@mastodon.social')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Set up' })).toBeNull()
+  })
+
+  it('shows the networks to set up where there is no account at all', async () => {
+    state.getPublish.mockResolvedValue({
+      accounts: [],
+      publish: [],
+      copies: {},
+      offered: ['fediverse', 'bluesky'],
+    })
+    show()
+    expect(await screen.findByText('ActivityPub')).toBeTruthy()
+    expect(screen.getByText('Bluesky')).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Set up' })).toHaveLength(2)
+  })
+
   it('publishes the feed as a Bluesky feed from a hosted Bluesky account only', async () => {
     state.setGenerator.mockResolvedValue({ generators: { b2: 'at://x' } })
     const user = userEvent.setup()
@@ -185,6 +223,24 @@ describe('Publishing section', () => {
     )
   })
 
+  // A switch moves when clicked, not once the server has answered and the
+  // list has been read again, and goes back when the change is refused.
+  it('moves a switch at once, and back when the change is refused', async () => {
+    let refuse: (error: Error) => void = () => {}
+    state.setPublish.mockImplementation(
+      () => new Promise((_, reject) => (refuse = reject))
+    )
+    show()
+    const toggle = await screen.findByRole('switch', {
+      name: 'Publish to alice.bsky.social',
+    })
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await act(async () => refuse(new Error('refused')))
+    await waitFor(() => expect(toggle).toHaveAttribute('aria-checked', 'false'))
+  })
+
   it('switching an account on adds it to the list', async () => {
     state.setPublish.mockResolvedValue({ publish: ['m1', 'b1'], kept: {} })
     show()
@@ -193,9 +249,46 @@ describe('Publishing section', () => {
       fireEvent.click(screen.getAllByRole('switch')[1])
     })
     await waitFor(() =>
-      expect(state.setPublish).toHaveBeenCalledWith('feed-1', ['m1', 'b1'])
+      expect(state.setPublish).toHaveBeenCalledWith('feed-1', 'b1', true)
     )
     expect(screen.queryByText(/Delete the copies/)).toBeNull()
+  })
+
+  // Each switch sends its own account's change and keeps its own moved
+  // state: a second switch moved before the first is answered neither
+  // undoes the first's change nor puts its switch back.
+  it('keeps two switches moved at once, each sending its own change', async () => {
+    const answers: Record<string, () => void> = {}
+    state.setPublish.mockImplementation(
+      (_feed: string, account: string) =>
+        new Promise((resolve) => {
+          answers[account] = () => resolve({ publish: ['m1'], kept: {} })
+        })
+    )
+    show()
+    const first = await screen.findByRole('switch', {
+      name: 'Publish to alice.bsky.social',
+    })
+    const second = screen.getByRole('switch', {
+      name: 'Publish to alice.example.com',
+    })
+    fireEvent.click(first)
+    fireEvent.click(second)
+    expect(state.setPublish).toHaveBeenCalledWith('feed-1', 'b1', true)
+    expect(state.setPublish).toHaveBeenCalledWith('feed-1', 'b2', true)
+    expect(first).toHaveAttribute('aria-checked', 'true')
+    expect(second).toHaveAttribute('aria-checked', 'true')
+    // The second is answered first. The list read again holds neither, so
+    // the second shows what the server holds, while the first stays where
+    // it was moved until its own answer.
+    await act(async () => answers.b2())
+    await waitFor(() =>
+      expect(state.getPublish.mock.calls.length).toBeGreaterThan(1)
+    )
+    await waitFor(() =>
+      expect(second).toHaveAttribute('aria-checked', 'false')
+    )
+    expect(first).toHaveAttribute('aria-checked', 'true')
   })
 
   it('switching an account off keeps its copies and offers to delete them', async () => {
@@ -207,7 +300,7 @@ describe('Publishing section', () => {
       fireEvent.click(screen.getAllByRole('switch')[0])
     })
     await waitFor(() =>
-      expect(state.setPublish).toHaveBeenCalledWith('feed-1', [])
+      expect(state.setPublish).toHaveBeenCalledWith('feed-1', 'm1', false)
     )
     expect(
       await screen.findByText('Delete the copies on @alice@mastodon.social?')
@@ -220,6 +313,68 @@ describe('Publishing section', () => {
       expect(state.forgetCopies).toHaveBeenCalledWith('feed-1', 'm1')
     )
     expect(state.success).toHaveBeenCalledWith('Deleted 3 copies')
+  })
+
+  // Each count is a plural of its own, so one copy, post or source reads in
+  // the singular.
+  it('says one copy deleted in the singular', async () => {
+    state.setPublish.mockResolvedValue({ publish: [], kept: { m1: 1 } })
+    state.forgetCopies.mockResolvedValue({ deleted: 1 })
+    show()
+    await screen.findByText('@alice@mastodon.social')
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('switch')[0])
+    })
+    expect(
+      await screen.findByText(
+        'The feed published 1 post there. It stays unless you delete it.'
+      )
+    ).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete copies' }))
+    })
+    await waitFor(() =>
+      expect(state.success).toHaveBeenCalledWith('Deleted 1 copy')
+    )
+  })
+
+  it.each([
+    [{ imported: 1, more: true }, 'Imported 1 post so far; the rest follow'],
+    [{ imported: 1, more: false }, 'Imported 1 post'],
+    [{ imported: 5, more: false }, 'Imported 5 posts'],
+  ])('says how many posts an import brought: %o', async (answer, said) => {
+    state.importAccount.mockResolvedValue(answer)
+    const user = userEvent.setup()
+    show()
+    await screen.findByText('@alice@mastodon.social')
+    await user.click(
+      screen.getAllByRole('button', { name: 'Account actions' })[0]
+    )
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Import posts' })
+    )
+    await waitFor(() =>
+      expect(state.success).toHaveBeenCalledWith(said, { id: 'progress' })
+    )
+  })
+
+  it('says one source added so far in the singular', async () => {
+    state.importAccount.mockResolvedValue({ imported: 1, more: true })
+    const user = userEvent.setup()
+    show()
+    await screen.findByText('@alice@mastodon.social')
+    await user.click(
+      screen.getAllByRole('button', { name: 'Account actions' })[0]
+    )
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Import follows as sources' })
+    )
+    await waitFor(() =>
+      expect(state.success).toHaveBeenCalledWith(
+        'Added 1 source so far; the rest follow',
+        { id: 'progress' }
+      )
+    )
   })
 
   it('imports an account’s follows as sources', async () => {
@@ -395,6 +550,17 @@ describe('usePublishOffered', () => {
     })
     const result = offered(true)
     await waitFor(() => expect(result.current).toBe(false))
+  })
+
+  it('offers the tab where the server offers a network to set an account up on', async () => {
+    state.getPublish.mockResolvedValue({
+      accounts: [],
+      publish: [],
+      copies: {},
+      offered: ['bluesky'],
+    })
+    const result = offered(true)
+    await waitFor(() => expect(result.current).toBe(true))
   })
 
   it('offers the tab where the answer failed, so the error shows', async () => {

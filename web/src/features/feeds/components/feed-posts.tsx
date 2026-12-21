@@ -38,7 +38,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  getAppPath,
   authenticatedUrl,
   useImageObjectUrls,
   normalizeEntityUrl,
@@ -98,7 +97,9 @@ import {
 } from 'lucide-react'
 import { feedsApi } from '@/api/feeds'
 import { changePost } from '@/lib/patch'
+import { savedOffered } from '@/lib/saved'
 import { usePinPost } from '@/hooks/use-pin-post'
+import { attachmentAddress } from '../attachment-url'
 import { authorAssets } from '../author-assets'
 import {
   buildFeedPostEditDraft,
@@ -109,13 +110,9 @@ import {
 import {
   sanitizeHtml,
   linkifyText,
-  embedVideos,
-  stripImages,
-  stripEllipsis,
   extractImgAttrs,
   stripHtml,
   safeHref,
-  replaceEmoji,
 } from '../utils'
 import { AttachmentComments } from './attachment-comments'
 import { CommentThread } from './comment-thread'
@@ -133,23 +130,35 @@ type EditingAttachment =
   | { kind: 'existing'; attachment: AttachmentData }
   | { kind: 'new'; file: File; previewUrl?: string }
 
+// A draft with no picks, one array so the box's held picks keep their identity.
+const NO_PICKS: MentionUser[] = []
+
 type FeedPostsProps = {
   posts: FeedPost[]
   commentDrafts: Record<string, string>
   onDraftChange: (postId: string, value: string) => void
+  /**
+   * The people picked in each post's comment draft, held with the draft so a
+   * draft left and come back to keeps them, and its mentions name them when
+   * it is sent. Absent: each box holds its own while it is open.
+   */
+  commentPicks?: Record<string, MentionUser[]>
+  onPicksChange?: (postId: string, picked: MentionUser[]) => void
   onAddComment: (
     feedId: string,
     postId: string,
     body?: string,
     files?: File[],
-    attachment?: string
+    attachment?: string,
+    mentions?: string[]
   ) => void | Promise<void>
   onReplyToComment: (
     feedId: string,
     postId: string,
     parentCommentId: string,
     body: string,
-    files?: File[]
+    files?: File[],
+    mentions?: string[]
   ) => void | Promise<void>
   onPostReaction: (
     feedId: string,
@@ -185,9 +194,16 @@ type FeedPostsProps = {
     postId: string,
     commentId: string,
     body: string,
-    originalBody: string
+    originalBody: string,
+    mentions?: string[]
   ) => void
   onDeleteComment?: (feedId: string, postId: string, commentId: string) => void
+  /** Sends again the reader's own comment their server kept unsent. */
+  onRetryComment?: (
+    feedId: string,
+    postId: string,
+    comment: FeedComment
+  ) => void | Promise<void>
   onTagAdded?: (feedId: string, postId: string, label: string) => Promise<void>
   onTagFilter?: (label: string) => void
   onInterestUp?: (qidOrLabel: string, isLabel?: boolean) => void
@@ -210,7 +226,7 @@ type FeedPostsProps = {
   isFetchingNextPage?: boolean
 }
 
-// Lazily fetch og:image for RSS posts that don't have one yet
+// Ask the server for the image of an RSS post whose data names none
 function LazyRssImage({
   feedId,
   postId,
@@ -224,9 +240,9 @@ function LazyRssImage({
   rssHtml?: string
   rssTitle?: string
 }) {
-  // Cache the og:image lookup in the query cache keyed by post id: navigating
-  // away and back must not re-fire the request, since for a logged-in caller
-  // each one can drive a server-side outbound fetch of the article.
+  // The server looks up the article's og:image when it stores the post, and
+  // the route only reads back what it kept, so the answer for a post does not
+  // change: cache it by post id and never ask again.
   const { data: image } = useQuery({
     queryKey: ['post-image', feedId, postId],
     queryFn: () => feedsApi.getPostImage(feedId, postId),
@@ -245,6 +261,8 @@ function LazyRssImage({
         alt={imgAttrs.alt || rssTitle || ''}
         title={imgAttrs.title || undefined}
         className='max-h-[250px] max-w-[600px] rounded-lg object-cover'
+        loading='lazy'
+        decoding='async'
       />
     </a>
   )
@@ -274,12 +292,17 @@ export type PostCommentsListProps = {
   onCancelReply: () => void
   onReplyDraftChange: (value: string) => void
   onReplyFilesChange?: (count: number) => void
-  onSubmitReply: (commentId: string, files?: File[]) => void | Promise<void>
+  onSubmitReply: (
+    commentId: string,
+    files: File[] | undefined,
+    mentions: string[]
+  ) => void | Promise<void>
   /** Byte progress of an in-flight reply upload */
   progress?: Upload | null
   onReact: (commentId: string, reaction: ReactionId | '') => void
-  onEdit?: (commentId: string, body: string) => void
+  onEdit?: (commentId: string, body: string, mentions?: string[]) => void
   onDelete?: (commentId: string) => void
+  onRetry?: (comment: FeedComment) => void | Promise<void>
   onModerate?: (
     commentId: string,
     action: 'block' | 'mute' | 'report',
@@ -325,6 +348,7 @@ export function PostCommentsList({
   onReact,
   onEdit,
   onDelete,
+  onRetry,
   onModerate,
   onSearchPeople,
   currentUserId,
@@ -415,6 +439,7 @@ export function PostCommentsList({
             onReact={onReact}
             onEdit={onEdit}
             onDelete={onDelete}
+            onRetry={onRetry}
             onModerate={onModerate}
             onSearchPeople={onSearchPeople}
             currentUserId={currentUserId}
@@ -437,7 +462,11 @@ export function PostCommentsList({
             onExpand()
           }}
         >
-          <Trans>View {remaining} more comments</Trans>
+          <Plural
+            value={remaining}
+            one='View # more comment'
+            other='View # more comments'
+          />
         </button>
       )}
     </CommentThreadProvider>
@@ -468,6 +497,8 @@ export function FeedPosts({
   posts,
   commentDrafts,
   onDraftChange,
+  commentPicks,
+  onPicksChange,
   onAddComment,
   onReplyToComment,
   onPostReaction,
@@ -479,6 +510,7 @@ export function FeedPosts({
   onFollowChange,
   onEditComment,
   onDeleteComment,
+  onRetryComment,
   onTagAdded,
   onTagFilter,
   onInterestUp,
@@ -554,8 +586,9 @@ export function FeedPosts({
       setCommentingOn(null)
       setCommentFileCount(0)
       onDraftChange(postId, '')
+      onPicksChange?.(postId, [])
     },
-    [onDraftChange]
+    [onDraftChange, onPicksChange]
   )
 
   // The user's hosted accounts on the fediverse and Bluesky, for boosting a
@@ -584,10 +617,16 @@ export function FeedPosts({
   // Rejects on failure so the box keeps its draft and files for Retry: the
   // comment was rolled back and the draft restored upstream.
   const submitComment = useCallback(
-    async (feedId: string, postId: string, body: string, files?: File[]) => {
+    async (
+      feedId: string,
+      postId: string,
+      body: string,
+      files: File[] | undefined,
+      mentions: string[]
+    ) => {
       setIsSubmittingComment(true)
       try {
-        await onAddComment(feedId, postId, body, files)
+        await onAddComment(feedId, postId, body, files, undefined, mentions)
         setCommentingOn(null)
       } finally {
         setIsSubmittingComment(false)
@@ -866,19 +905,17 @@ export function FeedPosts({
     return editingPost.items.map((item, index) => {
       if (item.kind === 'existing') {
         const att = item.attachment
-        const isImage = att.type?.startsWith('image/')
+        const thumbnail = att.type?.startsWith('image/')
+          ? (att.thumbnail_url ??
+            attachmentAddress(container, att.id, 'thumbnail'))
+          : undefined
         return {
           key: att.id,
           name: att.name,
           size: att.size,
           type: att.type ?? '',
-          previewUrl: isImage
-            ? authenticatedUrl(
-                normalizeEntityUrl(
-                  att.thumbnail_url ??
-                    `${getAppPath()}/${container}/-/attachments/${att.id}/thumbnail`
-                )
-              )
+          previewUrl: thumbnail
+            ? authenticatedUrl(normalizeEntityUrl(thumbnail))
             : null,
           caption: editingPost.captions[att.id],
           // Saved attachments are not part of the save's upload, so they keep
@@ -994,14 +1031,19 @@ export function FeedPosts({
     onReplyDraftChange: setReplyDraft,
     onReplyFilesChange: setReplyFileCount,
     progress: commentProgress,
-    onSubmitReply: async (commentId: string, files?: File[]) => {
+    onSubmitReply: async (
+      commentId: string,
+      files: File[] | undefined,
+      mentions: string[]
+    ) => {
       if (replyDraft.trim()) {
         await onReplyToComment(
           post.feedId,
           post.id,
           commentId,
           replyDraft.trim(),
-          files
+          files,
+          mentions
         )
         setReplyingTo(null)
         setReplyDraft('')
@@ -1010,7 +1052,7 @@ export function FeedPosts({
     onReact: (commentId: string, reaction: ReactionId | '') =>
       onCommentReaction(post.feedId, post.id, commentId, reaction),
     onEdit: onEditComment
-      ? (commentId: string, body: string) =>
+      ? (commentId: string, body: string, mentions?: string[]) =>
           onEditComment(
             post.feedId,
             post.id,
@@ -1020,11 +1062,16 @@ export function FeedPosts({
               getId: (c) => c.id,
               getText: (c) => c.body,
               getChildren: (c) => c.replies,
-            }) ?? ''
+            }) ?? '',
+            mentions
           )
       : undefined,
     onDelete: onDeleteComment
       ? (commentId: string) => onDeleteComment(post.feedId, post.id, commentId)
+      : undefined,
+    onRetry: onRetryComment
+      ? (comment: FeedComment) =>
+          onRetryComment(post.feedId, post.id, comment)
       : undefined,
     onSearchPeople: (q: string) => feedsApi.searchMembers(post.feedId, q),
     currentUserId,
@@ -1302,6 +1349,7 @@ export function FeedPosts({
                               lat={editingPost.data.checkin.lat}
                               lon={editingPost.data.checkin.lon}
                               category={editingPost.data.checkin.category}
+                              lazy
                             />
                           </div>
                         )}
@@ -1349,6 +1397,7 @@ export function FeedPosts({
                                 lon: editingPost.data.travelling.origin.lon,
                                 name: editingPost.data.travelling.origin.name,
                               }}
+                              lazy
                             />
                           </div>
                         )}
@@ -1495,7 +1544,10 @@ export function FeedPosts({
                       </div>
                     </div>
                   </div>
-                ) : post.body.trim() || hasRssTitle ? (
+                ) : (
+                  // Everything a post says of itself shows whether or not it
+                  // has text: a photo posted behind a warning and with no
+                  // caption is opened from the warning strip alone.
                   <>
                     <PostHeadline post={post} />
                     {post.warning && (
@@ -1571,6 +1623,10 @@ export function FeedPosts({
                             alt={imgAttrs.alt || post.data.rss.title || ''}
                             title={imgAttrs.title || undefined}
                             className='max-h-[250px] max-w-[600px] rounded-lg object-cover'
+                            // A remote article's image is fetched as it nears
+                            // the screen, not with every other post's on load.
+                            loading='lazy'
+                            decoding='async'
                           />
                         )
                         return href ? (
@@ -1595,35 +1651,30 @@ export function FeedPosts({
                       />
                     )}
                     {(() => {
-                      const rawHtml =
-                        !singlePost && post.data?.rss
-                          ? stripEllipsis(
-                              stripImages(
-                                post.bodyHtml
-                                  ? sanitizeHtml(post.bodyHtml)
-                                  : sanitizeHtml(linkifyText(post.body))
-                              )
-                            )
-                          : post.bodyHtml
-                            ? sanitizeHtml(post.bodyHtml)
-                            : sanitizeHtml(linkifyText(post.body))
+                      // A list shows an article's excerpt: no images, which
+                      // the lead image stands for, and no ellipses once long.
+                      // Its links and images resolve against the article.
+                      const html = sanitizeHtml(
+                        post.bodyHtml || linkifyText(post.body),
+                        {
+                          link: post.data?.rss?.link,
+                          emoji: post.data?.emoji,
+                          excerpt: !singlePost && !!post.data?.rss,
+                          videos: true,
+                        }
+                      )
                       const hasText =
-                        rawHtml.replace(/<[^>]+>/g, '').trim().length > 0
-                      const hasImages = /<img/i.test(rawHtml)
+                        html.replace(/<[^>]+>/g, '').trim().length > 0
+                      const hasMedia = /<(img|iframe)\b/i.test(html)
                       // Alt text is not rendered as a caption: the feed's AI
                       // transform moves an image-only item's title/alt into the
                       // body (ingest_rss_items), and a caption duplicated it.
                       return (
                         <>
-                          {(hasText || hasImages) && (
+                          {(hasText || hasMedia) && (
                             <div
                               className={`prose prose-sm dark:prose-invert text-foreground prose-a:text-primary prose-p:my-3 prose-p:leading-relaxed prose-ul:my-3 prose-ul:list-disc prose-ul:ps-6 prose-ul:marker:text-foreground prose-ol:my-3 prose-ol:list-decimal prose-ol:ps-6 prose-ol:marker:text-foreground prose-li:my-1 [&_th]:border-border [&_td]:border-border max-w-none [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-semibold [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 ${!post.bodyHtml && !post.data?.rss ? 'whitespace-pre-wrap' : ''} ${!singlePost && post.data?.rss ? 'line-clamp-6' : ''}`}
-                              dangerouslySetInnerHTML={{
-                                __html: replaceEmoji(
-                                  embedVideos(rawHtml),
-                                  post.data?.emoji
-                                ),
-                              }}
+                              dangerouslySetInnerHTML={{ __html: html }}
                             />
                           )}
                         </>
@@ -1651,13 +1702,21 @@ export function FeedPosts({
                               !post.permissions
                             : !!canReact)
                         }
-                        onVoted={() => void reloadPosts(post.feedId)}
+                        // The answer is the poll as it now stands and the
+                        // reader's vote, shown wherever the post is: All
+                        // feeds and the post's own page included.
+                        onVoted={(poll, voted) =>
+                          changePost(queryClient, post.id, {
+                            voted,
+                            data: { ...post.data, poll },
+                          })
+                        }
                       />
                     )}
                     </>
                     )}
                   </>
-                ) : null}
+                )}
 
                 {/* Location labels row */}
                 {editingPost?.id !== post.id &&
@@ -1688,7 +1747,10 @@ export function FeedPosts({
                     post.data?.travelling ||
                     (post.attachments && post.attachments.length > 0)) && (
                     <div className='flex flex-wrap items-start gap-2'>
-                      {/* Checkin map thumbnail */}
+                      {/* Checkin map thumbnail. The row sizes each tile to its
+                          content and a map has none, so the height gives the
+                          box its width through the ratio; without it the map
+                          is drawn at no size at all. */}
                       {post.data?.checkin && (
                         <div className='overflow-hidden rounded-[8px] border'>
                           <MapView
@@ -1696,6 +1758,8 @@ export function FeedPosts({
                             lon={post.data.checkin.lon}
                             category={post.data.checkin.category}
                             aspectRatio='16/9'
+                            className='h-[140px]'
+                            lazy
                           />
                         </div>
                       )}
@@ -1712,6 +1776,8 @@ export function FeedPosts({
                               name: post.data.travelling.origin.name,
                             }}
                             aspectRatio='16/9'
+                            className='h-[140px]'
+                            lazy
                           />
                         </div>
                       )}
@@ -1742,13 +1808,14 @@ export function FeedPosts({
                               onAddComment={
                                 readOnly
                                   ? undefined
-                                  : (body, files, attachment) =>
+                                  : (body, files, attachment, mentions) =>
                                       onAddComment(
                                         post.feedId,
                                         post.id,
                                         body,
                                         files,
-                                        attachment
+                                        attachment,
+                                        mentions
                                       )
                               }
                             />
@@ -1942,7 +2009,7 @@ export function FeedPosts({
                               />
                             </ActionPillActions>
                           </ActionPill>
-                          {isLoggedIn && (
+                          {savedOffered(isLoggedIn) && (
                             <SavedButton
                               post={post}
                               className='text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:bg-interactive-active inline-flex size-7 items-center justify-center rounded-full transition-colors'
@@ -2119,8 +2186,26 @@ export function FeedPosts({
                     <CommentBox
                       value={commentDrafts[post.id] ?? ''}
                       onValueChange={(value) => onDraftChange(post.id, value)}
-                      onSubmit={(body, files) =>
-                        submitComment(post.feedId, post.id, body, files)
+                      // The draft's picks, held with it: switching to another
+                      // post and back keeps them, and the send names them.
+                      picked={
+                        onPicksChange
+                          ? (commentPicks?.[post.id] ?? NO_PICKS)
+                          : undefined
+                      }
+                      onPickedChange={
+                        onPicksChange
+                          ? (picked) => onPicksChange(post.id, picked)
+                          : undefined
+                      }
+                      onSubmit={(body, files, mentions) =>
+                        submitComment(
+                          post.feedId,
+                          post.id,
+                          body,
+                          files,
+                          mentions
+                        )
                       }
                       onClose={requestCloseCommentBox}
                       onFilesChange={setCommentFileCount}

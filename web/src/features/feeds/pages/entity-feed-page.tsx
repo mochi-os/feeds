@@ -15,7 +15,6 @@ import {
 } from '@/hooks'
 import type {
   Feed,
-  FeedComment,
   FeedPermissions,
   FeedSummary,
   FeedPost,
@@ -49,6 +48,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   ConfirmDialog,
+  preloadWhenIdle,
+  type MentionUser,
 } from '@mochi/web'
 import {
   ArrowRight,
@@ -61,22 +62,24 @@ import {
   Rss,
   SquarePen,
   UserMinus,
-  X,
 } from 'lucide-react'
 import { mapFeedsToSummaries } from '@/api/adapters'
 import { feedsApi } from '@/api/feeds'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { useSidebarContext } from '@/context/sidebar-context'
+import { patchCachedPost } from '@/hooks/posts-cache'
 import type { PostsPrefetch } from '@/hooks/use-infinite-posts'
 import { useReadFilter } from '@/hooks/use-read-filter'
 import type { FeedGoneReason } from '@/hooks/useFeedWebsocket'
 import { OptionsMenu } from '@/components/options-menu'
 import { FeedGone } from '@/features/feeds/components/feed-gone'
+import { newPostForm } from '@/features/feeds/components/new-post-part'
 import { FeedBanner } from '../components/feed-banner'
 import { FeedPosts } from '../components/feed-posts'
 import { FollowButton } from '../components/follow-button'
+import { TagFilter } from '../components/tag-filter'
 import { usePostHandlers } from '../hooks'
-import { initialSort, removeCommentFromTree } from '../utils'
+import { initialSort } from '../utils'
 
 interface EntityFeedPageProps {
   feed: Feed
@@ -92,6 +95,10 @@ export function EntityFeedPage({
 }: EntityFeedPageProps) {
   const { t } = useLingui()
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({})
+  // The people picked in each draft, held with the draft (FeedPosts).
+  const [commentPicks, setCommentPicks] = useState<
+    Record<string, MentionUser[]>
+  >({})
   const [isUnsubscribing, setIsUnsubscribing] = useState(false)
   const [showUnsubscribeConfirm, setShowUnsubscribeConfirm] = useState(false)
   const [isSubscribing, setIsSubscribing] = useState(false)
@@ -128,7 +135,6 @@ export function EntityFeedPage({
   )
 
   // Local state needed for hooks
-  const [_feeds, setFeeds] = useState<FeedSummary[]>([])
   const [postsByFeed, setPostsByFeed] = useState<Record<string, FeedPost[]>>({})
 
   // Fetch posts and permissions using the infinite query
@@ -164,26 +170,10 @@ export function EntityFeedPage({
   const { observePost } = useReadOnScroll(markRead, seen)
 
   // Map feed to summary format
-  const feedSummary: FeedSummary = useMemo(() => {
-    const mapped = mapFeedsToSummaries([feed], new Set())
-    return (
-      mapped[0] || {
-        id: feed.id,
-        name: feed.name || feed.fingerprint || t`Feed`,
-        description: '',
-        tags: [],
-        owner: feed.owner ? t`You` : t`Subscribed feed`,
-        subscribers: feed.subscribers ?? 0,
-        unreadPosts: 0,
-        lastActive: 0,
-        isSubscribed: true,
-        isOwner: !!feed.owner,
-        fingerprint: feed.fingerprint,
-        privacy: feed.privacy,
-        permissions: permissions || _initialPermissions,
-      }
-    )
-  }, [feed, permissions, _initialPermissions, t])
+  const feedSummary: FeedSummary = useMemo(
+    () => mapFeedsToSummaries([feed], new Set())[0],
+    [feed]
+  )
 
   // Sync infinite posts to local state for hooks
   useEffect(() => {
@@ -214,8 +204,8 @@ export function EntityFeedPage({
     }
   }, [feed.id, feed.fingerprint, isLoggedIn])
 
-  // Queue real-time new posts behind a "new posts available" pill instead of
-  // injecting them while the user is reading.
+  // Count real-time new posts in the page header instead of injecting them
+  // while the user is reading.
   const newPosts = usePendingItems()
   const scrollRef = useRef<HTMLDivElement>(null)
   const handleShowNewPosts = useCallback(() => {
@@ -244,7 +234,7 @@ export function EntityFeedPage({
       // A post/create can arrive for a post the list already shows — RSS
       // ingestion inserts the row immediately but defers the event until AI
       // tagging completes, so a load in between sees the post before its
-      // event. Counting it would raise a phantom "1 new post" pill.
+      // event. Counting it would show a phantom "1 new post" in the header.
       if (postId && infinitePosts.some((post) => post.id === postId)) return
       newPosts.add(postId)
     },
@@ -260,91 +250,15 @@ export function EntityFeedPage({
   usePoll(feed.populated === 0, () => void router.invalidate(), feed.id)
 
   // Standardized actions
-  const { handlePostReaction } = usePostActions({ setPostsByFeed })
-
-  // Mirror optimistic comments into the infinite query cache so a refetch
-  // (from a websocket event or anything else) won't wipe them before the
-  // server-side comment has propagated back into the refetch response.
-  const addCommentToCache = useCallback(
-    (
-      _feedId: string,
-      postId: string,
-      comment: FeedComment,
-      parentId?: string
-    ) => {
-      queryClient.setQueriesData<{ pages: Array<{ posts: FeedPost[] }> }>(
-        { queryKey: ['posts', feed.id], exact: false },
-        (data) => {
-          if (!data?.pages) return data
-          return {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              posts: page.posts.map((post) => {
-                if (post.id !== postId) return post
-                if (!parentId) {
-                  if (post.comments.some((c) => c.id === comment.id))
-                    return post
-                  return { ...post, comments: [comment, ...post.comments] }
-                }
-                const insertReply = (comments: FeedComment[]): FeedComment[] =>
-                  comments.map((c) => {
-                    if (c.id === parentId) {
-                      if ((c.replies ?? []).some((r) => r.id === comment.id))
-                        return c
-                      return { ...c, replies: [...(c.replies ?? []), comment] }
-                    }
-                    if (c.replies?.length) {
-                      return { ...c, replies: insertReply(c.replies) }
-                    }
-                    return c
-                  })
-                return { ...post, comments: insertReply(post.comments) }
-              }),
-            })),
-          }
-        }
-      )
-    },
-    [queryClient, feed.id]
-  )
-
-  // Mirror of addCommentToCache: a comment the server refused has to leave the
-  // cache too, or the refetch below it keeps re-seeding a comment that does
-  // not exist.
-  const removeCommentFromCache = useCallback(
-    (_feedId: string, postId: string, commentId: string) => {
-      queryClient.setQueriesData<{ pages: Array<{ posts: FeedPost[] }> }>(
-        { queryKey: ['posts', feed.id], exact: false },
-        (data) => {
-          if (!data?.pages) return data
-          return {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              posts: page.posts.map((post) =>
-                post.id === postId
-                  ? {
-                      ...post,
-                      comments: removeCommentFromTree(post.comments, commentId),
-                    }
-                  : post
-              ),
-            })),
-          }
-        }
-      )
-    },
-    [queryClient, feed.id]
-  )
+  const { handlePostReaction } = usePostActions()
 
   const {
     handleAddComment,
     handleReplyToComment,
+    handleRetryComment,
     handleCommentReaction,
     commentProgress,
   } = useCommentActions({
-    setFeeds,
     setPostsByFeed,
     currentUserId,
     currentUserName,
@@ -353,8 +267,6 @@ export function EntityFeedPage({
     loadPostsForFeed: async (_feedId: string) => {
       await refreshPosts()
     },
-    onOptimisticComment: addCommentToCache,
-    onRollbackComment: removeCommentFromCache,
   })
 
   // Use the shared post handlers hook for edit/delete
@@ -412,35 +324,6 @@ export function EntityFeedPage({
     [handleCommentReaction, markRead, feed.fingerprint, feed.id]
   )
 
-  // Update a post's tags in the infinite query cache directly, so the sync
-  // effect picks up the change instead of clobbering it on the next refetch.
-  const updatePostTagsInCache = useCallback(
-    (
-      postId: string,
-      updateTags: (tags: FeedPost['tags']) => FeedPost['tags']
-    ) => {
-      queryClient.setQueriesData<{ pages: Array<{ posts: FeedPost[] }> }>(
-        {
-          queryKey: ['posts', feed.id],
-          exact: false,
-        },
-        (data) => {
-          if (!data?.pages) return data
-          return {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              posts: page.posts.map((p) =>
-                p.id === postId ? { ...p, tags: updateTags(p.tags) } : p
-              ),
-            })),
-          }
-        }
-      )
-    },
-    [queryClient, feed.id]
-  )
-
   // Tag management callbacks
   const handleTagAdded = useCallback(
     async (_feedId: string, postId: string, label: string) => {
@@ -450,13 +333,16 @@ export function EntityFeedPage({
           postId,
           label
         )
-        updatePostTagsInCache(postId, (tags) => [...(tags || []), tag])
+        patchCachedPost(queryClient, postId, (post) => ({
+          ...post,
+          tags: [...(post.tags || []), tag],
+        }))
       } catch (error) {
         toast.error(getErrorMessage(error, t`Failed to add tag`))
         throw error
       }
     },
-    [feed.id, feed.fingerprint, updatePostTagsInCache, t]
+    [feed.id, feed.fingerprint, queryClient, t]
   )
 
   const handleTagFilter = useCallback((label: string) => {
@@ -519,6 +405,14 @@ export function EntityFeedPage({
   // Determine permissions and subscription status
   const canPost = permissions?.manage || _initialPermissions?.manage || false
   const canManage = permissions?.manage || _initialPermissions?.manage || false
+
+  // The New post dialog mounts only once New post names it, so its form is
+  // asked for once the page has settled, to be there for the first press:
+  // only where that press can come, a signed-in reader who can post here.
+  useEffect(
+    () => (isLoggedIn && canPost ? preloadWhenIdle(newPostForm) : undefined),
+    [isLoggedIn, canPost]
+  )
   const isSubscribed = feedSummary.isSubscribed
   const canUnsubscribe = isSubscribed && !canManage
   const canSubscribe =
@@ -621,7 +515,7 @@ export function EntityFeedPage({
               <Button
                 variant='ghost'
                 size='sm'
-                onClick={() => openNewPostDialog(feed.id)}
+                onClick={() => openNewPostDialog(feedSummary)}
               >
                 <SquarePen className='size-4 md:me-2' />
                 <span className='hidden md:inline'>
@@ -694,6 +588,7 @@ export function EntityFeedPage({
         menuAction={
           <OptionsMenu
             entityId={feed.fingerprint}
+            name={feed.name}
             onSources={
               isLoggedIn && canManage
                 ? () =>
@@ -768,7 +663,7 @@ export function EntityFeedPage({
                         <Trans>View all posts</Trans>
                       </Button>
                     ) : isLoggedIn && canPost ? (
-                      <Button onClick={() => openNewPostDialog(feed.id)}>
+                      <Button onClick={() => openNewPostDialog(feedSummary)}>
                         <Plus className='me-2 size-4' />
                         <Trans>Create the first post</Trans>
                       </Button>
@@ -778,19 +673,10 @@ export function EntityFeedPage({
               ) : (
                 <div className='space-y-6'>
                   {activeTag && (
-                    <div className='flex items-center gap-2'>
-                      <span className='text-muted-foreground text-sm'>
-                        <Trans>Filtered by tag:</Trans>
-                      </span>
-                      <button
-                        type='button'
-                        className='bg-primary/10 text-primary inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium'
-                        onClick={() => setActiveTag(undefined)}
-                      >
-                        {activeTag}
-                        <X className='size-3.5' />
-                      </button>
-                    </div>
+                    <TagFilter
+                      tag={activeTag}
+                      onClear={() => setActiveTag(undefined)}
+                    />
                   )}
                   <FeedPosts
                     posts={currentPosts}
@@ -798,6 +684,10 @@ export function EntityFeedPage({
                     commentDrafts={commentDrafts}
                     onDraftChange={(postId: string, value: string) =>
                       setCommentDrafts((prev) => ({ ...prev, [postId]: value }))
+                    }
+                    commentPicks={commentPicks}
+                    onPicksChange={(postId, picked) =>
+                      setCommentPicks((prev) => ({ ...prev, [postId]: picked }))
                     }
                     onAddComment={handleAddCommentAndRead}
                     onReplyToComment={handleReplyAndRead}
@@ -809,6 +699,7 @@ export function EntityFeedPage({
                     onDeletePost={handleDeletePost}
                     onEditComment={handleEditComment}
                     onDeleteComment={handleDeleteComment}
+                    onRetryComment={handleRetryComment}
                     onTagAdded={handleTagAdded}
                     onTagFilter={handleTagFilter}
                     onInterestUp={handleInterestUp}

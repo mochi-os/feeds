@@ -70,6 +70,15 @@ export interface PostCopy {
   url: string
 }
 
+// A post's copies on other networks while they are made after the post, as
+// its owner reads them: still being made, or made without something - an
+// account that took no copy, a file a copy went without - a line each,
+// worded by the server in the user's language.
+export interface PostPublishing {
+  state: 'pending' | 'failed'
+  unsent?: string[]
+}
+
 // Post from backend
 export interface Post {
   id: string
@@ -92,6 +101,8 @@ export interface Post {
   read: number
   source?: PostSource
   copies?: PostCopy[]
+  // Only for the feed's owner, and only until every copy is made.
+  publishing?: PostPublishing
   // How many times the post was boosted on other networks
   boosts?: number
   score?: number
@@ -123,8 +134,6 @@ export interface FeedPost {
   feedId: string
   feedName?: string
   author: string
-  role: string
-  avatar?: string
   created: number
   body: string
   bodyHtml?: string
@@ -142,6 +151,7 @@ export interface FeedPost {
   read?: number
   source?: PostSource
   copies?: PostCopy[]
+  publishing?: PostPublishing
   // How many times the post was boosted on other networks
   boosts?: number
   score?: number
@@ -189,6 +199,12 @@ export interface SavedPostSnapshot {
   tags?: Tag[]
   attachments?: Attachment[]
   reactions?: ReactionCounts
+  // The post's features, so a saved post keeps its content warning, its
+  // blurred media and its badge (missing from snapshots saved before).
+  warning?: string
+  sensitive?: boolean
+  visibility?: PostVisibility
+  language?: string
 }
 
 // One entry from the saved/list response: the stored snapshot plus the
@@ -210,6 +226,11 @@ export interface CreatePostRequest {
   accounts?: string[]
   features?: PostFeatures
   poll?: PostPollInput
+  // The ids of the people picked as mentioned in the body (mentionIds)
+  mentions?: string[]
+  // The id the post is made under (useResend): sent again with the same
+  // content, the server answers with the post the first send made.
+  id?: string
 }
 
 export interface CreatePostResponse {
@@ -218,7 +239,6 @@ export interface CreatePostResponse {
     id: string
     post?: string
     attachments: Attachment[]
-    unsent?: string[] // what a copy on another network went without, in the user's language
   }
 }
 

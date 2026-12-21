@@ -48,6 +48,7 @@ import {
   createAppClient,
   getAppPath,
   shellSaveBlob,
+  STALL,
   toast,
   type PostPoll,
   type TransferProgress,
@@ -56,8 +57,8 @@ import endpoints from '@/api/endpoints'
 
 const client = createAppClient({ appName: 'feeds' })
 
-// What a post's copies on other networks went without, a line each, worded
-// by the server in the user's language. The post is made either way.
+// What an edit's copies on other networks went without, a line each, worded
+// by the server in the user's language. The edit is made either way.
 function sayUnsent(unsent?: string[]) {
   for (const line of unsent ?? []) {
     toast.warning(line)
@@ -149,13 +150,11 @@ interface GetFeedParams {
   limit?: number
   before?: number
   cursor?: string // Where the page resumes, as the server's last page gave it
-  offset?: number // For relevance-sorted pagination
   server?: string // For remote feeds not stored locally
   sort?: string
   tag?: string
   unread?: string
   local?: string // '1': only a feed held here; one held elsewhere is not found
-  _t?: number // Cache buster
 }
 
 const getFeed = async (
@@ -169,13 +168,11 @@ const getFeed = async (
       limit: params?.limit?.toString(),
       before: params?.before?.toString(),
       cursor: params?.cursor,
-      offset: params?.offset?.toString(),
       server: params?.server,
       sort: params?.sort,
       tag: params?.tag,
       unread: params?.unread,
       local: params?.local,
-      _t: params?._t?.toString(),
     }),
   })
 
@@ -183,7 +180,7 @@ const getFeed = async (
 }
 
 // "All feeds" aggregate — posts merged across every subscribed feed in one
-// server query, paginated by the same before/offset cursors as a single feed.
+// server query, paginated by the same cursors as a single feed.
 const getAllFeeds = async (
   params?: GetFeedParams
 ): Promise<ViewFeedResponse> => {
@@ -194,10 +191,9 @@ const getAllFeeds = async (
       limit: params?.limit?.toString(),
       before: params?.before?.toString(),
       cursor: params?.cursor,
-      offset: params?.offset?.toString(),
       sort: params?.sort,
+      tag: params?.tag,
       unread: params?.unread,
-      _t: params?._t?.toString(),
     }),
   })
 
@@ -526,7 +522,16 @@ const createPost = async (
   if (payload.poll) {
     formData.append('poll', JSON.stringify(payload.poll))
   }
+  // The people picked in the body, by id (as a comment sends them).
+  if (payload.mentions) {
+    formData.append('mentions', JSON.stringify(payload.mentions))
+  }
+  if (payload.id) {
+    formData.append('id', payload.id)
+  }
 
+  // Safe to send again under its id, so its answer is waited for no longer
+  // than a connection gone silent deserves.
   const response = await client.post<
     CreatePostResponse | CreatePostResponse['data'],
     FormData
@@ -535,15 +540,14 @@ const createPost = async (
       'Content-Type': undefined,
     },
     timeout: 0,
+    idle: STALL,
+    answer: payload.id ? STALL : undefined,
     onUploadProgress: onProgress,
   })
 
-  const created = toDataResponse<CreatePostResponse['data']>(
-    response,
-    'create post'
-  )
-  sayUnsent(created.data?.unsent)
-  return created
+  // The post's copies on other networks are made after this answer; what
+  // they went without is on the post (publishing) and in a notification.
+  return toDataResponse<CreatePostResponse['data']>(response, 'create post')
 }
 
 const reactToPost = async (
@@ -605,6 +609,10 @@ const editPost = async (
       'Content-Type': undefined,
     },
     timeout: 0,
+    idle: STALL,
+    // An edit is the same however often it is sent: one with no new files,
+    // whose answer does not come, is given up on and can be sent again.
+    answer: payload.files?.length ? undefined : STALL,
     onUploadProgress: onProgress,
   })
 
@@ -651,12 +659,20 @@ const createComment = async (
       formData.append('files', file)
     }
   }
+  // The people picked in the composer, by id: the server tells them, not
+  // whoever shares their name. An empty list is sent too: it names no one.
+  if (payload.mentions) {
+    formData.append('mentions', JSON.stringify(payload.mentions))
+  }
 
   const response = await client.post<
     CreateCommentResponse | CreateCommentResponse['data'],
     FormData
   >(endpoints.feeds.comment.create(payload.feed, payload.post), formData, {
     timeout: 0,
+    idle: STALL,
+    // Safe to send again under its id (see createPost).
+    answer: payload.id ? STALL : undefined,
     onUploadProgress: onProgress,
   })
 
@@ -691,16 +707,26 @@ const editComment = async (
   feedId: string,
   postId: string,
   commentId: string,
-  body: string
+  body: string,
+  mentions?: string[]
 ): Promise<EditCommentResponse> => {
   const response = await client.post<
     EditCommentResponse | EditCommentResponse['data'],
-    { feed: string; post: string; comment: string; body: string }
+    {
+      feed: string
+      post: string
+      comment: string
+      body: string
+      mentions?: string
+    }
   >(endpoints.feeds.comment.edit(feedId, postId, commentId), {
     feed: feedId,
     post: postId,
     comment: commentId,
     body,
+    // The people the edit picked, by id: the server tells those it newly
+    // mentions.
+    ...(mentions ? { mentions: JSON.stringify(mentions) } : {}),
   })
 
   return toDataResponse<EditCommentResponse['data']>(response, 'edit comment')
@@ -849,8 +875,7 @@ interface GroupListResponse {
   groups: Group[]
 }
 
-// Search local users (via People app)
-// Uses requestHelpers for cross-app API call with absolute URL
+// Search local users: the feeds app's own action, which asks people.
 const searchUsers = async (query: string): Promise<UserSearchResponse> => {
   const formData = new URLSearchParams()
   formData.append('search', query)
@@ -881,8 +906,7 @@ const searchMembers = async (
   return result.data.members
 }
 
-// List groups (via People app)
-// Uses requestHelpers for cross-app API call with absolute URL
+// List groups: the feeds app's own action, which asks people.
 const listGroups = async (): Promise<GroupListResponse> => {
   return requestHelpers.get<GroupListResponse>(
     getAppRootEndpoint(endpoints.groups.list)
@@ -918,13 +942,17 @@ interface SourcePollResponse {
 const getPublish = async (feedId: string): Promise<PublishResponse> =>
   client.get<PublishResponse>(endpoints.feeds.publish(feedId))
 
+// Puts one account on the feed's publish list or takes it off, leaving the
+// rest as the server holds it: two changes made at once cannot overwrite
+// each other.
 const setPublish = async (
   feedId: string,
-  accounts: string[]
+  account: string,
+  on: boolean
 ): Promise<PublishSetResponse> =>
-  client.post<PublishSetResponse, { accounts: string }>(
+  client.post<PublishSetResponse, { account: string; on: string }>(
     endpoints.feeds.publishSet(feedId),
-    { accounts: JSON.stringify(accounts) }
+    { account, on: on ? 'true' : 'false' }
   )
 
 const forgetCopies = async (
@@ -950,6 +978,10 @@ const setGenerator = async (
     account,
     on: on ? 'true' : 'false',
   })
+
+// The networks the server hosts accounts on, which a search looks people up on.
+const getNetworks = async (): Promise<{ networks: string[] }> =>
+  client.get<{ networks: string[] }>(endpoints.feeds.networks)
 
 // A handle or link looked up from search: a person, a community or a post on
 // another network.
@@ -1320,6 +1352,11 @@ const clearNotifications = async (feedId: string): Promise<void> => {
   await client.post(endpoints.notifications.feedClear(feedId))
 }
 
+// Every feed All feeds lists, as it is opened.
+const clearAllNotifications = async (): Promise<void> => {
+  await client.post(endpoints.notifications.clear)
+}
+
 // The user's notification switches for a feed they hold.
 type NotificationSettings = { post: boolean }
 
@@ -1434,6 +1471,7 @@ export const feedsApi = {
   revokeRssToken,
   follow,
   getPublish,
+  getNetworks,
   lookup,
   setPublish,
   forgetCopies,
@@ -1463,6 +1501,7 @@ export const feedsApi = {
   setAiPrompt,
   adjustTagInterest,
   clearNotifications,
+  clearAllNotifications,
   getNotifications,
   setNotification,
   followPost,

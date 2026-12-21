@@ -38,3 +38,17 @@ describe('ReactionBar remove label', () => {
     expect(screen.queryByText('Remove like')).not.toBeInTheDocument()
   })
 })
+
+// The tap-outside catcher sits just under the popover layer, above lib/web's
+// modal layer, so a picker opened over a dialog can still be dismissed.
+describe('ReactionBar click catcher', () => {
+  it('stacks over the modal layer, just under the popover', async () => {
+    const user = userEvent.setup()
+    renderBar()
+    await user.click(screen.getByRole('button', { name: 'Add reaction' }))
+    const catcher = document.body.querySelector(
+      'div[aria-hidden="true"].fixed.inset-0'
+    )
+    expect(catcher?.className).toContain('z-[calc(var(--z-popover)-1)]')
+  })
+})

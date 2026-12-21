@@ -44,7 +44,7 @@ def mastodon_attachment(feed_id, att):
 	if not document:
 		return None
 	preview = document["url"]
-	if attachment_kind(att) == "image":
+	if attachment_media(att) == "image":
 		variant = fediverse_attachment(feed_id, att, "preview")
 		if variant:
 			preview = variant["url"]
@@ -74,7 +74,8 @@ def mastodon_posts(rows, user_id):
 		mine = {r["post"]: r["reaction"] for r in mochi.db.rows("select post, reaction from reactions where comment='' and reaction!='' and subscriber=? and post in (" + places + ")", user_id, *ids) or []}
 	saved = {}
 	if user_id:
-		saved = {r["post"]: True for r in mochi.db.rows("select post from saved where user=? and post in (" + places + ")", user_id, *ids) or []}
+		# A post is saved from its own feed: saved posts are keyed on both.
+		saved = {(r["feed"], r["post"]): True for r in mochi.db.rows("select feed, post from saved where user=? and post in (" + places + ")", user_id, *ids) or []}
 	sources = {r["post"]: r for r in mochi.db.rows("select sp.post, s.name, s.url, s.type from source_posts sp join sources s on sp.source = s.id where sp.post in (" + places + ")", *ids) or []}
 	tags = {}
 	for r in mochi.db.rows("select object, label from tags where object in (" + places + ")", *ids) or []:
@@ -110,9 +111,11 @@ def mastodon_posts(rows, user_id):
 			"language": p.get("language") or "", "pinned": number(p.get("pinned", 0)),
 			"link": post_link(p["feed"], p["id"]), "attachments": attachments,
 			"comments": comments.get(p["id"], 0), "likes": likes.get(p["id"], 0), "boosts": number(p.get("boosts", 0)),
-			"reaction": mine.get(p["id"], ""), "saved": saved.get(p["id"], False),
+			"reaction": mine.get(p["id"], ""), "saved": saved.get((p["feed"], p["id"]), False),
 			"copies": copies.get(p["id"], []), "tags": tags.get(p["id"], []),
-			"source": {"name": source["name"], "url": source["url"], "type": source["type"]} if source and source["type"] != "person/posts" else None,
+			# The source's address as its owner entered it (a web feed's may hold
+			# a key) goes to the feed's owner alone.
+			"source": {"name": source["name"], "url": source["url"] if p["feed"] in owned_feeds and user_id else "", "type": source["type"]} if source and source["type"] != "person/posts" else None,
 		})
 	return out
 
@@ -127,7 +130,7 @@ def mastodon_comments(rows, post, user_id):
 	if user_id:
 		mine = {r["comment"]: r["reaction"] for r in mochi.db.rows("select comment, reaction from reactions where reaction!='' and subscriber=? and comment in (" + places + ")", user_id, *ids) or []}
 	replies = {r["parent"]: r["n"] for r in mochi.db.rows("select parent, count(*) as n from comments where parent in (" + places + ") group by parent", *ids) or []}
-	attachments = attachment_list_many(ids, post["feed"])
+	attachments = attachment_list_many(ids, post["feed"], kind="comment")
 	out = []
 	for c in rows:
 		shown = []
@@ -254,14 +257,15 @@ def function_mastodon_comment(context, account, home, id):
 		return None
 	return comment
 
-def mastodon_media_save(media):
-	"""What keeps a new post's or comment's files: each given with its bytes."""
+def mastodon_media_save(media, kind="object"):
+	"""What keeps a new post's or comment's files: each given with its bytes,
+	filed as the kind of thing they are for."""
 	def save(object):
 		saved = []
 		for m in media or []:
 			if type(m) != "dict" or not m.get("data"):
 				continue
-			att = attachment_create(object, str(m.get("name", "") or "file"), m["data"], str(m.get("type", "") or ""), "", text_cut(str(m.get("description", "") or ""), 1500))
+			att = attachment_create(object, str(m.get("name", "") or "file"), m["data"], str(m.get("type", "") or ""), "", text_cut(str(m.get("description", "") or ""), 1500), kind=kind)
 			if att:
 				saved.append(att)
 		return saved
@@ -330,7 +334,7 @@ def function_mastodon_create(context, account, home, text="", reply="", media=No
 			post_id, feed_id = post["id"], post["feed"]
 		if not text.strip():
 			return {"error": mochi.app.label("errors.invalid_body")}
-		result, failure = comment_create(feed_id, post_id, parent, identity["id"], identity["name"], text, "", account, None, save, writer=account)
+		result, failure = comment_create(feed_id, post_id, parent, identity["id"], identity["name"], text, "", account, None, mastodon_media_save(media, "comment"), writer=account)
 		if failure:
 			return mastodon_failure(failure)
 		comment = mastodon_comment_of(result["id"], identity["id"])
@@ -384,14 +388,23 @@ def function_mastodon_edit(context, account, home, id, text="", media=None, warn
 		if media == None:
 			return None
 		for att in attachment_list(post_id, info["id"]):
-			attachment_delete(att["id"])
+			attachment_delete(att["id"])  # attachment-ok: the post's own attachments, replaced by an edit the edit path allowed
 		mastodon_media_save(media)(post_id)
 		return None
 
-	result, failure = post_edit(post["feed"], post["id"], identity["id"], text, data, features, change)
+	# The same asked of the owner of a feed held elsewhere: every file goes,
+	# and those sent in their place are refused there (post_edit).
+	attachments = None
+	if media != None:
+		attachments = {"order": [], "captions": {}, "added": len([m for m in media if type(m) == "dict" and m.get("data")])}
+
+	# The author's text from the app is plain text, and the post is made so
+	# with the edit, before it goes out to the networks again and to the
+	# subscribers.
+	format = "text" if post.get("author") == identity["id"] else None
+	result, failure = post_edit(post["feed"], post["id"], identity["id"], text, data, features, change, None, attachments, format=format)
 	if failure:
 		return mastodon_failure(failure)
-	mochi.db.execute("update posts set format='text' where id=? and format='markdown' and author=?", post["id"], identity["id"])
 	return {"post": mastodon_post_of(post["id"], identity["id"])}
 
 def function_mastodon_delete(context, account, home, id):
@@ -447,9 +460,13 @@ def function_mastodon_save(context, account, home, id, on=True):
 	if not shown:
 		return {"error": mochi.app.label("errors.post_not_found")}
 	if on:
-		saved_set(identity["id"], id, json.encode({"id": id, "feed": shown["feed"], "feed_name": shown["feed_name"], "feed_fingerprint": shown["fingerprint"], "body": shown["body"], "created": shown["created"]}))
+		post = mochi.db.row("select * from posts where id=? and feed=?", id, shown["feed"])
+		if not post:
+			return {"error": mochi.app.label("errors.post_not_found")}
+		feed = mochi.db.row("select name, fingerprint from feeds where id=?", shown["feed"])
+		saved_set(identity["id"], shown["feed"], id, json.encode(saved_snapshot(post, feed)))
 	else:
-		mochi.db.execute("delete from saved where user=? and post=?", identity["id"], id)
+		mochi.db.execute("delete from saved where user=? and feed=? and post=?", identity["id"], shown["feed"], id)
 	return {"post": mastodon_post_of(id, identity["id"])}
 
 def function_mastodon_pin(context, account, home, id, on=True):
@@ -561,7 +578,8 @@ def function_mastodon_vote(context, account, home, id, choices=None):
 	def choose(poll):
 		options = []
 		for value in choices or []:
-			index = number(value, -1)
+			# A whole number, as event_poll_vote takes one.
+			index = value if type(value) == "int" else -1
 			if index < 0 or index >= len(poll["options"]) or index in options:
 				return None
 			options.append(index)
@@ -596,6 +614,10 @@ def function_mastodon_follow(context, account, home, address, on=True):
 	if refusal:
 		return refusal
 	if mochi.db.exists("select 1 from sources where feed=? and type='person/posts' and url=?", feed["id"], address):
+		# The source can outlive the account's follow, which a block takes,
+		# or follow through another account: the account follows again.
+		if not mochi.account.following(account, actor=address) and not mochi.account.follow(account, address):
+			return {"error": mochi.app.label("errors.follow_not_sent")}
 		return {"followed": True}
 	found = lookup_person(address)
 	if not found or found["kind"] == "post" or found["network"] != "fediverse" or not found.get("id"):
@@ -871,7 +893,9 @@ def bluesky_post_written(acc, home, action, uri, record, media, user_id, name):
 		# is edited, so the edit is not written to it again.
 		mochi.db.execute("delete from copies where post=? and account=?", copy["post"], acc["id"])
 		data = json.decode(post.get("data", "") or "{}", None)
-		post_edit(post["feed"], post["id"], user_id, text, data if type(data) == "dict" and data else None, {}, lambda post_id, info: None)
+		# A record's text is plain text, as an edit from a Mastodon app is.
+		format = "text" if post.get("author") == user_id else None
+		post_edit(post["feed"], post["id"], user_id, text, data if type(data) == "dict" and data else None, {}, lambda post_id, info: None, format=format)
 		mochi.db.execute("insert or replace into copies (post, account, address, network, remote, url, created) values (?, ?, ?, ?, ?, ?, ?)",
 			copy["post"], copy["account"], copy["address"], copy["network"], copy["remote"], copy["url"], copy["created"])
 		return {}
@@ -890,7 +914,7 @@ def bluesky_post_written(acc, home, action, uri, record, media, user_id, name):
 		# published there again.
 		made = [{"account": acc["id"], "address": acc.get("identifier", ""), "network": "bluesky", "remote": uri, "url": "", "parent": parent}]
 		feed_id, post_id, parent_id = (held["feed"], held["id"], "") if held else (answered["feed"], answered["post"], answered["id"])
-		result, failure = comment_create(feed_id, post_id, parent_id, user_id, name, text, "", "", None, mastodon_media_save(media), made)
+		result, failure = comment_create(feed_id, post_id, parent_id, user_id, name, text, "", "", None, mastodon_media_save(media, "comment"), made)
 		if failure:
 			return mastodon_failure(failure)
 		return {"comment": result["id"]}

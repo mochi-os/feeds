@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-// The single post page's comment and reply handlers carry the account the
-// commenter chose to answer from to the request, as the feed pages do.
+// The single post page answers a post with the feed pages' own comment
+// handling: shown at once, taken back if refused, and the post read again once
+// the server has it.
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { i18n } from '@lingui/core'
@@ -50,7 +51,9 @@ vi.mock('@mochi/web', async (importOriginal) => {
 // the list did when it offered a choice of one.
 vi.mock('@/features/feeds/components/feed-posts', () => ({
   FeedPosts: (props: {
-    posts: Array<{ comments: Array<{ reactions: { like: number } }> }>
+    posts: Array<{
+      comments: Array<{ body?: string; reactions: { like: number } }>
+    }>
     onAddComment: (...args: unknown[]) => Promise<void>
     onReplyToComment: (...args: unknown[]) => Promise<void>
     onCommentReaction: (...args: unknown[]) => Promise<void>
@@ -65,17 +68,23 @@ vi.mock('@/features/feeds/components/feed-posts', () => ({
         Like
       </button>
       <span>likes {props.posts[0]?.comments[0]?.reactions.like ?? '-'}</span>
+      <span>
+        comments{' '}
+        {props.posts[0]?.comments.map((comment) => comment.body).join(',')}
+      </span>
       <button
         type='button'
         onClick={() =>
-          void props.onAddComment(
-            'feed-1',
-            'post-1',
-            'A comment',
-            undefined,
-            undefined,
-            'account-1'
-          )
+          void props
+            .onAddComment(
+              'feed-1',
+              'post-1',
+              'A comment',
+              undefined,
+              undefined,
+              'account-1'
+            )
+            .catch(() => {})
         }
       >
         Comment
@@ -120,7 +129,9 @@ describe('The single post page answering a post', () => {
   beforeEach(() => {
     i18n.load('en', {})
     i18n.activate('en')
-    createComment.mockClear()
+    createComment.mockReset()
+    createComment.mockResolvedValue({ data: {} })
+    view.mockReset()
     view.mockResolvedValue({
       data: {
         feed: { name: 'Feed' },
@@ -129,7 +140,6 @@ describe('The single post page answering a post', () => {
             id: 'post-1',
             feedId: 'feed-1',
             author: 'Feed',
-            role: 'owner',
             created: 0,
             body: 'Hello',
             reactions: createReactionCounts(),
@@ -163,6 +173,45 @@ describe('The single post page answering a post', () => {
     )
     expect(createComment.mock.calls[0][0]).not.toHaveProperty('account')
   })
+
+  it('shows the comment before the server answers, and reads the post again once it is taken', async () => {
+    let take: (value: unknown) => void = () => {}
+    createComment.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          take = resolve
+        })
+    )
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'Comment' }))
+    expect(await screen.findByText('comments A comment')).toBeInTheDocument()
+    // The id the page shows is the one it sends, so a retry is not a second
+    // comment.
+    expect(createComment.mock.calls[0][0]).toHaveProperty('id')
+    expect(view).toHaveBeenCalledTimes(1)
+
+    take({ data: {} })
+    await waitFor(() => expect(view).toHaveBeenCalledTimes(2))
+  })
+
+  it('takes a refused comment back off the page', async () => {
+    let refuse: (error: unknown) => void = () => {}
+    createComment.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          refuse = reject
+        })
+    )
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'Comment' }))
+    expect(await screen.findByText('comments A comment')).toBeInTheDocument()
+
+    refuse(new Error('refused'))
+    await waitFor(() =>
+      expect(screen.queryByText('comments A comment')).not.toBeInTheDocument()
+    )
+    expect(view).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('The single post page reacting to a comment', () => {
@@ -178,7 +227,6 @@ describe('The single post page reacting to a comment', () => {
             id: 'post-1',
             feedId: 'feed-1',
             author: 'Feed',
-            role: 'owner',
             created: 0,
             body: 'Hello',
             reactions: createReactionCounts(),

@@ -75,7 +75,9 @@ export function usePostHandlers({ onRefresh }: UsePostHandlersProps) {
         toast.success(t`Post updated`)
         return true
       } catch (error) {
-        toast.error(attachmentError(error, t`Failed to edit post`))
+        toast.error(
+          attachmentError(error, t`Failed to edit post`, files?.length ?? 0)
+        )
         return false
       }
     },
@@ -101,13 +103,14 @@ export function usePostHandlers({ onRefresh }: UsePostHandlersProps) {
       postId: string,
       commentId: string,
       body: string,
-      originalBody: string
+      originalBody: string,
+      mentions?: string[]
     ) => {
       if (textUnchanged(body, originalBody)) {
         return
       }
       try {
-        await feedsApi.editComment(feedId, postId, commentId, body)
+        await feedsApi.editComment(feedId, postId, commentId, body, mentions)
         await onRefresh(feedId)
         toast.success(t`Comment updated`)
       } catch (error) {

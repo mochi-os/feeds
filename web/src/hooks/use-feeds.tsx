@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import type { Feed, FeedPost, FeedSummary, ViewFeedResponse } from '@/types'
 import { useLingui } from '@lingui/react/macro'
+import { getErrorMessage } from '@mochi/web'
 import { mapFeedsToSummaries, mapPosts } from '@/api/adapters'
 import { feedsApi } from '@/api/feeds'
 
@@ -113,12 +114,14 @@ export function useFeeds(options: UseFeedsOptions = {}): UseFeedsResult {
       }
 
       setErrorMessage(null)
-    } catch (_error) {
+    } catch (error) {
       if (!mountedRef.current) {
         return
       }
+      // The server's own reason; a first load has no cached data to fall
+      // back on, so the fallback promises none.
       setErrorMessage(
-        t`Unable to sync with the feeds service. Showing cached data.`
+        getErrorMessage(error, t`Unable to sync with the feeds service`)
       )
     } finally {
       if (mountedRef.current) {

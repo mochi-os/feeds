@@ -6,7 +6,9 @@
 // Where a public feed publishes: the owner's accounts on other networks,
 // each switched on or off for the feed. Removing an account offers to delete
 // the copies already there, keeping them by default. Each account's history
-// can be imported into the feed, and its archive downloaded.
+// can be imported into the feed, and its archive downloaded. A network the
+// server offers that the owner has no account on is listed with a way to set
+// one up.
 import { useState } from 'react'
 import { allowServers } from '@/lib/waiting'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -21,6 +23,7 @@ import {
   DropdownMenuTrigger,
   GeneralError,
   ListSkeleton,
+  NetworkSetup,
   Section,
   Switch,
   getErrorMessage,
@@ -33,9 +36,23 @@ import { Archive, Download, MoreHorizontal, Rss, X } from 'lucide-react'
 import { feedsApi } from '@/api/feeds'
 import type { PublishAccount } from '@/types/feeds'
 
+// The network an account publishes on: a linked Mastodon account's is the
+// fediverse, as a hosted one's is.
+function networkOf(account: PublishAccount): string {
+  return account.type === 'mastodon' ? 'fediverse' : account.type
+}
+
+// The networks the server offers that none of the owner's accounts is on.
+export function unset(offered: string[], accounts: PublishAccount[]): string[] {
+  return offered.filter(
+    (network) => !accounts.some((account) => networkOf(account) === network)
+  )
+}
+
 // Whether a feed's Publish to tab is offered: an owner's feed with an account
-// to publish to, or whose answer failed and shows why - a private feed's says
-// that only a public feed publishes. Undefined while it is asked.
+// to publish to or a network to set one up on, or whose answer failed and
+// shows why - a private feed's says that only a public feed publishes.
+// Undefined while it is asked.
 export function usePublishOffered(
   feedId: string,
   owner: boolean
@@ -49,7 +66,11 @@ export function usePublishOffered(
   })
   if (!enabled) return false
   if (isLoading) return undefined
-  return !!error || (data?.accounts ?? []).length > 0
+  return (
+    !!error ||
+    (data?.accounts ?? []).length > 0 ||
+    (data?.offered ?? []).length > 0
+  )
 }
 
 export function PublishingSection({
@@ -68,6 +89,10 @@ export function PublishingSection({
     retry: false,
   })
   const [busy, setBusy] = useState<string | null>(null)
+  // Where each account's switch was moved to while its change goes, by
+  // account id: it moves when clicked, and shows what the server holds once
+  // the list is read again. Another account's switch may move meanwhile.
+  const [moving, setMoving] = useState<Record<string, boolean>>({})
   const [kept, setKept] = useState<{ account: PublishAccount; count: number } | null>(
     null
   )
@@ -77,37 +102,42 @@ export function PublishingSection({
     naturalCompare(a.identifier, b.identifier)
   )
   const publish = data?.publish ?? []
+  const missing = unset(data?.offered ?? [], accounts)
 
-  if (!isLoading && !error && accounts.length === 0) {
+  if (!isLoading && !error && accounts.length === 0 && missing.length === 0) {
     return null
   }
 
-  const save = async (next: string[], removed?: PublishAccount) => {
+  // Sends the one account's change, not the list as last read, so a second
+  // switch moved before the first is answered keeps the first's change.
+  const toggle = async (account: PublishAccount, on: boolean) => {
+    setMoving((current) => ({ ...current, [account.id]: on }))
     try {
-      const answer = await feedsApi.setPublish(feedId, next)
+      const answer = await feedsApi.setPublish(feedId, account.id, on)
       await queryClient.invalidateQueries({ queryKey: ['feeds', 'publish', feedId] })
       await queryClient.invalidateQueries({ queryKey: ['feeds'] })
-      if (removed && answer.kept[removed.id]) {
-        setKept({ account: removed, count: answer.kept[removed.id] })
+      if (!on && answer.kept[account.id]) {
+        setKept({ account, count: answer.kept[account.id] })
       }
     } catch (err) {
       toast.error(getErrorMessage(err, t`Could not change where the feed publishes`))
     }
-  }
-
-  const toggle = async (account: PublishAccount, on: boolean) => {
-    setBusy(account.id)
-    const next = on
-      ? [...publish, account.id]
-      : publish.filter((id) => id !== account.id)
-    await save(next, on ? undefined : account)
-    setBusy(null)
+    setMoving((current) => {
+      const rest = { ...current }
+      delete rest[account.id]
+      return rest
+    })
   }
 
   const forget = async (account: PublishAccount) => {
     try {
       const answer = await feedsApi.forgetCopies(feedId, account.id)
-      toast.success(t`Deleted ${answer.deleted} copies`)
+      toast.success(
+        plural(answer.deleted, {
+          one: 'Deleted # copy',
+          other: 'Deleted # copies',
+        })
+      )
       await refetch()
     } catch (err) {
       toast.error(getErrorMessage(err, t`Could not delete the copies`))
@@ -155,7 +185,10 @@ export function PublishingSection({
           more: answer.more || allowed.more,
         }
         const added = result.more
-          ? t`Added ${result.added} sources so far; the rest follow`
+          ? plural(result.added, {
+              one: 'Added # source so far; the rest follow',
+              other: 'Added # sources so far; the rest follow',
+            })
           : plural(result.added, {
               one: 'Added # source',
               other: 'Added # sources',
@@ -174,9 +207,16 @@ export function PublishingSection({
         return
       }
       toast.success(
+        // Posts and bookmarks alike come in as the feed's posts.
         answer.more
-          ? t`Imported ${answer.imported} so far; the rest follow`
-          : t`Imported ${answer.imported}`,
+          ? plural(answer.imported, {
+              one: 'Imported # post so far; the rest follow',
+              other: 'Imported # posts so far; the rest follow',
+            })
+          : plural(answer.imported, {
+              one: 'Imported # post',
+              other: 'Imported # posts',
+            }),
         { id: progress }
       )
       await queryClient.invalidateQueries({ queryKey: ['posts', feedId] })
@@ -274,13 +314,16 @@ export function PublishingSection({
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Switch
-                  checked={publish.includes(account.id)}
-                  loading={busy === account.id}
+                  checked={moving[account.id] ?? publish.includes(account.id)}
+                  loading={account.id in moving || busy === account.id}
                   aria-label={t`Publish to ${account.identifier}`}
                   onCheckedChange={(on) => void toggle(account, on)}
                 />
               </div>
             </div>
+          ))}
+          {missing.map((network) => (
+            <NetworkSetup key={network} network={network} label={t`Set up`} />
           ))}
         </div>
       )}
@@ -291,7 +334,11 @@ export function PublishingSection({
             if (!open) setKept(null)
           }}
           title={t`Delete the copies on ${kept.account.identifier}?`}
-          desc={t`The feed published ${kept.count} posts there. They stay unless you delete them.`}
+          desc={plural(kept.count, {
+            one: 'The feed published # post there. It stays unless you delete it.',
+            other:
+              'The feed published # posts there. They stay unless you delete them.',
+          })}
           confirmText={t`Delete copies`}
           cancelBtnText={t`Keep`}
           icon={<Archive className='size-4' />}

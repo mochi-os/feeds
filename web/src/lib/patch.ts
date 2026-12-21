@@ -144,27 +144,24 @@ async function fold(client: QueryClient, feed: string, post: string) {
 }
 
 /**
- * What a frame can have changed in `fresh`, over the list's own copy of the
- * post. The rest stays the list's: a post fetched by itself has no relevance
- * score, which the list is ordered by, nor the permissions the aggregate
- * stamps on each post, and a read mark made here may not have reached the
- * server yet.
+ * The post as `fresh` has it, over the list's own copy: whatever a frame can
+ * have changed - its text, its features (warning, sensitive media,
+ * visibility, language), its pin, the reader's vote, its copies - and any
+ * field a post gains later. The list keeps only what a post fetched by itself
+ * cannot know: its relevance score, which the list is ordered by, the
+ * permissions and ownership the aggregate stamps on each post, and a read
+ * mark made here that may not have reached the server yet.
  */
-function merge(listed: FeedPost, fresh: FeedPost): FeedPost {
+export function merge(listed: FeedPost, fresh: FeedPost): FeedPost {
   return {
-    ...listed,
-    body: fresh.body,
-    bodyHtml: fresh.bodyHtml,
-    data: fresh.data,
-    tags: fresh.tags,
-    attachments: fresh.attachments,
-    reactions: fresh.reactions,
-    userReaction: fresh.userReaction,
-    comments: fresh.comments,
-    up: fresh.up,
-    down: fresh.down,
-    source: fresh.source,
-    following: fresh.following,
+    ...fresh,
+    // Which feed it is never changes; a fetch that does not name it leaves
+    // the list's.
+    feedName: fresh.feedName ?? listed.feedName,
+    feedFingerprint: fresh.feedFingerprint ?? listed.feedFingerprint,
+    score: listed.score,
+    permissions: listed.permissions ?? fresh.permissions,
+    isOwner: listed.isOwner ?? fresh.isOwner,
     read: fresh.read || listed.read,
   }
 }

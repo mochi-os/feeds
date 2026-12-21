@@ -15,9 +15,10 @@ import {
   EntityAvatar,
   authenticatedUrl,
   AssetImage,
-  getAppPath,
   normalizeEntityUrl,
   MentionTextarea,
+  mentionIds,
+  mentionMaximum,
   renderMentions,
   Tooltip,
   TooltipContent,
@@ -39,10 +40,12 @@ import {
   Plus,
   Reply,
   Trash2,
+  TriangleAlert,
   VolumeX,
 } from 'lucide-react'
+import { attachmentAddress } from '../attachment-url'
 import { commentAssets } from '../author-assets'
-import { sanitizeHtml } from '../utils'
+import { safeHref, sanitizeHtml } from '../utils'
 import { CommentAttachments } from './comment-attachments'
 import { ReactionBar } from './reaction-bar'
 
@@ -58,12 +61,26 @@ type CommentThreadProps = {
   /** Reports how many files this comment has staged while it is the one being
    * replied to, so the list can warn before a switch throws them away. */
   onReplyFilesChange?: (count: number) => void
-  onSubmitReply: (commentId: string, files?: File[]) => void | Promise<void>
+  /** Sends a reply, with the ids of the people picked in it. */
+  onSubmitReply: (
+    commentId: string,
+    files: File[] | undefined,
+    mentions: string[]
+  ) => void | Promise<void>
   /** Byte progress of an in-flight reply upload */
   progress?: Upload | null
   onReact: (commentId: string, reaction: ReactionId | '') => void
-  onEdit?: (commentId: string, body: string) => void
+  /**
+   * Saves an edit; mentions is sent where the edit picked people: those the
+   * comment kept and those picked whose tokens the text still holds.
+   */
+  onEdit?: (commentId: string, body: string, mentions?: string[]) => void
   onDelete?: (commentId: string) => void
+  /**
+   * Sends again, under its id, the reader's own comment their server kept
+   * from a send the feed's owner never answered.
+   */
+  onRetry?: (comment: FeedComment) => void | Promise<void>
   /**
    * The owner's moderation of a comment by a person on another network:
    * block or mute them, or report them to their own server with a reason.
@@ -108,6 +125,7 @@ export function CommentThread({
   onReact,
   onEdit,
   onDelete,
+  onRetry,
   onModerate,
   currentUserId,
   depth = 0,
@@ -123,6 +141,9 @@ export function CommentThread({
   const [collapsed, setCollapsed] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
   const [editBody, setEditBody] = useState('')
+  // The people picked while editing: the server tells those the edit newly
+  // mentions.
+  const [editPicked, setEditPicked] = useState<MentionUser[]>([])
   const [deleting, setDeleting] = useState(false)
   // The owner's moderation of a comment from another network: which action
   // is being confirmed, and the reason given with a report.
@@ -135,6 +156,7 @@ export function CommentThread({
   // the one above (which arbitrates switching between reply boxes) read it.
   const [replyFileCount, setReplyFileCount] = useState(0)
   const [isSubmittingReply, setIsSubmittingReply] = useState(false)
+  const [retrying, setRetrying] = useState(false)
 
   const isReplying =
     replyingTo?.postId === postId && replyingTo?.commentId === comment.id
@@ -142,10 +164,10 @@ export function CommentThread({
   // Rejects on failure so the box keeps its files for Retry: the caller
   // already reported it and took the optimistic reply back.
   const handleSubmitReply = useCallback(
-    async (_body: string, files?: File[]) => {
+    async (_body: string, files: File[] | undefined, mentions: string[]) => {
       setIsSubmittingReply(true)
       try {
-        await onSubmitReply(comment.id, files)
+        await onSubmitReply(comment.id, files, mentions)
       } finally {
         setIsSubmittingReply(false)
       }
@@ -185,9 +207,11 @@ export function CommentThread({
   const author = comment.author
   const outsider = comment.subscriberId.includes(':')
   const canModerate = outsider && canManageComments && !!onModerate
-  const authorName = comment.page ? (
+  // The page is a peer's value: only a web address is linked to.
+  const page = safeHref(comment.page)
+  const authorName = page ? (
     <a
-      href={comment.page}
+      href={page}
       target='_blank'
       rel='noopener noreferrer'
       className='text-foreground font-medium hover:underline'
@@ -213,7 +237,11 @@ export function CommentThread({
   const assets =
     avatars?.get(comment.subscriberId) ??
     commentAssets(feedId, postId, comment.id)
-  const assetUrl = (slot: string) => `${assets}/${slot}`
+  const assetUrl = (slot: string) => assets && `${assets}/${slot}`
+  // The image the comment is about, when its id can be one path segment.
+  const attachmentThumbnail =
+    comment.attachment &&
+    attachmentAddress(feedId, comment.attachment, 'thumbnail')
   const avatar = (
     <EntityAvatar
       src={assetUrl('avatar')}
@@ -272,7 +300,7 @@ export function CommentThread({
           <span className='text-muted-foreground'>
             {formatTimestamp(comment.created)}
           </span>
-          {comment.attachment && (
+          {attachmentThumbnail && (
             <button
               type='button'
               className='text-muted-foreground hover:text-foreground ms-1 inline-flex min-w-0 items-center gap-1 rounded transition-colors'
@@ -284,11 +312,7 @@ export function CommentThread({
               aria-label={t`View the image this comment is about`}
             >
               <AssetImage
-                src={authenticatedUrl(
-                  normalizeEntityUrl(
-                    `${getAppPath()}/${feedId}/-/attachments/${comment.attachment}/thumbnail`
-                  )
-                )}
+                src={authenticatedUrl(normalizeEntityUrl(attachmentThumbnail))}
                 alt=''
                 className='size-5 rounded object-cover text-transparent'
               />
@@ -308,6 +332,13 @@ export function CommentThread({
               value={editBody}
               onValueChange={setEditBody}
               onSearchPeople={onSearchPeople}
+              onMentionSelect={(person) =>
+                setEditPicked((picked) =>
+                  picked.some((p) => p.id === person.id)
+                    ? picked
+                    : [...picked, person]
+                )
+              }
               rows={3}
               autoFocus
             />
@@ -334,7 +365,21 @@ export function CommentThread({
                     setEditing(null)
                     return
                   }
-                  onEdit?.(comment.id, trimmed)
+                  // The ids the edit picked go beside those the comment kept,
+                  // which the server replaces: an edit that picked no one
+                  // sends none, and the kept ids stand. The picks go first,
+                  // so the cut at mentionMaximum falls on the oldest kept
+                  // ids, never on the people the edit adds.
+                  const picked = mentionIds(trimmed, editPicked)
+                  onEdit?.(
+                    comment.id,
+                    trimmed,
+                    picked.length
+                      ? [
+                          ...new Set([...picked, ...(comment.mentions ?? [])]),
+                        ].slice(0, mentionMaximum)
+                      : undefined
+                  )
                   setEditing(null)
                 }}
               >
@@ -360,6 +405,33 @@ export function CommentThread({
           attachments={comment.attachments}
           feedId={feedId}
         />
+
+        {/* The reader's own comment, kept from a send the feed's owner
+            never answered: not delivered until a send under its id is. */}
+        {comment.pending && isCommentOwner && (
+          <div className='text-destructive flex items-center gap-2 text-xs'>
+            <TriangleAlert className='size-3.5 shrink-0' />
+            <Trans>Not sent</Trans>
+            {onRetry && (
+              <Button
+                variant='outline'
+                size='sm'
+                className='h-7 text-xs'
+                loading={retrying}
+                onClick={async () => {
+                  setRetrying(true)
+                  try {
+                    await onRetry(comment)
+                  } finally {
+                    setRetrying(false)
+                  }
+                }}
+              >
+                <Trans>Retry</Trans>
+              </Button>
+            )}
+          </div>
+        )}
 
         {(() => {
           const hasReactions = !!(
@@ -433,6 +505,7 @@ export function CommentThread({
                           onClick={() => {
                             setEditing(comment.id)
                             setEditBody(comment.body)
+                            setEditPicked([])
                           }}
                         >
                           <Pencil className='size-4' />
@@ -617,6 +690,7 @@ export function CommentThread({
           onReact={onReact}
           onEdit={onEdit}
           onDelete={onDelete}
+          onRetry={onRetry}
           onModerate={onModerate}
           currentUserId={currentUserId}
           depth={depth + 1}

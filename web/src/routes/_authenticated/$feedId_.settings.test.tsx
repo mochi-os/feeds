@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { toast } from '@mochi/web'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { feedsApi } from '@/api/feeds'
@@ -28,9 +28,11 @@ vi.mock('@/stores/feeds-store', () => ({
   useFeedsStore: { getState: () => ({ refresh: vi.fn() }) },
 }))
 
+const OWNER = '1OwnerEntityAbcdefghijkmnopqrstuvwxyz23456789ABCD'
+const SUB = '1SubscriberEntityAbcdefghijkmnopqrstuvwxyz2345678'
 const members = [
-  { id: 'owner-1', name: 'Owner Person' },
-  { id: 'sub-1', name: 'Subscriber One' },
+  { id: OWNER, name: 'Owner Person' },
+  { id: SUB, name: 'Subscriber One' },
 ]
 
 function renderSection(canRemove: boolean) {
@@ -42,7 +44,7 @@ function renderSection(canRemove: boolean) {
       <QueryClientProvider client={client}>
         <SubscribersSection
           feedId='f1'
-          ownerId='owner-1'
+          ownerId={OWNER}
           canRemove={canRemove}
         />
       </QueryClientProvider>
@@ -66,7 +68,7 @@ describe('SubscribersSection', () => {
     expect(screen.getByText('Owner')).toBeInTheDocument()
     // Avatars come through the feed's own roster route, never cross-app.
     expect(
-      document.querySelector('img[src*="/f1/-/members/sub-1/asset/avatar"]')
+      document.querySelector(`img[src*="/f1/-/members/${SUB}/asset/avatar"]`)
     ).not.toBeNull()
     expect(
       screen.queryByRole('button', { name: /Remove Owner Person/ })
@@ -74,6 +76,29 @@ describe('SubscribersSection', () => {
     expect(
       screen.queryByRole('button', { name: /Block Owner Person/ })
     ).not.toBeInTheDocument()
+  })
+
+  // The roster route serves a Mochi member only, so a member named by a web
+  // address is asked for nothing and shows their initials.
+  it('asks no asset for a member on another network', async () => {
+    vi.mocked(feedsApi.listMembers).mockResolvedValue({
+      data: {
+        members: [
+          ...members,
+          { id: 'https://mastodon.example/users/ann', name: 'Ann Fediverse' },
+        ],
+      },
+    } as never)
+    renderSection(true)
+
+    await screen.findByText('Ann Fediverse')
+    const sources = [...document.querySelectorAll('img')].map((img) =>
+      img.getAttribute('src')
+    )
+    expect(sources.some((src) => src?.includes('mastodon'))).toBe(false)
+    expect(
+      sources.some((src) => src?.includes(`/members/${SUB}/asset/avatar`))
+    ).toBe(true)
   })
 
   it('hides the remove and block controls on every row when canRemove is false', async () => {
@@ -103,7 +128,7 @@ describe('SubscribersSection', () => {
     await waitFor(() =>
       expect(feedsApi.setAccessLevel).toHaveBeenCalledWith(
         'f1',
-        'sub-1',
+        SUB,
         'none'
       )
     )
@@ -126,7 +151,7 @@ describe('SubscribersSection', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove' }))
 
     await waitFor(() =>
-      expect(feedsApi.removeMember).toHaveBeenCalledWith('f1', 'sub-1')
+      expect(feedsApi.removeMember).toHaveBeenCalledWith('f1', SUB)
     )
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -173,15 +198,12 @@ describe('settingsTabs', () => {
     expect(settingsTabs('access', false).active).toBe('access')
   })
 
-  it('keeps a link to Publish to while that is asked', () => {
+  it('draws no tabs while Publish to is asked, keeping a link to it', () => {
     expect(settingsTabs('publish', undefined)).toEqual({
-      tabs: ['general', 'publish', 'access'],
+      tabs: null,
       active: 'publish',
     })
-    expect(settingsTabs(undefined, undefined).tabs).toEqual([
-      'general',
-      'access',
-    ])
+    expect(settingsTabs(undefined, undefined).tabs).toBeNull()
   })
 })
 
@@ -228,6 +250,24 @@ describe('PrivacyRow', () => {
     )
     await waitFor(() => expect(onChanged).toHaveBeenCalledWith('public'))
     expect(feedsApi.setPrivacy).toHaveBeenCalledWith('f1', 'public')
+  })
+
+  // The switch moves when clicked, not once the server has answered, and
+  // goes back when the change is refused.
+  it('moves at once, and back when the change is refused', async () => {
+    let refuse: (error: Error) => void = () => {}
+    vi.mocked(feedsApi.setPrivacy).mockImplementation(
+      () => new Promise((_, reject) => (refuse = reject))
+    )
+    vi.spyOn(toast, 'error').mockImplementation(() => '')
+    show('private')
+    const toggle = screen.getByRole('switch', {
+      name: 'Allow anyone to search for feed',
+    })
+    fireEvent.click(toggle)
+    expect(toggle).toBeChecked()
+    await act(async () => refuse(new Error('Not feed owner')))
+    await waitFor(() => expect(toggle).not.toBeChecked())
   })
 
   it("shows the server's refusal and changes nothing", async () => {

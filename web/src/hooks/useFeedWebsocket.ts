@@ -44,8 +44,8 @@ export type FeedGoneReason = 'removed' | 'deleted'
 
 /**
  * Subscribe to one feed's WebSocket events. `feedKey` is the fingerprint, not
- * the entity id. With `onNewPost`, `post/create` events go to the caller (for a
- * "new posts" pill) instead of invalidating the posts list. `onGone` fires when
+ * the entity id. With `onNewPost`, `post/create` events go to the caller (for
+ * the count in the page header) instead of invalidating the posts list. `onGone` fires when
  * the owner removes this user from the feed or deletes it.
  */
 export function useFeedWebsocket(
@@ -57,6 +57,7 @@ export function useFeedWebsocket(
 ) {
   const queryClient = useQueryClient()
   const authReady = useAuthStore((state) => state.isInitialized)
+  const signedIn = useAuthStore((state) => state.isAuthenticated)
   const authToken = useAuthStore((state) => state.token)
 
   // Use ref for userId so it doesn't cause reconnections
@@ -73,6 +74,10 @@ export function useFeedWebsocket(
 
   useEffect(() => {
     if (!authReady) return
+    // Core refuses a socket with no signed-in user, and the manager retries a
+    // refused one for as long as the page is open, so an anonymous reader of
+    // a public feed gets none. Signing in on the page opens it.
+    if (!signedIn) return
     if (!feedKey) return
 
     // Create message handler that uses current userIdRef value
@@ -109,7 +114,7 @@ export function useFeedWebsocket(
       if (eventType === 'post/create') {
         useFeedsStore.getState().adjustUnread(data.feed, 1)
 
-        // If the page is queueing new posts behind a pill, hand the event off
+        // If the page counts new posts in its header, hand the event off
         // and skip the list invalidation so the visible list doesn't shift
         // under the reader. Edits/deletes/reactions/comments still flow through
         // (they mutate already-visible items, so live updates are expected).
@@ -169,5 +174,5 @@ export function useFeedWebsocket(
     const unsubscribe = entityWebsocketManager.subscribe(feedKey, handleMessage)
 
     return unsubscribe
-  }, [authReady, authToken, feedKey, queryClient]) // Note: userId NOT in deps - uses ref instead
+  }, [authReady, signedIn, authToken, feedKey, queryClient]) // Note: userId NOT in deps - uses ref instead
 }

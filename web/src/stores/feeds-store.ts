@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import type { Feed, FeedPost, FeedSummary, ViewFeedResponse } from '@/types'
+import type { Feed, FeedSummary, ViewFeedResponse } from '@/types'
 import { i18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { toast, getErrorMessage, type MapTiles } from '@mochi/web'
 import { create, type StoreApi } from 'zustand'
-import { mapFeedsToSummaries, mapPosts } from '@/api/adapters'
+import { mapFeedsToSummaries } from '@/api/adapters'
 import { feedsApi } from '@/api/feeds'
 
 type FeedsState = {
   feeds: FeedSummary[]
-  postsByFeed: Record<string, FeedPost[]>
   isLoading: boolean
+  /** Why the roster last failed to load; the sidebar offers a retry. */
   error: string | null
   defaultSort: string
   /** The server's map tile source, from the info response. */
@@ -38,17 +38,6 @@ type FeedsState = {
   setUnread: (feedId: string, count: number) => void
   setDefaultSort: (sort: string) => Promise<void>
   setFeedSort: (feedId: string, sort: string) => Promise<void>
-  // Cache for remote feeds (from search results)
-  remoteFeedsCache: Record<string, FeedSummary>
-  cacheRemoteFeed: (feed: FeedSummary) => void
-  getCachedFeed: (feedId: string) => FeedSummary | undefined
-}
-
-const groupPostsByFeed = (posts: FeedPost[]): Record<string, FeedPost[]> => {
-  return posts.reduce<Record<string, FeedPost[]>>((acc, post) => {
-    acc[post.feedId] = acc[post.feedId] ? [...acc[post.feedId], post] : [post]
-    return acc
-  }, {})
 }
 
 type SetState = StoreApi<FeedsState>['setState']
@@ -73,10 +62,6 @@ const adopt = (set: SetState, data: ViewFeedResponse['data']) => {
     return acc
   }, [])
 
-  // Map and group posts
-  const mappedPosts = mapPosts(data.posts)
-  const postsByFeed = groupPostsByFeed(mappedPosts)
-
   const defaultSort =
     data && typeof data === 'object' && 'settings' in data
       ? ((data as { settings?: { sort?: string } }).settings?.sort ?? '')
@@ -84,7 +69,6 @@ const adopt = (set: SetState, data: ViewFeedResponse['data']) => {
 
   set({
     feeds: dedupedFeeds,
-    postsByFeed,
     defaultSort,
     tiles: data.tiles ?? null,
     error: null,
@@ -102,8 +86,11 @@ const fetchRoster = (set: SetState): Promise<void> => {
       const response = await feedsApi.view()
       adopt(set, response.data ?? {})
       set({ isLoading: false })
-    } catch {
-      set({ error: i18n._(msg`Failed to load feeds`), isLoading: false })
+    } catch (error) {
+      set({
+        error: getErrorMessage(error, i18n._(msg`Failed to load feeds`)),
+        isLoading: false,
+      })
     }
   })().finally(() => {
     if (inflight === request) inflight = null
@@ -114,13 +101,11 @@ const fetchRoster = (set: SetState): Promise<void> => {
 
 export const useFeedsStore = create<FeedsState>()((set, get) => ({
   feeds: [],
-  postsByFeed: {},
   isLoading: false,
   error: null,
   defaultSort: '',
   tiles: null,
   loaded: false,
-  remoteFeedsCache: {},
 
   adjustUnread: (feedId: string, delta: number) => {
     set((state) => ({
@@ -140,16 +125,6 @@ export const useFeedsStore = create<FeedsState>()((set, get) => ({
           : f
       ),
     }))
-  },
-
-  cacheRemoteFeed: (feed: FeedSummary) => {
-    set((state) => ({
-      remoteFeedsCache: { ...state.remoteFeedsCache, [feed.id]: feed },
-    }))
-  },
-
-  getCachedFeed: (feedId: string) => {
-    return get().remoteFeedsCache[feedId]
   },
 
   refresh: async () => {

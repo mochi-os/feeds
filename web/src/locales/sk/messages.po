@@ -51,6 +51,7 @@ msgstr "(vy)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[nenastavené]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# osoba} few {# osoby} many {# osoby} other {# osôb}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# výsledok} few {# výsledky} many {# výsledkov} other {# výsledkov}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# výsledok} few {# výsledky} many {# výsledkov} othe
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# vybraté} few {# vybraté} many {# vybratých} other {# vybratých}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {pred # rokom dnes} few {pred # rokmi dnes} many {pred # roka dnes} other {pred # rokmi dnes}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,26 +115,37 @@ msgstr "{0, plural, one {+# vnorená} few {+# vnorené} many {+# vnorených} oth
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Zatiaľ pridaný # zdroj; ostatné budú nasledovať} few {Zatiaľ pridané # zdroje; ostatné budú nasledovať} many {Zatiaľ pridaného # zdroja; ostatné budú nasledovať} other {Zatiaľ pridaných # zdrojov; ostatné budú nasledovať}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {Pridaný # zdroj} few {Pridané # zdroje} many {Pridaného # zdroja} other {Pridaných # zdrojov}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} dní"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {Odstránená # kópia} few {Odstránené # kópie} many {Odstránenej # kópie} other {Odstránených # kópií}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} hod."
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Zatiaľ importovaný # príspevok; ostatné budú nasledovať} few {Zatiaľ importované # príspevky; ostatné budú nasledovať} many {Zatiaľ importovaného # príspevku; ostatné budú nasledovať} other {Zatiaľ importovaných # príspevkov; ostatné budú nasledovať}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} min"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {Importovaný # príspevok} few {Importované # príspevky} many {Importovaného # príspevku} other {Importovaných # príspevkov}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Kanál tam zverejnil # príspevok. Zostane tam, kým ho neodstránite.} few {Kanál tam zverejnil # príspevky. Zostanú tam, kým ich neodstránite.} many {Kanál tam zverejnil # príspevku. Zostanú tam, kým ich neodstránite.} other {Kanál tam zverejnil # príspevkov. Zostanú tam, kým ich neodstránite.}}"
 
 #. placeholder {0}: selectedFeed.name
-#: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "{0} settings"
 msgstr "{0} nastavenia"
@@ -159,12 +176,16 @@ msgstr "{count, plural, one {#min} other {#min}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#týž} other {#týž}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {Načítaný # nový príspevok} few {Načítané # nové príspevky} many {Načítaného # nového príspevku} other {Načítaných # nových príspevkov}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Zdroj pridaný (# príspevok importovaný)} few {Zdroj pridaný (# príspevky importované)} many {Zdroj pridaný (# príspevkov importovaných)} other {Zdroj pridaný (# príspevkov importovaných)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# deň} few {# dni} many {# dní} other {# dní}}"
 
@@ -173,21 +194,25 @@ msgstr "{d, plural, one {# deň} few {# dni} many {# dní} other {# dní}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, od {from} do {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Názov {entityLabel}"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "od {from} do {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# hodina} few {# hodiny} many {# hodín} other {# hodín}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minúta} few {# minúty} many {# minút} other {# minút}}"
 
@@ -199,7 +224,11 @@ msgstr "{opponentName} ponúkol remízu"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Zobraziť # ďalší komentár k tomuto príspevku} few {Zobraziť # ďalšie komentáre k tomuto príspevku} many {Zobraziť # ďalšieho komentára k tomuto príspevku} other {Zobraziť # ďalších komentárov k tomuto príspevku}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Zobraziť ďalší # komentár} few {Zobraziť ďalšie # komentáre} many {Zobraziť ďalšieho # komentára} other {Zobraziť ďalších # komentárov}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# sekunda} few {# sekundy} many {# sekúnd} other {# sekúnd}}"
 
@@ -367,7 +396,7 @@ msgid "Add field"
 msgstr "Pridať pole"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Pridať súbory"
 
@@ -424,13 +453,6 @@ msgstr "Pridať k existujúcim notifikáciám"
 msgid "Add view"
 msgstr "Pridať zobrazenie"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Zatiaľ pridané zdroje: {0}; ostatné budú nasledovať"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "Súhlasím"
@@ -475,7 +497,6 @@ msgstr "Všetky komentáre"
 msgid "All day"
 msgstr "Celý deň"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "Všetky kanály"
@@ -488,10 +509,6 @@ msgstr "Všetko označené ako prečítané"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "Povoliť"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Povoliť komukoľvek vyhľadávať {entityLabel}"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -507,13 +524,18 @@ msgstr "Povoliť triedenie podľa"
 msgid "Also delete posts imported from this source"
 msgstr "Odstrániť aj príspevky importované z tohto zdroja"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Publikovať aj do"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "Ohromené"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Jantárová"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -589,7 +611,7 @@ msgstr "Vzostupne"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "v {0}"
 
@@ -683,6 +705,11 @@ msgstr "Banner aktualizovaný"
 msgid "Binary file not shown"
 msgstr "Binárny súbor sa nezobrazuje"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Čierna"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -698,7 +725,6 @@ msgid "Block {author}?"
 msgstr "Zablokovať {author}?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Zablokovať {name}"
 
@@ -706,10 +732,15 @@ msgstr "Zablokovať {name}"
 msgid "Block {name}?"
 msgstr "Zablokovať {name}?"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Zablokovať člena"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
 msgstr "Zablokované"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -720,9 +751,15 @@ msgstr "Blokované používateľom"
 msgid "Blocked navigation to untrusted link"
 msgstr "Zablokovaná navigácia na nedôveryhodný odkaz"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Bloky"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Modrá"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -792,7 +829,7 @@ msgstr "Kamera nie je k dispozícii"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -840,18 +877,22 @@ msgstr "Zmenené"
 msgid "Changed {field}"
 msgstr "Zmenené {field}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Trieda zmenená"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Changed occurrence"
 msgstr "Zmenený výskyt"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Prihlásiť"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Prihlásenie"
 
@@ -884,9 +925,15 @@ msgstr "Vyberte účet"
 msgid "Choose language"
 msgstr "Vyberte jazyk"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Trieda"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -895,7 +942,6 @@ msgstr "Vyberte jazyk"
 msgid "Clear"
 msgstr "Vymazať"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -925,13 +971,9 @@ msgstr "Zavrieť"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Zavrieť navigáciu"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Zavrieť panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1069,10 +1111,6 @@ msgstr "Obsah nezmenený"
 msgid "Content warning"
 msgstr "Upozornenie na obsah"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Kontextové informácie a podrobnosti."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1100,6 +1138,7 @@ msgid "Copied"
 msgstr "Skopírované"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Skopírované do schránky"
@@ -1114,6 +1153,10 @@ msgstr "Skopírované do schránky"
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copy"
 msgstr "Kopírovať"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopírovať odkaz"
 
 #: src/features/feeds/components/filters-section.tsx
 msgid "Could not add the filter"
@@ -1192,15 +1235,13 @@ msgstr "S týmto účtom sa nepodarilo overiť. Skúste to znova."
 msgid "Create"
 msgstr "Vytvoriť"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Vytvoriť {entityLabel}"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "Vytvoriť nový kanál"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "Vytvoriť kanál"
@@ -1236,14 +1277,15 @@ msgstr "Dôveryhodnosť"
 msgid "Credibility prompt"
 msgstr "Výzva pre dôveryhodnosť"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Aktuálna poloha"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Vlastné"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Azúrová"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1369,11 +1411,6 @@ msgstr "Odstráňte svoj účet na starom serveri"
 msgid "Deleted"
 msgstr "Odstránené"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Odstránené kópie: {0}"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "Odstránené {field}"
@@ -1389,10 +1426,6 @@ msgstr "Zostupne"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Popis"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Panel podrobností"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1470,6 +1503,11 @@ msgstr "Stiahnuť"
 msgid "Download failed"
 msgstr "Sťahovanie zlyhalo"
 
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplikované"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Duplikáty"
@@ -1591,18 +1629,17 @@ msgid "Failed to add account"
 msgstr "Nepodarilo sa pridať účet"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Nepodarilo sa pridať komentár. Skúste to znova."
+#: src/hooks/use-comment-actions.ts
+msgid "Failed to add comment"
+msgstr "Nepodarilo sa pridať komentár"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "Nepodarilo sa pridať zdroj spomienok"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Nepodarilo sa pridať odpoveď. Skúste to znova."
+msgid "Failed to add reply"
+msgstr "Nepodarilo sa pridať odpoveď"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1633,6 +1670,7 @@ msgid "Failed to clear saved posts"
 msgstr "Uložené príspevky sa nepodarilo vymazať"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1642,12 +1680,17 @@ msgstr "Nepodarilo sa skopírovať"
 msgid "Failed to create feed"
 msgstr "Nepodarilo sa vytvoriť kanál"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Nepodarilo sa vytvoriť položku"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Nepodarilo sa vytvoriť odkaz"
 
-#: src/components/layout/feeds-layout.tsx
+#: src/hooks/use-create-post.ts
 msgid "Failed to create post"
 msgstr "Nepodarilo sa vytvoriť príspevok"
 
@@ -1722,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Nepodarilo sa načítať zdroje kanála"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Nepodarilo sa načítať kanály"
@@ -1837,10 +1881,6 @@ msgstr "Príspevok sa nepodarilo uložiť"
 msgid "Failed to save prompt"
 msgstr "Nepodarilo sa uložiť výzvu"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Nepodarilo sa uložiť reakciu. Skúste to znova."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1897,9 +1937,8 @@ msgstr "Nepodarilo sa aktualizovať komentár"
 msgid "Failed to update credibility"
 msgstr "Nepodarilo sa aktualizovať dôveryhodnosť"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Nepodarilo sa aktualizovať reakciu"
 
@@ -1915,14 +1954,8 @@ msgstr "Sledovanie sa nepodarilo aktualizovať"
 msgid "Failed to upload attachment"
 msgstr "Nepodarilo sa nahrať prílohu"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "kanál"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1943,10 +1976,6 @@ msgstr "Kanál zmazaný"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Feed entity ID or fingerprint"
 msgstr "ID entity kanála alebo odtlačok"
-
-#: src/components/options-menu.tsx
-msgid "Feed link"
-msgstr "Odkaz na kanál"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Feed name is required"
@@ -1978,19 +2007,15 @@ msgstr "Kanál nedostupný"
 msgid "Feeds"
 msgstr "Kanály"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "Načítané {count, plural, one {# nový príspevok} few {# nové príspevky} many {# nových príspevkov} other {# nových príspevkov}}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Súbory"
 
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/tag-filter.tsx
 msgid "Filtered by tag:"
 msgstr "Filtrované podľa značky:"
 
@@ -2094,6 +2119,11 @@ msgstr "Z motívu"
 msgid "Go back"
 msgstr "Späť"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Zelená"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Skupina"
@@ -2112,6 +2142,10 @@ msgstr "Skupina: {0}"
 msgid "Hashtag"
 msgstr "Hashtag"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Hexadecimálny kód"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "Skryť príspevok"
@@ -2128,7 +2162,6 @@ msgstr "História"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "Domov"
 
@@ -2137,6 +2170,8 @@ msgid "Hot"
 msgstr "Populárne"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2169,21 +2204,11 @@ msgstr "Importovať sledované účty zo súboru"
 msgid "Import posts"
 msgstr "Importovať príspevky"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "Importované: {0}"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Zatiaľ importované: {0}; ostatné budú nasledovať"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "Importuje sa {0} sledovaných účtov; zatiaľ pridané: {1}"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "Import {0, plural, one {# sledovaného účtu} few {# sledovaných účtov} many {# sledovaného účtu} other {# sledovaných účtov}}; {1, plural, one {zatiaľ pridaný #} few {zatiaľ pridané #} many {zatiaľ pridaného #} other {zatiaľ pridaných #}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2278,6 +2303,10 @@ msgstr "Zanechajte komentár"
 msgid "Leave empty to disable."
 msgstr "Pre vypnutie ponechajte prázdne."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Iba písmená, číslice, spojovníky a podčiarkovníky"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Iba písmená, číslice, medzery, spojovníky a lomky"
@@ -2290,10 +2319,9 @@ msgstr "Svetlý"
 msgid "Like"
 msgstr "Páči sa mi"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Odkaz"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Odkazy"
@@ -2365,7 +2393,7 @@ msgstr "Označiť všetko ako prečítané"
 msgid "Mark all read"
 msgstr "Označiť všetko ako prečítané"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown podporovaný"
 
@@ -2394,6 +2422,7 @@ msgstr "Spomienky"
 msgid "Memories source added"
 msgstr "Zdroj spomienok pridaný"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menu"
@@ -2435,18 +2464,24 @@ msgstr "Pondelok"
 msgid "Month"
 msgstr "Mesiac"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Ďalšie akcie"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "Ďalšie možnosti"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Presunúť do"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
 msgstr "Presunuté"
-
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "Presunuté {field}"
 
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
@@ -2477,6 +2512,7 @@ msgstr "Stlmený"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2542,6 +2578,10 @@ msgstr "Nasledujúci mesiac"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Nasledujúci rok"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Nie"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2623,10 +2663,6 @@ msgstr "Zatiaľ žiadne príspevky"
 msgid "No results found"
 msgstr "Nenašli sa žiadne výsledky"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Nenašli sa žiadne výsledky."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "Žiadne zdroje"
@@ -2655,6 +2691,7 @@ msgstr "Žiadne zobrazenia"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2693,6 +2730,10 @@ msgstr "Nesledujete"
 msgid "Not found"
 msgstr "Nenájdené"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Neodoslané"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Nenastavené"
@@ -2724,16 +2765,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Číslo"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Zapnuté"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "V tento deň, pred {0} {1, plural, one {rokom} few {rokmi} many {rokmi} other {rokmi}} · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "K tomuto obrázku"
@@ -2750,7 +2781,6 @@ msgstr "Otvoriť akcie"
 msgid "Open menu"
 msgstr "Otvoriť menu"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Otvoriť navigáciu"
@@ -2791,6 +2821,11 @@ msgstr "Názov možnosti"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Možnosti"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Oranžová"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2841,7 +2876,7 @@ msgid "Person or community"
 msgstr "Osoba alebo komunita"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Fotografie a videá"
 
@@ -2852,6 +2887,11 @@ msgstr "Fráza na skrytie"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "Pripnúť príspevok"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Ružová"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2872,7 +2912,7 @@ msgstr "Skúste to znova."
 msgid "Please wait a moment and try again."
 msgstr "Chvíľu počkajte a skúste to znova."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Anketa"
@@ -2882,15 +2922,16 @@ msgstr "Anketa"
 msgid "Polling every {0}"
 msgstr "Dotazovanie každých {0}"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Zverejniť"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Obsah príspevku"
 
-#: src/components/layout/feeds-layout.tsx
+#: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Príspevok vytvorený"
 
@@ -2906,6 +2947,10 @@ msgstr "Príspevok sa nenašiel"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Post pinned"
 msgstr "Príspevok pripnutý"
+
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Zverejniť v kanáli"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Post unpinned"
@@ -2955,6 +3000,10 @@ msgid "Processing…"
 msgstr "Spracováva sa…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Prompt obnovený na predvolený"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Prompt uložený"
 
@@ -2983,6 +3032,10 @@ msgstr "Publikovať do {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Publikované ako kanál Bluesky"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Publikuje sa do iných sietí"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3034,6 +3087,11 @@ msgstr "Nahrávanie zlyhalo. Skúste to znova."
 msgid "Recording produced no audio"
 msgstr "Nahrávka neobsahuje žiadny zvuk"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Červená"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Presmerovávam na prihlásenie."
@@ -3047,6 +3105,7 @@ msgstr "Znížiť záujem"
 msgid "Refresh source"
 msgstr "Obnoviť zdroj"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Súvisí"
@@ -3074,6 +3133,7 @@ msgstr "Pripomienka"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3088,14 +3148,7 @@ msgstr "Odstrániť"
 msgid "Remove {0}"
 msgstr "Odstrániť {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Odstrániť filter {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3122,8 +3175,8 @@ msgstr "Odstrániť prístup?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Odstrániť check-in"
 
@@ -3146,6 +3199,10 @@ msgstr "Odstrániť položku"
 msgid "Remove link"
 msgstr "Odstrániť odkaz"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Odstrániť člena"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3165,8 +3222,8 @@ msgstr "Odstrániť zdroj?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Odstrániť cestovnú trasu"
 
@@ -3202,6 +3259,7 @@ msgstr "Opakuje sa"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3213,7 +3271,7 @@ msgid "Reply from another network"
 msgstr "Odpovedať z inej siete"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3256,9 +3314,18 @@ msgstr "Vzdať"
 msgid "Resign game?"
 msgstr "Vzdať hru?"
 
+#: ../../../lib/web/src/components/ui/sidebar.tsx
+msgid "Resize sidebar"
+msgstr "Zmeniť veľkosť bočného panela"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Skúsiť znova"
+
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Skúsiť znova načítať kanály"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -3290,13 +3357,10 @@ msgid "RSS access revoked"
 msgstr "Prístup RSS odvolaný"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS kanál"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL RSS skopírovaná do schránky"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3350,18 +3414,20 @@ msgstr "Prompt na hodnotenie"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Hľadať"
 
 #: src/routes/_authenticated/find.tsx
 msgid "Search by name, ID, fingerprint, or URL"
 msgstr "Hľadať podľa názvu, ID, odtlačku alebo URL"
+
+#: src/routes/_authenticated/find.tsx
+msgid "Search by name, ID, fingerprint, URL, or {example}"
+msgstr "Hľadať podľa názvu, ID, odtlačku, URL alebo adresy {example}"
 
 #: ../../../lib/web/src/components/ui/command.tsx
 msgid "Search for a command to run..."
@@ -3423,7 +3489,7 @@ msgid "Select group"
 msgstr "Vybrať skupinu"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Vybrať polohu"
 
@@ -3451,6 +3517,10 @@ msgstr "Odoslať znova"
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Send email"
 msgstr "Odoslať e-mail"
+
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Odoslať v chate"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
@@ -3488,11 +3558,13 @@ msgstr "Platnosť relácie vypršala. Prihláste sa znova."
 msgid "Set origin and destination"
 msgstr "Nastaviť pôvod a cieľ"
 
+#: src/features/feeds/components/publishing-section.tsx
+msgid "Set up"
+msgstr "Nastaviť"
+
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
-#: src/routes/_authenticated/$feedId_.settings.tsx
-#: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3506,6 +3578,8 @@ msgstr "Viacero možností"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "Share"
 msgstr "Zdieľať"
 
@@ -3558,6 +3632,11 @@ msgstr "Odhlasuje sa..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Iba jeden riadok textu"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Bridlicová"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3637,24 +3716,11 @@ msgstr "Odoslať odpoveď"
 msgid "Subscribe"
 msgstr "Prihlásiť na odber"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Prihláste sa na odber pre aktualizácie"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Prihláste sa na odber, aby ste dostávali aktualizácie z tohto kanála"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Prihlásený na odber"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Odoberaný kanál"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3728,6 +3794,11 @@ msgstr "Zrušiť zdieľanie"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "Klepnutím na záložku pri ľubovoľnom príspevku ho sem uložíte na neskôr."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Modrozelená"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3766,11 +3837,6 @@ msgstr "Kamera sa už používa"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Žiadosť o kameru zostala bez odpovede"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Kanál tam zverejnil príspevky: {0}. Zostanú tam, kým ich neodstránite."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3871,13 +3937,6 @@ msgstr "Kam"
 msgid "Toggle section"
 msgstr "Prepnúť sekciu"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Prepnúť bočný panel"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Prepnúť možnosti zobrazenia"
@@ -3886,7 +3945,7 @@ msgstr "Prepnúť možnosti zobrazenia"
 msgid "Toggle watched filter"
 msgstr "Prepnúť filter sledovaných"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "Príliš veľké"
 
@@ -3895,8 +3954,13 @@ msgid "Too many requests"
 msgstr "Príliš veľa požiadaviek"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Najlepšie"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Najvyššia úroveň"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Translate to English, and show as bullet points."
@@ -3904,7 +3968,7 @@ msgstr "Preložiť do angličtiny a zobraziť ako odrážky."
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Cestujem"
 
@@ -3925,10 +3989,6 @@ msgstr "Utorok"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Typ"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Napíšte príkaz alebo hľadajte"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3952,8 +4012,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Nemožno presmerovať na prihlásenie. Skúste to znova."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Nemožno synchronizovať so službou kanálov. Zobrazujú sa údaje z medzipamäte."
+msgid "Unable to sync with the feeds service"
+msgstr "Nemožno synchronizovať so službou kanálov"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -3978,8 +4038,14 @@ msgid "United States"
 msgstr "Spojené štáty"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4089,10 +4155,6 @@ msgstr "Miniatúra videa"
 msgid "Video viewer: {0}"
 msgstr "Prehliadač videí: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Zobraziť ďalších {remaining} komentárov"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4118,6 +4180,11 @@ msgstr "Iba zobrazenie"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "Zobraziť obrázok, ktorého sa tento komentár týka"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Fialová"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4147,7 +4214,6 @@ msgid "Watch"
 msgstr "Sledovať"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Sledované"
 
@@ -4164,12 +4230,19 @@ msgstr "Overovací kód sme odoslali na <0>{0}</0>. Zadajte kód nižšie na ove
 msgid "Wednesday"
 msgstr "Streda"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Biela"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Rok"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Áno"
+
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"
@@ -4180,6 +4253,7 @@ msgid "You do not have access to this section."
 msgstr "Nemáte prístup k tejto sekcii."
 
 #: src/features/feeds/pages/feeds-list-page.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "You have no feeds yet."
 msgstr "Zatiaľ nemáte žiadne kanály."
 

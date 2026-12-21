@@ -18,6 +18,7 @@ vi.mock('@mochi/web', async (importOriginal) => ({
   toast: { warning },
 }))
 
+import { STALL } from '@mochi/web'
 import { feedsApi } from './feeds'
 
 // The order fields of the one post edit sent, as the server reads them.
@@ -51,6 +52,51 @@ describe('feedsApi.downloadBackup', () => {
       responseType: 'blob',
     })
     expect(save).toHaveBeenCalledWith(blob, 'posts-2026-11.jsonl')
+  })
+})
+
+// The people picked in a composer go with a post or a comment as a JSON list
+// of ids, an empty one too (it names no one); none goes when none was given.
+describe('feedsApi mentions', () => {
+  beforeEach(() => {
+    post.mockReset()
+    post.mockResolvedValue({ data: { id: 'x' } })
+  })
+
+  it('sends a comment its mentions', async () => {
+    await feedsApi.createComment({
+      feed: 'f',
+      post: 'p',
+      body: 'b',
+      mentions: ['ann', 'bob'],
+    })
+    expect((post.mock.calls[0][1] as FormData).get('mentions')).toBe(
+      '["ann","bob"]'
+    )
+  })
+
+  it('sends an empty list, and nothing when none was given', async () => {
+    await feedsApi.createComment({
+      feed: 'f',
+      post: 'p',
+      body: 'b',
+      mentions: [],
+    })
+    await feedsApi.createComment({ feed: 'f', post: 'p', body: 'b' })
+    expect((post.mock.calls[0][1] as FormData).get('mentions')).toBe('[]')
+    expect((post.mock.calls[1][1] as FormData).has('mentions')).toBe(false)
+  })
+
+  it('sends a post its mentions', async () => {
+    await feedsApi.createPost({ feed: 'f', body: 'b', mentions: ['ann'] })
+    expect((post.mock.calls[0][1] as FormData).get('mentions')).toBe('["ann"]')
+  })
+
+  it("sends a comment's edit the people it picked, and nothing when none", async () => {
+    await feedsApi.editComment('f', 'p', 'c', 'b', ['ann'])
+    await feedsApi.editComment('f', 'p', 'c', 'b')
+    expect(post.mock.calls[0][1]).toMatchObject({ mentions: '["ann"]' })
+    expect(post.mock.calls[1][1]).not.toHaveProperty('mentions')
   })
 })
 
@@ -93,6 +139,77 @@ describe('feedsApi.addSource', () => {
 // Imports work within the server's budget and book the rest, so the client
 // sets no limit of its own: a limit shorter than the budget reported a failure
 // for an import that went on to finish.
+// A post or comment holds its dialog or composer until it settles, so a
+// connection lost without word must not keep it waiting: each gives up once
+// nothing has been heard of it for STALL.
+describe('uploads give up on a connection gone silent', () => {
+  beforeEach(() => {
+    post.mockReset()
+    post.mockResolvedValue({ data: { id: 'x', success: true } })
+  })
+
+  it('createPost', async () => {
+    await feedsApi.createPost({ feed: 'f', body: 'b' })
+    expect(post.mock.calls[0][2]).toMatchObject({ idle: STALL })
+  })
+
+  it('editPost', async () => {
+    await feedsApi.editPost({ feed: 'f', post: 'p', body: 'b' })
+    expect(post.mock.calls[0][2]).toMatchObject({ idle: STALL })
+  })
+
+  it('createComment', async () => {
+    await feedsApi.createComment({ feed: 'f', post: 'p', body: 'b' })
+    expect(post.mock.calls[0][2]).toMatchObject({ idle: STALL })
+  })
+})
+
+// A create carrying the id its sender minted is safe to send again (the
+// server answers a repeat with what the first made), so the wait for its
+// answer is bounded too; one without an id is not, and is not bounded.
+describe('creates sent under an id', () => {
+  beforeEach(() => {
+    post.mockReset()
+    post.mockResolvedValue({ data: { id: 'x' } })
+  })
+
+  it('sends the post its id, and bounds the wait for the answer', async () => {
+    await feedsApi.createPost({ feed: 'f', body: 'b', id: 'a'.repeat(32) })
+    expect((post.mock.calls[0][1] as FormData).get('id')).toBe('a'.repeat(32))
+    expect(post.mock.calls[0][2]).toMatchObject({ answer: STALL })
+  })
+
+  it('bounds the answer of a comment sent under its id', async () => {
+    await feedsApi.createComment({
+      feed: 'f',
+      post: 'p',
+      body: 'b',
+      id: 'c'.repeat(32),
+    })
+    expect(post.mock.calls[0][2]).toMatchObject({ answer: STALL })
+  })
+
+  // An edit is the same however often it is sent: one adding no files is
+  // bounded as a create under its id is; one adding files is not.
+  it('bounds the answer of an edit that adds no files, not one that does', async () => {
+    await feedsApi.editPost({ feed: 'f', post: 'p', body: 'b' })
+    expect(post.mock.calls[0][2]).toMatchObject({ answer: STALL })
+    await feedsApi.editPost({
+      feed: 'f',
+      post: 'p',
+      body: 'b',
+      files: [new File(['a'], 'a.txt')],
+    })
+    expect(post.mock.calls[1][2].answer).toBeUndefined()
+  })
+
+  it('leaves a create without an id unbounded', async () => {
+    await feedsApi.createPost({ feed: 'f', body: 'b' })
+    expect((post.mock.calls[0][1] as FormData).has('id')).toBe(false)
+    expect(post.mock.calls[0][2].answer).toBeUndefined()
+  })
+})
+
 describe('imports wait for the server', () => {
   beforeEach(() => {
     post.mockReset()
@@ -188,18 +305,13 @@ describe('answers from inside the envelope', () => {
   })
 })
 
-// A copy on another network that went without a file says so once the post
-// is made or edited, a line each as the server words it.
+// A copy on another network that went without a file says so once an edit
+// is made, a line each as the server words it. A new post's copies are made
+// after it is answered, and its card says what they went without.
 describe('feedsApi unsent', () => {
   beforeEach(() => {
     post.mockReset()
     warning.mockReset()
-  })
-
-  it('warns of each file a new post went without', async () => {
-    post.mockResolvedValue({ data: { id: 'p', unsent: ['First', 'Second'] } })
-    await feedsApi.createPost({ feed: 'f', body: 'b' })
-    expect(warning.mock.calls).toEqual([['First'], ['Second']])
   })
 
   it('warns of each file an edit went without', async () => {
@@ -208,10 +320,16 @@ describe('feedsApi unsent', () => {
     expect(warning.mock.calls).toEqual([['Third']])
   })
 
-  it('says nothing where every copy went whole', async () => {
-    post.mockResolvedValue({ data: { id: 'p', unsent: [] } })
-    await feedsApi.createPost({ feed: 'f', body: 'b' })
-    post.mockResolvedValue({ data: { id: 'p' } })
+  it('says nothing where every copy of an edit went whole', async () => {
+    post.mockResolvedValue({ data: { success: true, unsent: [] } })
+    await feedsApi.editPost({ feed: 'f', post: 'p', body: 'b' })
+    post.mockResolvedValue({ data: { success: true } })
+    await feedsApi.editPost({ feed: 'f', post: 'p', body: 'b' })
+    expect(warning).not.toHaveBeenCalled()
+  })
+
+  it('says nothing of a new post, whose copies are made after its answer', async () => {
+    post.mockResolvedValue({ data: { id: 'p', unsent: ['First'] } })
     await feedsApi.createPost({ feed: 'f', body: 'b' })
     expect(warning).not.toHaveBeenCalled()
   })

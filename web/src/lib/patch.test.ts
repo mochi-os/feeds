@@ -25,7 +25,6 @@ function post(id: string, extra: Partial<FeedPost> = {}): FeedPost {
     id,
     feedId: 'f1',
     author: 'Feed',
-    role: 'Feed',
     created: 0,
     body: id,
     reactions: {} as FeedPost['reactions'],
@@ -88,9 +87,9 @@ describe('a frame about one post', () => {
       post('a'),
       post('b', { score: 7, read: 123, permissions, feedName: 'Listed' })
     )
-    // Fetched by itself: no score, no per-post permissions, and the read mark
-    // made here has not reached the server.
-    answer(post('b', { body: 'edited', read: 0, feedName: 'Fetched' }))
+    // Fetched by itself: no score, no per-post permissions, no feed name, and
+    // the read mark made here has not reached the server.
+    answer(post('b', { body: 'edited', read: 0 }))
 
     applyFrame(client, { type: 'comment/create', feed: 'f1', post: 'b' })
     await vi.advanceTimersByTimeAsync(250)
@@ -101,6 +100,50 @@ describe('a frame about one post', () => {
     expect(patched.read).toBe(123)
     expect(patched.permissions).toBe(permissions)
     expect(patched.feedName).toBe('Listed')
+  })
+
+  it("carries the post's features, pin, vote and copies from the fetch", async () => {
+    const client = holding(post('a'), post('b'))
+    const copies = [
+      { address: '@me@x.example', network: 'fediverse', remote: 'r', url: 'u' },
+    ]
+    answer(
+      post('b', {
+        warning: 'Spoilers',
+        sensitive: true,
+        visibility: 'followers',
+        language: 'de',
+        pinned: 9,
+        voted: [1],
+        copies,
+        boosts: 2,
+      })
+    )
+
+    applyFrame(client, { type: 'post/edit', feed: 'f1', post: 'b' })
+    await vi.advanceTimersByTimeAsync(250)
+
+    // THE POINT: an edit that puts a warning on a post shows in every list
+    // that holds it, without a reload.
+    const patched = listed(client)[1]
+    expect(patched.warning).toBe('Spoilers')
+    expect(patched.sensitive).toBe(true)
+    expect(patched.visibility).toBe('followers')
+    expect(patched.language).toBe('de')
+    expect(patched.pinned).toBe(9)
+    expect(patched.voted).toEqual([1])
+    expect(patched.copies).toEqual(copies)
+    expect(patched.boosts).toBe(2)
+  })
+
+  it('takes a warning off when the edit took it off', async () => {
+    const client = holding(post('a'), post('b', { warning: 'Old' }))
+    answer(post('b'))
+
+    applyFrame(client, { type: 'post/edit', feed: 'f1', post: 'b' })
+    await vi.advanceTimersByTimeAsync(250)
+
+    expect(listed(client)[1].warning).toBeUndefined()
   })
 
   it('makes one fetch for a burst about the same post', async () => {

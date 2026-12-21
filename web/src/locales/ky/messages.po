@@ -51,6 +51,7 @@ msgstr "(сиз)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[орнотулган эмес]"
@@ -91,7 +92,7 @@ msgstr "{0, plural, one {# адам} other {# адам}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# натыйжа} other {# натыйжа}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -99,6 +100,11 @@ msgstr "{0, plural, one {# натыйжа} other {# натыйжа}}"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# тандалган} other {# тандалган}}"
+
+#. placeholder {0}: memory.years_ago
+#: src/features/feeds/components/post-headline.tsx
+msgid "{0, plural, one {# year ago today} other {# years ago today}}"
+msgstr "{0, plural, one {бүгүн # жыл мурун} other {бүгүн # жыл мурун}}"
 
 #. placeholder {0}: countDeepChildren(object.id)
 #: ../../../lib/web/src/components/entity/entity-board-card.tsx
@@ -109,26 +115,37 @@ msgstr "{0, plural, one {+# ичине салынган} other {+# ичине с
 #. placeholder {0}: result.added
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{0, plural, one {Added # source so far; the rest follow} other {Added # sources so far; the rest follow}}"
+msgstr "{0, plural, one {Азырынча # булак кошулду; калганы кийин} other {Азырынча # булак кошулду; калганы кийин}}"
+
+#. placeholder {0}: answer.imported
+#. placeholder {0}: result.added
+#: src/features/feeds/components/publishing-section.tsx
+#: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{0, plural, one {Added # source} other {Added # sources}}"
 msgstr "{0, plural, one {# булак кошулду} other {# булак кошулду}}"
 
-#. placeholder {0}: seconds / 86400
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} days"
-msgstr "{0} күн"
+#. placeholder {0}: answer.deleted
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Deleted # copy} other {Deleted # copies}}"
+msgstr "{0, plural, one {# көчүрмө жок кылынды} other {# көчүрмө жок кылынды}}"
 
-#. placeholder {0}: seconds / 3600
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} hours"
-msgstr "{0} саат"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post so far; the rest follow} other {Imported # posts so far; the rest follow}}"
+msgstr "{0, plural, one {Азырынча # жазуу импорттолду; калганы кийин} other {Азырынча # жазуу импорттолду; калганы кийин}}"
 
-#. placeholder {0}: seconds / 60
-#: src/features/feeds/components/post-features.tsx
-msgid "{0} minutes"
-msgstr "{0} мүнөт"
+#. placeholder {0}: answer.imported
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {Imported # post} other {Imported # posts}}"
+msgstr "{0, plural, one {# жазуу импорттолду} other {# жазуу импорттолду}}"
+
+#. placeholder {0}: kept.count
+#: src/features/feeds/components/publishing-section.tsx
+msgid "{0, plural, one {The feed published # post there. It stays unless you delete it.} other {The feed published # posts there. They stay unless you delete them.}}"
+msgstr "{0, plural, one {Тасма ал жерге # жазуу жарыялады. Аны жок кылмайынча, ал сакталып калат.} other {Тасма ал жерге # жазуу жарыялады. Аларды жок кылмайынча, алар сакталып калат.}}"
 
 #. placeholder {0}: selectedFeed.name
-#: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "{0} settings"
 msgstr "{0} жөндөөлөрү"
@@ -159,12 +176,16 @@ msgstr "{count, plural, one {#мүн} other {#мүн}}"
 msgid "{count, plural, one {#w} other {#w}}"
 msgstr "{count, plural, one {#жума} other {#жума}}"
 
+#: src/routes/_authenticated/$feedId_.sources.tsx
+msgid "{count, plural, one {Fetched # new post} other {Fetched # new posts}}"
+msgstr "{count, plural, one {# жаңы жазуу алынды} other {# жаңы жазуу алынды}}"
+
 #: src/features/feeds/components/lookup-result.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "{count, plural, one {Source added (# post imported)} other {Source added (# posts imported)}}"
 msgstr "{count, plural, one {Булак кошулду (# пост импорттолду)} other {Булак кошулду (# пост импорттолду)}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# күн} other {# күн}}"
 
@@ -173,21 +194,25 @@ msgstr "{d, plural, one {# күн} other {# күн}}"
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} - {to}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} аты"
-
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{from} to {to}"
 msgstr "{from} - {to}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/utils.ts
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# саат} other {# саат}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
+#: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# мүнөт} other {# мүнөт}}"
 
@@ -199,7 +224,11 @@ msgstr "{opponentName} теңме-тең сунуш кылды"
 msgid "{others, plural, one {Show # other comment on this post} other {Show # other comments on this post}}"
 msgstr "{others, plural, one {Бул жазуудагы дагы # пикирди көрсөтүү} other {Бул жазуудагы дагы # пикирди көрсөтүү}}"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
+#: src/features/feeds/components/feed-posts.tsx
+msgid "{remaining, plural, one {View # more comment} other {View # more comments}}"
+msgstr "{remaining, plural, one {Дагы # комментарийди көрүү} other {Дагы # комментарийди көрүү}}"
+
+#: src/features/feeds/utils.ts
 msgid "{seconds, plural, one {# second} other {# seconds}}"
 msgstr "{seconds, plural, one {# секунд} other {# секунд}}"
 
@@ -367,7 +396,7 @@ msgid "Add field"
 msgstr "Талаа кошуу"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Add files"
 msgstr "Файлдарды кошуу"
 
@@ -424,13 +453,6 @@ msgstr "Учурдагы эскертүүлөргө кошуу"
 msgid "Add view"
 msgstr "Көрүнүш кошуу"
 
-#. placeholder {0}: answer.imported
-#. placeholder {0}: result.added
-#: src/features/feeds/components/publishing-section.tsx
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Added {0} sources so far; the rest follow"
-msgstr "Азырынча {0} булак кошулду; калганы кийин кошулат"
-
 #: src/features/feeds/constants.ts
 msgid "Agree"
 msgstr "Макул"
@@ -475,7 +497,6 @@ msgstr "Бардык комментарийлер"
 msgid "All day"
 msgstr "Күн бою"
 
-#: src/components/layout/data/sidebar-data.ts
 #: src/components/layout/feeds-layout.tsx
 msgid "All feeds"
 msgstr "Бардык түрмөктөр"
@@ -488,10 +509,6 @@ msgstr "Баары окулган деп белгиленди"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Allow"
 msgstr "Уруксат берүү"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Бардыгы {entityLabel} издей алсын"
 
 #: src/features/feeds/components/create-feed-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -507,13 +524,18 @@ msgstr "Иргөөгө уруксат"
 msgid "Also delete posts imported from this source"
 msgstr "Бул булактан импортталган посттор да жок кылынсын"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Also post to"
 msgstr "Ошондой эле жарыялоо"
 
 #: src/features/feeds/constants.ts
 msgid "Amazed"
 msgstr "Таң калган"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Янтарь"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -589,7 +611,7 @@ msgstr "Өсүү тартибинде"
 #. placeholder {0}: editingPost.data.checkin.name
 #. placeholder {0}: form.data.checkin.name
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "at {0}"
 msgstr "{0}"
 
@@ -683,6 +705,11 @@ msgstr "Баннер жаңыланды"
 msgid "Binary file not shown"
 msgstr "Экилик файл көрсөтүлбөйт"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Кара"
+
 #: src/features/feeds/components/comment-thread.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Block"
@@ -698,7 +725,6 @@ msgid "Block {author}?"
 msgstr "{author} бөгөттөлсүнбү?"
 
 #: ../../../lib/web/src/components/member-list.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name} бөгөттөө"
 
@@ -706,10 +732,15 @@ msgstr "{name} бөгөттөө"
 msgid "Block {name}?"
 msgstr "{name} бөгөттөлсүнбү?"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Мүчөнү бөгөттөө"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Blocked"
 msgstr "Бөгөттөлгөн"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -720,9 +751,15 @@ msgstr "Тарабынан бөгөттөлгөн"
 msgid "Blocked navigation to untrusted link"
 msgstr "Ишенимсиз шилтемеге өтүү бөгөттөлдү"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Блоктор"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Көк"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -792,7 +829,7 @@ msgstr "Камера жеткиликсиз"
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/reply-button.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -840,18 +877,22 @@ msgstr "Өзгөртүлдү"
 msgid "Changed {field}"
 msgstr "{field} өзгөртүлдү"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Класс өзгөртүлдү"
+
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 msgid "Changed occurrence"
 msgstr "Өзгөртүлгөн кайталануу"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check in"
 msgstr "Каттоо"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Check-in"
 msgstr "Каттоо"
 
@@ -884,9 +925,15 @@ msgstr "Аккаунт тандаңыз"
 msgid "Choose language"
 msgstr "Тилди тандоо"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Класс"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -895,7 +942,6 @@ msgstr "Тилди тандоо"
 msgid "Clear"
 msgstr "Тазалоо"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: src/features/feeds/pages/saved-page.tsx
 #: src/features/feeds/pages/saved-page.tsx
 msgid "Clear all"
@@ -925,13 +971,9 @@ msgstr "Жабуу"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Багыттоону жабуу"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Панелди жабуу"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -1069,10 +1111,6 @@ msgstr "Мазмун өзгөргөн жок"
 msgid "Content warning"
 msgstr "Мазмун эскертүүсү"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Контексттик маалымат жана деталдар."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 #: src/features/feeds/components/follow-button.tsx
 #: src/features/feeds/components/reply-button.tsx
@@ -1100,6 +1138,7 @@ msgid "Copied"
 msgstr "Көчүрүлдү"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Алмашуу буферине көчүрүлдү"
@@ -1114,6 +1153,10 @@ msgstr "Алмашуу буферине көчүрүлдү"
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copy"
 msgstr "Көчүрүү"
+
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Шилтемени көчүрүү"
 
 #: src/features/feeds/components/filters-section.tsx
 msgid "Could not add the filter"
@@ -1192,15 +1235,13 @@ msgstr "Бул каттоо эсеби менен текшерүү мүмкүн 
 msgid "Create"
 msgstr "Түзүү"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} түзүү"
-
 #: src/features/feeds/pages/feeds-list-page.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "Create a new feed"
 msgstr "Жаңы түрмөк түзүү"
 
 #: src/components/layout/feeds-layout.tsx
+#: src/features/feeds/components/create-feed-dialog.tsx
 #: src/features/feeds/components/create-feed-dialog.tsx
 msgid "Create feed"
 msgstr "Түрмөк түзүү"
@@ -1236,14 +1277,15 @@ msgstr "Ишенимдүүлүк"
 msgid "Credibility prompt"
 msgstr "Ишенимдүүлүк суроосу"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Учурдагы жайгашкан жер"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Ыңгайлаштырылган"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Көгүлтүр"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1369,11 +1411,6 @@ msgstr "Эски серверден аккаунтуңузду жок кылың
 msgid "Deleted"
 msgstr "Өчүрүлдү"
 
-#. placeholder {0}: answer.deleted
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} көчүрмө жок кылынды"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
 msgstr "{field} өчүрүлдү"
@@ -1389,10 +1426,6 @@ msgstr "Кемүү тартибинде"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Сүрөттөмө"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Деталдар панели"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1470,6 +1503,11 @@ msgstr "Жүктөп алуу"
 msgid "Download failed"
 msgstr "Жүктөп алуу ишке ашкан жок"
 
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Тарабынан кайталанган"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Кайталоолор"
@@ -1591,18 +1629,17 @@ msgid "Failed to add account"
 msgstr "Эсеп кошуу ишке ашкан жок"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add comment. Please try again."
-msgstr "Комментарий кошуу ишке ашкан жок. Кайра аракет кылыңыз."
+#: src/hooks/use-comment-actions.ts
+msgid "Failed to add comment"
+msgstr "Комментарий кошуу ишке ашкан жок"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Failed to add memories source"
 msgstr "Эстеликтер булагын кошуу ишке ашкан жок"
 
 #: src/hooks/use-comment-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-msgid "Failed to add reply. Please try again."
-msgstr "Жооп кошуу ишке ашкан жок. Кайра аракет кылыңыз."
+msgid "Failed to add reply"
+msgstr "Жооп кошуу ишке ашкан жок"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -1633,6 +1670,7 @@ msgid "Failed to clear saved posts"
 msgstr "Сакталган жазууларды тазалоо ишке ашкан жок"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1642,12 +1680,17 @@ msgstr "Көчүрүү ишке ашкан жок"
 msgid "Failed to create feed"
 msgstr "Лента түзүү ишке ашкан жок"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Нерсе түзүү ишке ашкан жок"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Шилтеме түзүү ишке ашкан жок"
 
-#: src/components/layout/feeds-layout.tsx
+#: src/hooks/use-create-post.ts
 msgid "Failed to create post"
 msgstr "Жазуу түзүү ишке ашкан жок"
 
@@ -1722,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Тасма булактарын жүктөө ишке ашпады"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Ленталарды жүктөө ишке ашкан жок"
@@ -1837,10 +1881,6 @@ msgstr "Жазууну сактоо ишке ашкан жок"
 msgid "Failed to save prompt"
 msgstr "Сурамжылоону сактоо ишке ашкан жок"
 
-#: src/hooks/use-comment-actions.ts
-msgid "Failed to save reaction. Please try again."
-msgstr "Реакцияны сактоо ишке ашкан жок. Кайра аракет кылыңыз."
-
 #: src/stores/feeds-store.ts
 #: src/stores/feeds-store.ts
 msgid "Failed to save sort order"
@@ -1897,9 +1937,8 @@ msgstr "Комментарийди жаңылоо ишке ашкан жок"
 msgid "Failed to update credibility"
 msgstr "Ишеничтүүлүктү жаңылоо ишке ашкан жок"
 
+#: src/hooks/use-comment-actions.ts
 #: src/hooks/use-post-actions.ts
-#: src/routes/_authenticated/$feedId_.$postId.tsx
-#: src/routes/_authenticated/$feedId_.$postId.tsx
 msgid "Failed to update reaction"
 msgstr "Реакцияны жаңылоо ишке ашкан жок"
 
@@ -1915,14 +1954,8 @@ msgstr "Байкоону жаңыртуу ишке ашкан жок"
 msgid "Failed to upload attachment"
 msgstr "Тиркемени жүктөө ишке ашкан жок"
 
-#: src/features/feeds/components/create-feed-dialog.tsx
-msgid "feed"
-msgstr "тасма"
-
-#: src/api/adapters.ts
 #: src/features/feeds/components/feed-gone.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
 #: src/routes/_authenticated/$feedId_.$postId.tsx
@@ -1943,10 +1976,6 @@ msgstr "Лента өчүрүлдү"
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Feed entity ID or fingerprint"
 msgstr "Лента субъект ID же манжа изи"
-
-#: src/components/options-menu.tsx
-msgid "Feed link"
-msgstr "Тасма шилтемеси"
 
 #: src/routes/_authenticated/$feedId_.settings.tsx
 msgid "Feed name is required"
@@ -1978,19 +2007,15 @@ msgstr "Лента жеткиликтүү эмес"
 msgid "Feeds"
 msgstr "Тасмалар"
 
-#: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Fetched {count} new posts"
-msgstr "{count} жаңы жазуу алынды"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Files"
 msgstr "Файлдар"
 
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: src/features/feeds/components/tag-filter.tsx
 msgid "Filtered by tag:"
 msgstr "Тег боюнча чыпкаланды:"
 
@@ -2094,6 +2119,11 @@ msgstr "Темадан"
 msgid "Go back"
 msgstr "Артка"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Жашыл"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Топ"
@@ -2112,6 +2142,10 @@ msgstr "Топ: {0}"
 msgid "Hashtag"
 msgstr "Хештег"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Он алтылык код"
+
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Hide post"
 msgstr "Постту жашыруу"
@@ -2128,7 +2162,6 @@ msgstr "Тарых"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: src/components/layout/data/sidebar-data.ts
 msgid "Home"
 msgstr "Башкы бет"
 
@@ -2137,6 +2170,8 @@ msgid "Hot"
 msgstr "Ысык"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -2169,21 +2204,11 @@ msgstr "Жазылууларды файлдан импорттоо"
 msgid "Import posts"
 msgstr "Постторду импорттоо"
 
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0}"
-msgstr "{0} импорттолду"
-
-#. placeholder {0}: answer.imported
-#: src/features/feeds/components/publishing-section.tsx
-msgid "Imported {0} so far; the rest follow"
-msgstr "Азырынча {0} импорттолду; калганы кийин"
-
 #. placeholder {0}: answer.total
 #. placeholder {1}: result.added
 #: src/routes/_authenticated/$feedId_.sources.tsx
-msgid "Importing {0} follows; {1} added so far"
-msgstr "{0} жазылуу импорттолууда; азырынча {1} кошулду"
+msgid "Importing {0, plural, one {# follow} other {# follows}}; {1, plural, one {# added so far} other {# added so far}}"
+msgstr "{0, plural, one {# жазылуу} other {# жазылуу}} импорттолууда; {1, plural, one {азырынча # кошулду} other {азырынча # кошулду}}"
 
 #: src/features/feeds/components/publishing-section.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
@@ -2278,6 +2303,10 @@ msgstr "Комментарий калтыруу"
 msgid "Leave empty to disable."
 msgstr "Өчүрүү үчүн бош калтыруу."
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Тамгалар, сандар, дефистер жана астыңкы сызыктар гана"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Тамгалар, сандар, боштуктар, дефистер жана кыйгач сызыктар гана"
@@ -2290,10 +2319,9 @@ msgstr "Жарык"
 msgid "Like"
 msgstr "Жактыруу"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Шилтеме"
-
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Шилтемелер"
@@ -2365,7 +2393,7 @@ msgstr "Баарын окулду деп белгилөө"
 msgid "Mark all read"
 msgstr "Баарын окулду деп белгилөө"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Markdown supported"
 msgstr "Markdown колдоого алынат"
 
@@ -2394,6 +2422,7 @@ msgstr "Эстеликтер"
 msgid "Memories source added"
 msgstr "Эстеликтер булагы кошулду"
 
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Меню"
@@ -2435,18 +2464,24 @@ msgstr "Дүйшөмбү"
 msgid "Month"
 msgstr "Ай"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Дагы аракеттер"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/feeds/components/feed-posts.tsx
 msgid "More options"
 msgstr "Кошумча параметрлер"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Жылдыруу"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
 msgstr "Жылдырылды"
-
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} жылдырылды"
 
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
@@ -2477,6 +2512,7 @@ msgstr "Унчуктурулган"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Name"
@@ -2542,6 +2578,10 @@ msgstr "Кийинки ай"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Кийинки жыл"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Жок"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2623,10 +2663,6 @@ msgstr "Посттор азырынча жок"
 msgid "No results found"
 msgstr "Натыйжа табылган жок"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Натыйжалар табылган жок."
-
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "No sources"
 msgstr "Булактар жок"
@@ -2655,6 +2691,7 @@ msgstr "Көрүүлөр жок"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2693,6 +2730,10 @@ msgstr "Жазылган эмессиз"
 msgid "Not found"
 msgstr "Табылган жок"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Жөнөтүлгөн жок"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Орнотулган эмес"
@@ -2724,16 +2765,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Номер"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Күйүк"
-
-#. placeholder {0}: m.years_ago
-#. placeholder {1}: m.years_ago
-#: src/api/adapters.ts
-msgid "On this day, {0} {1, plural, one {year} other {years}} ago · "
-msgstr "Бул күнү, {0} {1, plural, one {жыл} other {жыл}} мурун · "
-
 #: src/features/feeds/components/comment-thread.tsx
 msgid "On this image"
 msgstr "Бул сүрөттө"
@@ -2750,7 +2781,6 @@ msgstr "Аракеттерди ачуу"
 msgid "Open menu"
 msgstr "Менюну ачуу"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Навигацияны ачуу"
@@ -2791,6 +2821,11 @@ msgstr "Параметр аты"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Параметрлер"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Кызгылт сары"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2841,7 +2876,7 @@ msgid "Person or community"
 msgstr "Адам же коомчулук"
 
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Photos and videos"
 msgstr "Сүрөттөр жана видеолор"
 
@@ -2852,6 +2887,11 @@ msgstr "Жашырыла турган фраза"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Pin post"
 msgstr "Постту бекитүү"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Кызгылт"
 
 #: src/features/feeds/components/post-headline.tsx
 msgid "Pinned"
@@ -2872,7 +2912,7 @@ msgstr "Кайра аракет кылыңыз."
 msgid "Please wait a moment and try again."
 msgstr "Бир аз күтүп, кайра аракет кылыңыз."
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 #: src/features/feeds/components/post-features.tsx
 msgid "Poll"
 msgstr "Сурамжылоо"
@@ -2882,15 +2922,16 @@ msgstr "Сурамжылоо"
 msgid "Polling every {0}"
 msgstr "Ар {0} сайын суроо"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post"
 msgstr "Жарыялоо"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Post content"
 msgstr "Пост мазмуну"
 
-#: src/components/layout/feeds-layout.tsx
+#: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Пост түзүлдү"
 
@@ -2906,6 +2947,10 @@ msgstr "Пост табылган жок"
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Post pinned"
 msgstr "Пост бекитилди"
+
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Лентага жарыялоо"
 
 #: src/features/feeds/components/feed-posts.tsx
 msgid "Post unpinned"
@@ -2955,6 +3000,10 @@ msgid "Processing…"
 msgstr "Иштетилүүдө…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Промпт демейкиге кайтарылды"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Промпт сакталды"
 
@@ -2983,6 +3032,10 @@ msgstr "Жарыялоо: {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Bluesky лентасы катары жарыяланды"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Башка тармактарда жарыяланууда"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3034,6 +3087,11 @@ msgstr "Жазуу ишке ашкан жок. Кайра аракет кылы�
 msgid "Recording produced no audio"
 msgstr "Жазууда үн жок"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Кызыл"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Кирүүгө кайра багытталууда."
@@ -3047,6 +3105,7 @@ msgstr "Кызыгууну азайтуу"
 msgid "Refresh source"
 msgstr "Булакты жаңылоо"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Тиешелүү"
@@ -3074,6 +3133,7 @@ msgstr "Эскертме"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3088,14 +3148,7 @@ msgstr "Алуу"
 msgid "Remove {0}"
 msgstr "{0} алуу"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} чыпкасын алуу"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3122,8 +3175,8 @@ msgstr "Кирүүнү аласызбы?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove check-in"
 msgstr "Каттоону алуу"
 
@@ -3146,6 +3199,10 @@ msgstr "Нерсени алуу"
 msgid "Remove link"
 msgstr "Шилтемени өчүрүү"
 
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Мүчөнү алуу"
+
 #. placeholder {0}: index + 1
 #: src/features/feeds/components/post-features.tsx
 msgid "Remove option {0}"
@@ -3165,8 +3222,8 @@ msgstr "Булакты алып саласызбы?"
 
 #: src/features/feeds/components/feed-posts.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Remove travel route"
 msgstr "Сапар маршрутун алуу"
 
@@ -3202,6 +3259,7 @@ msgstr "Кайталанат"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply"
@@ -3213,7 +3271,7 @@ msgid "Reply from another network"
 msgstr "Башка тармактан жооп берүү"
 
 #. placeholder {0}: comment.author
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/feeds/components/comment-thread.tsx
 msgid "Reply to {0}"
@@ -3256,9 +3314,18 @@ msgstr "Баш тартуу"
 msgid "Resign game?"
 msgstr "Оюндан баш тартасызбы?"
 
+#: ../../../lib/web/src/components/ui/sidebar.tsx
+msgid "Resize sidebar"
+msgstr "Каптал панелдин өлчөмүн өзгөртүү"
+
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Кайра аракет кылуу"
+
+#: src/components/layout/feeds-layout.tsx
+msgid "Retry feeds load"
+msgstr "Тасмаларды жүктөөнү кайталоо"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -3290,13 +3357,10 @@ msgid "RSS access revoked"
 msgstr "RSS мүмкүнчүлүгү кайтарылды"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "RSS feed"
 msgstr "RSS тасмасы"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL алмашуу буферине көчүрүлдү"
 
 #: src/features/feeds/constants.ts
 msgid "Sad"
@@ -3350,18 +3414,20 @@ msgstr "Баалоо промпту"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 msgid "Search"
 msgstr "Издөө"
 
 #: src/routes/_authenticated/find.tsx
 msgid "Search by name, ID, fingerprint, or URL"
 msgstr "Аты, ID, манжа изи же URL боюнча издөө"
+
+#: src/routes/_authenticated/find.tsx
+msgid "Search by name, ID, fingerprint, URL, or {example}"
+msgstr "Аты, ID, манжа изи, URL же {example} дареги боюнча издөө"
 
 #: ../../../lib/web/src/components/ui/command.tsx
 msgid "Search for a command to run..."
@@ -3423,7 +3489,7 @@ msgid "Select group"
 msgstr "Топту тандоо"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Select location"
 msgstr "Жайгашкан жерди тандоо"
 
@@ -3451,6 +3517,10 @@ msgstr "Кайра жөнөтүү"
 #: ../../../lib/web/src/components/step-up-dialog.tsx
 msgid "Send email"
 msgstr "Электрондук почта жөнөтүү"
+
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Чатта жөнөтүү"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
@@ -3488,11 +3558,13 @@ msgstr "Сеанстын мөөнөтү аяктады. Кайра кириңи�
 msgid "Set origin and destination"
 msgstr "Чыгуу жана баруу жерин коюу"
 
+#: src/features/feeds/components/publishing-section.tsx
+msgid "Set up"
+msgstr "Орнотуу"
+
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
-#: src/routes/_authenticated/$feedId_.settings.tsx
-#: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
 #: src/routes/_authenticated/$feedId_.settings.tsx
@@ -3506,6 +3578,8 @@ msgstr "Бир нече тандоо"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "Share"
 msgstr "Бөлүшүү"
 
@@ -3558,6 +3632,11 @@ msgstr "Чыгуу жүрүп жатат..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Жалгыз сап текст гана"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Шифер боз"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3637,24 +3716,11 @@ msgstr "Жоопту жөнөтүү"
 msgid "Subscribe"
 msgstr "Жазылуу"
 
-#: src/api/adapters.ts
-msgid "Subscribe to get updates"
-msgstr "Жаңылыктарды алуу үчүн жазылыңыз"
-
-#: src/api/adapters.ts
-msgid "Subscribe to get updates from this feed"
-msgstr "Бул лентадан жаңылыктарды алуу үчүн жазылыңыз"
-
 #: src/features/feeds/components/inline-feed-search.tsx
 #: src/features/feeds/pages/entity-feed-page.tsx
 #: src/routes/_authenticated/find.tsx
 msgid "Subscribed"
 msgstr "Жазылдыңыз"
-
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
-msgid "Subscribed feed"
-msgstr "Жазылган лента"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/components/recommended-feeds.tsx
@@ -3728,6 +3794,11 @@ msgstr "Бөлүшүүнү кайтаруу"
 msgid "Tap the bookmark on any post to save it here for later."
 msgstr "Каалаган жазууну бул жерге кийинкиге сактоо үчүн анын чкатчасын басыңыз."
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Көк-жашыл"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
 msgid "Tentative"
@@ -3766,11 +3837,6 @@ msgstr "Камера буга чейин колдонулууда"
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "The camera request was not answered"
 msgstr "Камера сурамына жооп берилген жок"
-
-#. placeholder {0}: kept.count
-#: src/features/feeds/components/publishing-section.tsx
-msgid "The feed published {0} posts there. They stay unless you delete them."
-msgstr "Лента ал жерге {0} пост жарыялады. Аларды жок кылмайынча, алар сакталып калат."
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "The follow could not be sent"
@@ -3871,13 +3937,6 @@ msgstr "Кайда"
 msgid "Toggle section"
 msgstr "Бөлүмдү которуу"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Каптал панелди алмаштыруу"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Көрүнүш опцияларын которуу"
@@ -3886,7 +3945,7 @@ msgstr "Көрүнүш опцияларын которуу"
 msgid "Toggle watched filter"
 msgstr "Көрүлгөн чыпканы которуу"
 
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Too large"
 msgstr "Өтө чоң"
 
@@ -3895,8 +3954,13 @@ msgid "Too many requests"
 msgstr "Суроо-талаптар өтө көп"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Эң мыктылар"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Жогорку деңгээл"
 
 #: src/routes/_authenticated/$feedId_.sources.tsx
 msgid "Translate to English, and show as bullet points."
@@ -3904,7 +3968,7 @@ msgstr "Англис тилине которуңуз жана пункт пун�
 
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: src/features/feeds/components/feed-posts.tsx
-#: src/features/feeds/components/new-post-dialog.tsx
+#: src/features/feeds/components/new-post-form.tsx
 msgid "Travelling"
 msgstr "Саякаттоо"
 
@@ -3925,10 +3989,6 @@ msgstr "Шейшемби"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Тип"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Буйрук жазыңыз же издеңиз"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3952,8 +4012,8 @@ msgid "Unable to redirect to login. Please try again."
 msgstr "Кирүүгө багыттоо мүмкүн эмес. Кайра аракет кылыңыз."
 
 #: src/hooks/use-feeds.tsx
-msgid "Unable to sync with the feeds service. Showing cached data."
-msgstr "Лента кызматы менен синхрондоштуруу мүмкүн эмес. Кэштелген маалымат көрсөтүлүүдө."
+msgid "Unable to sync with the feeds service"
+msgstr "Тасмалар кызматы менен синхрондоштуруу мүмкүн эмес"
 
 #: ../../../lib/web/src/components/attachment-image.tsx
 msgid "Unavailable"
@@ -3978,8 +4038,14 @@ msgid "United States"
 msgstr "Кошмо Штаттар"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -4089,10 +4155,6 @@ msgstr "Видеонун эскизи"
 msgid "Video viewer: {0}"
 msgstr "Видео көрсөткүч: {0}"
 
-#: src/features/feeds/components/feed-posts.tsx
-msgid "View {remaining} more comments"
-msgstr "Дагы {remaining} комментарийди көрүү"
-
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "View all notifications"
@@ -4118,6 +4180,11 @@ msgstr "Көрүү гана"
 #: src/features/feeds/components/comment-thread.tsx
 msgid "View the image this comment is about"
 msgstr "Бул пикир кайсы сүрөт тууралуу экенин көрүү"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Күлгүн"
 
 #: src/features/feeds/components/post-features.tsx
 msgid "Visibility"
@@ -4147,7 +4214,6 @@ msgid "Watch"
 msgstr "Көрүү"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Көрүлгөн"
 
@@ -4164,12 +4230,19 @@ msgstr "Биз <0>{0}</0> дарегине ырастоо кодун жөнөт�
 msgid "Wednesday"
 msgstr "Шаршемби"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Ак"
+
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Жыл"
 
-#: src/api/adapters.ts
-#: src/features/feeds/pages/entity-feed-page.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Ооба"
+
 #: src/hooks/use-comment-actions.ts
 #: src/hooks/use-comment-actions.ts
 msgid "You"
@@ -4180,6 +4253,7 @@ msgid "You do not have access to this section."
 msgstr "Сизде бул бөлүмгө кирүү мүмкүнчүлүгү жок."
 
 #: src/features/feeds/pages/feeds-list-page.tsx
+#: src/features/feeds/pages/share-page.tsx
 msgid "You have no feeds yet."
 msgstr "Сизде азырынча ленталар жок."
 

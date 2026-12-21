@@ -7,11 +7,12 @@
 // down: the form is full of non-interactive targets (attachment tiles, the
 // check-in map, whitespace), and a navigation from any of them unmounts the
 // form and destroys the draft.
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { FeedPost } from '@/types'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
+import type { MentionUser } from '@mochi/web'
 import {
   act,
   render,
@@ -74,7 +75,9 @@ vi.mock('@/api/feeds', () => ({
       ],
     }),
     pinPost: vi.fn().mockResolvedValue({ pinned: 1 }),
+    votePoll: vi.fn(),
     moderateComment: vi.fn(),
+    getPostImage: vi.fn().mockResolvedValue(''),
   },
 }))
 
@@ -127,7 +130,9 @@ vi.mock('./comment-thread', () => ({
     </div>
   ),
 }))
-vi.mock('./saved-button', () => ({ SavedButton: () => null }))
+vi.mock('./saved-button', () => ({
+  SavedButton: () => <span data-testid='bookmark' />,
+}))
 vi.mock('./post-attachments', () => ({ PostAttachments: () => null }))
 vi.mock('./attachment-comments', () => ({ AttachmentComments: () => null }))
 // PostTagsTooltip now comes straight from the shared library; override just it
@@ -144,7 +149,6 @@ function post(id = 'post-1', body = 'Hello world'): FeedPost {
     feedId: 'feed-1',
     feedFingerprint: 'abcdef123',
     author: 'Author',
-    role: 'owner',
     created: 1700000000000,
     body,
     reactions: createReactionCounts(),
@@ -466,6 +470,127 @@ describe('FeedPosts card navigation', () => {
     expect(screen.queryByText('Spoilers ahead')).toBeNull()
     expect(within(strip).getByText('Show post')).toBeTruthy()
   })
+
+  it('shows the warning, badges and poll of a post with no text', () => {
+    renderPosts([
+      {
+        ...post('post-1', ''),
+        warning: 'Spiders',
+        pinned: 5,
+        data: {
+          poll: {
+            options: [
+              { name: 'Yes', votes: 0 },
+              { name: 'No', votes: 0 },
+            ],
+            multiple: false,
+            expires: 0,
+            voters: 0,
+          },
+        },
+      },
+    ])
+    // THE POINT: a photo posted behind a warning with no caption can be
+    // opened: the strip is there, and so are the badges.
+    const strip = screen.getByRole('button', { name: /Spiders/ })
+    expect(screen.getByText('Pinned')).toBeTruthy()
+    expect(screen.queryByText('Yes')).toBeNull()
+
+    fireEvent.click(strip)
+    expect(screen.getByText('Yes')).toBeTruthy()
+  })
+
+  it('says how many more comments there are, one in the singular', () => {
+    const comment = (id: string) => ({
+      id,
+      subscriberId: 'user-2',
+      author: 'Two',
+      created: 1,
+      body: id,
+      reactions: createReactionCounts(),
+      userReaction: null,
+      replies: [],
+    })
+    renderPosts([
+      {
+        ...post(),
+        comments: ['c1', 'c2', 'c3', 'c4'].map(comment),
+      },
+    ])
+    expect(screen.getByText('View 1 more comment')).toBeTruthy()
+  })
+})
+
+// Saved posts are the app's own list, which a domain routed to one feed does
+// not answer: the bookmark is offered only where it can work.
+describe('FeedPosts bookmark', () => {
+  it('offers a signed-in reader the bookmark', () => {
+    renderPosts()
+    expect(screen.getByTestId('bookmark')).toBeTruthy()
+  })
+
+  it('offers no bookmark on a domain routed to one feed', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'mochi:domain'
+    meta.content = 'feed.example'
+    document.head.appendChild(meta)
+    try {
+      renderPosts()
+      expect(card()).toBeTruthy()
+      expect(screen.queryByTestId('bookmark')).toBeNull()
+    } finally {
+      meta.remove()
+    }
+  })
+})
+
+describe('FeedPosts voting in a poll', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it("shows the vote's answer on the post wherever it is cached", async () => {
+    const poll = {
+      options: [
+        { name: 'Tea', votes: 3 },
+        { name: 'Coffee', votes: 1 },
+      ],
+      multiple: false,
+      expires: 0,
+      voters: 4,
+    }
+    const counted = {
+      ...poll,
+      options: [
+        { name: 'Tea', votes: 3 },
+        { name: 'Coffee', votes: 2 },
+      ],
+      voters: 5,
+    }
+    vi.mocked(feedsApi.votePoll).mockResolvedValue({
+      post: 'post-1',
+      poll: counted,
+      voted: [1],
+    } as never)
+    renderPosts([{ ...post(), data: { poll } }])
+
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('Coffee'))
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Vote' }))
+    })
+
+    // THE POINT: the answer goes on the post in every list and on its own
+    // page - All feeds and the post page included - rather than reloading
+    // the one feed's list.
+    await waitFor(() =>
+      expect(changePost).toHaveBeenCalledWith(expect.anything(), 'post-1', {
+        voted: [1],
+        data: { poll: counted },
+      })
+    )
+  })
 })
 
 describe('FeedPosts replying to a comment from another network', () => {
@@ -517,7 +642,84 @@ describe('FeedPosts replying to a comment from another network', () => {
       'post-1',
       'comment-1',
       'An answer',
+      undefined,
       undefined
+    )
+  })
+})
+
+// A post's comment draft is held by the page, beyond its box, and the people
+// picked in it are held with it: a box that goes and comes back sends their
+// ids with the draft.
+describe('FeedPosts comment draft picks', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(feedsApi.searchMembers).mockResolvedValue([
+      { id: 'ann', name: 'Ann' },
+    ])
+  })
+
+  it("sends a draft's picks after its box was gone and came back", async () => {
+    const user = userEvent.setup()
+    const onAddComment = vi.fn()
+    function Page({ shown }: { shown: boolean }) {
+      const [drafts, setDrafts] = useState<Record<string, string>>({})
+      const [picks, setPicks] = useState<Record<string, MentionUser[]>>({})
+      return (
+        <FeedPosts
+          posts={shown ? [post()] : []}
+          commentDrafts={drafts}
+          onDraftChange={(id, value) =>
+            setDrafts((prev) => ({ ...prev, [id]: value }))
+          }
+          commentPicks={picks}
+          onPicksChange={(id, picked) =>
+            setPicks((prev) => ({ ...prev, [id]: picked }))
+          }
+          onAddComment={onAddComment}
+          onReplyToComment={() => {}}
+          onPostReaction={() => {}}
+          onCommentReaction={() => {}}
+          isFeedOwner
+          isLoggedIn
+          currentUserId='user-1'
+        />
+      )
+    }
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const view = (shown: boolean) => (
+      <QueryClientProvider client={client}>
+        <I18nProvider i18n={i18n}>
+          <Page shown={shown} />
+        </I18nProvider>
+      </QueryClientProvider>
+    )
+    const { rerender } = render(view(true))
+    await user.click(screen.getByRole('button', { name: 'Comment' }))
+    const box = screen.getByPlaceholderText('Leave a comment')
+    fireEvent.change(box, { target: { value: 'hi @An' } })
+    await screen.findByText('Ann')
+    fireEvent.keyDown(box, { key: 'Enter' })
+
+    rerender(view(false))
+    rerender(view(true))
+
+    expect(
+      (screen.getByPlaceholderText('Leave a comment') as HTMLTextAreaElement)
+        .value
+    ).toBe('hi @[Ann] ')
+    fireEvent.click(screen.getByRole('button', { name: 'Submit comment' }))
+    await waitFor(() =>
+      expect(onAddComment).toHaveBeenCalledWith(
+        'feed-1',
+        'post-1',
+        'hi @[Ann]',
+        undefined,
+        undefined,
+        ['ann']
+      )
     )
   })
 })
@@ -671,5 +873,115 @@ describe('FeedPosts commenter avatars', () => {
       '/feed-1/-/post-1/post-1-comment-1/asset',
       '/feed-1/-/post-1/post-1-comment-0/asset',
     ])
+  })
+})
+
+// A timeline of articles from other servers fetches each one's image as it
+// nears the screen, not every image on the page at load; and a post's map is
+// built, and its tiles asked for, only once its box nears the screen. The
+// test setup's observer never reports an intersection, so a lazy map stays an
+// empty box here.
+describe('FeedPosts remote images and maps', () => {
+  const place = {
+    name: 'Tallinn',
+    lat: 59.437,
+    lon: 24.7536,
+    category: 'place',
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it("loads an article's stored image lazily", () => {
+    renderPosts([
+      {
+        ...post(),
+        data: {
+          rss: {
+            title: 'An article',
+            link: 'https://lemmy.example/post/1',
+            html: '',
+            image: 'https://lemmy.example/pictrs/image/one.jpeg',
+          },
+        },
+      },
+    ])
+    const image = document.querySelector<HTMLImageElement>(
+      'img[src="https://lemmy.example/pictrs/image/one.jpeg"]'
+    )
+    expect(image).not.toBeNull()
+    expect(image!.getAttribute('loading')).toBe('lazy')
+    expect(image!.getAttribute('decoding')).toBe('async')
+  })
+
+  it('loads the image looked up for an article that stored none lazily', async () => {
+    vi.mocked(feedsApi.getPostImage).mockResolvedValue(
+      'https://lemmy.example/pictrs/image/two.jpeg'
+    )
+    renderPosts([
+      {
+        ...post(),
+        data: {
+          rss: {
+            title: 'An article',
+            link: 'https://lemmy.example/post/2',
+            html: '',
+          },
+        },
+      },
+    ])
+    await waitFor(() =>
+      expect(
+        document.querySelector(
+          'img[src="https://lemmy.example/pictrs/image/two.jpeg"]'
+        )
+      ).not.toBeNull()
+    )
+    const image = document.querySelector<HTMLImageElement>(
+      'img[src="https://lemmy.example/pictrs/image/two.jpeg"]'
+    )!
+    expect(image.getAttribute('loading')).toBe('lazy')
+    expect(image.getAttribute('decoding')).toBe('async')
+  })
+
+  it('builds no check-in or travel map below the fold', () => {
+    renderPosts([
+      { ...post('post-1'), data: { checkin: place } },
+      {
+        ...post('post-2', 'Second post'),
+        data: { travelling: { origin: place, destination: place } },
+      },
+    ])
+    const boxes = document.querySelectorAll<HTMLElement>(
+      '[data-post-id] .isolate'
+    )
+    // Two boxes standing at the map's size, neither one a map yet. The row
+    // sizes a tile to its content and a map has none, so the height is what
+    // gives the box a size at all: without it the thumbnail was drawn 0x0.
+    expect(boxes).toHaveLength(2)
+    for (const box of boxes) {
+      expect(box.style.aspectRatio).toBe('16/9')
+      expect(box.classList.contains('h-[140px]')).toBe(true)
+      expect(box.classList.contains('leaflet-container')).toBe(false)
+    }
+  })
+
+  it('builds no map in the edit form until it nears the screen', async () => {
+    renderPosts([
+      {
+        ...post(),
+        data: {
+          checkin: place,
+          travelling: { origin: place, destination: place },
+        },
+      },
+    ])
+    await openEdit()
+    const boxes = document.querySelectorAll<HTMLElement>('.isolate')
+    expect(boxes.length).toBeGreaterThanOrEqual(2)
+    for (const box of boxes) {
+      expect(box.classList.contains('leaflet-container')).toBe(false)
+    }
   })
 })

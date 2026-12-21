@@ -253,20 +253,12 @@ export interface WaitingServer {
 export interface FeedSummary {
   id: string
   name: string
-  description: string
-  tags: string[]
-  owner: string
-  subscribers: number
   unreadPosts: number
-  lastActive: number
   isSubscribed: boolean
-  allowSearch?: boolean
   isOwner?: boolean
   fingerprint?: string
   server?: string // Server hostname for remote feeds discovered via URL
   privacy?: FeedPrivacy // public or private
-  read?: number
-  permissions?: FeedPermissions
   ai_mode?: string
   ai_account?: string
   sort?: string // Per-feed override; empty means use default
@@ -281,6 +273,8 @@ export interface PublishResponse {
   // The Bluesky custom feed the feed is published as from each hosted Bluesky
   // account, by account id.
   generators?: Record<string, string>
+  // The networks the server offers an account on that a feed publishes to.
+  offered?: string[]
 }
 
 export interface PublishSetResponse {
