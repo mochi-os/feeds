@@ -22,7 +22,8 @@ vi.mock('@/api/saved', async (importOriginal) => {
   }
 })
 
-const { isSaved, loadSaved, refreshSaved, savedKey } = await import('./saved')
+const { isSaved, loadSaved, refreshSaved, savedKey, savedOffered } =
+  await import('./saved')
 const { toSnapshot } = await import('@/api/saved')
 
 const post = (id: string, extra: Partial<FeedPost> = {}) =>
@@ -106,6 +107,30 @@ describe('refreshSaved', () => {
     refreshSaved(warned)
     refreshSaved(warned)
     expect(refreshSnapshot).toHaveBeenCalledTimes(2)
+  })
+})
+
+// Saved posts are a signed-in reader's own list, kept by the app's actions,
+// which a domain routed to one feed does not answer.
+describe('savedOffered', () => {
+  it('offers saved posts to a signed-in reader on the server', () => {
+    expect(savedOffered(true)).toBe(true)
+  })
+
+  it('offers nothing to a visitor', () => {
+    expect(savedOffered(false)).toBe(false)
+  })
+
+  it('offers nothing on a domain routed to one feed', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'mochi:domain'
+    meta.content = 'feed.example'
+    document.head.appendChild(meta)
+    try {
+      expect(savedOffered(true)).toBe(false)
+    } finally {
+      meta.remove()
+    }
   })
 })
 

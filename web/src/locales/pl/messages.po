@@ -204,6 +204,14 @@ msgstr "od {from} do {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# godzina} few {# godziny} many {# godzin} other {# godzin}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minuta} few {# minuty} many {# minut} other {# minut}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "Nie udało się dodać konta"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "Nie udało się dodać komentarza"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Nie udało się załadować źródeł kanału"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Nie udało się załadować kanałów"
@@ -2720,6 +2730,10 @@ msgstr "Nie obserwujesz"
 msgid "Not found"
 msgstr "Nie znaleziono"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Nie wysłano"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Nie ustawiono"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "Treść wpisu"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Utworzono wpis"
 
@@ -3017,6 +3032,10 @@ msgstr "Publikuj w {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Opublikowano jako kanał Bluesky"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Publikowanie w innych sieciach"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "Poddać grę?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Zmień rozmiar paska bocznego"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Ponów próbę"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "Zbyt wiele żądań"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Najlepsze"
 

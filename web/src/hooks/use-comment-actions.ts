@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { FeedComment, FeedPost, ReactionId } from '@/types'
 import { useLingui } from '@lingui/react/macro'
@@ -69,8 +69,25 @@ export type UseCommentActionsResult = {
     commentId: string,
     reaction: ReactionId | ''
   ) => void
+  /** Send again, under its id, the reader's own comment their server kept
+   * from a send the feed's owner never answered (pending). */
+  handleRetryComment: (
+    feedId: string,
+    postId: string,
+    comment: FeedComment
+  ) => Promise<void>
   /** Byte progress of an in-flight comment or reply upload */
   commentProgress: Upload | null
+}
+
+// A comment whose send failed: what it sent, the id it went under and the
+// draft it gave back, until it is sent again or a read of the post shows it
+// made after all.
+type Failed = {
+  postId: string
+  id: string
+  sent: unknown
+  draft: string
 }
 
 export function useCommentActions({
@@ -89,17 +106,41 @@ export function useCommentActions({
   // feed that is gone - as the post's own page shows it.
   const attachmentError = useAttachmentError()
   // A comment whose answer was lost was most likely made: the same comment
-  // sent again goes under the same id, and the server answers with it.
+  // sent again goes under the same id for as long as its draft stands, and
+  // the server answers with it. A copy the server kept from a send the
+  // feed's owner never answered (pending) is settled by that resend.
   const resend = useResend()
-  // Shown as the server has it, the comment the id names was made: the same
-  // comment sent again is a new one.
-  const shown = useCallback(
-    (postId: string) => (id: string) =>
+  // Whether the post, as read, holds the comment the id names made: not a
+  // copy shown while it is sent, nor one still pending.
+  const made = useCallback(
+    (postId: string, id: string) =>
       cachedPosts(queryClient, postId).some((post) =>
         commentInTree(post.comments, id, true)
       ),
     [queryClient]
   )
+  const failed = useRef(new Map<string, Failed>())
+
+  // A read of the post that shows a failed comment made settles it: the
+  // send went through though its answer was lost, so its id is let go and
+  // the draft it gave back is taken back, where it still stands.
+  useEffect(() => {
+    const settle = () => {
+      for (const [key, send] of failed.current) {
+        if (!made(send.postId, send.id)) continue
+        failed.current.delete(key)
+        resend.done(send.sent)
+        setCommentDrafts((current) =>
+          current[send.postId]?.trim() === send.draft
+            ? { ...current, [send.postId]: '' }
+            : current
+        )
+      }
+    }
+    return queryClient.getQueryCache().subscribe((event) => {
+      if (failed.current.size && event.type === 'updated') settle()
+    })
+  }, [queryClient, made, resend, setCommentDrafts])
 
   const rollbackComment = useCallback(
     (
@@ -157,8 +198,20 @@ export function useCommentActions({
         attachment,
         mentions,
       }
+      const id = resend.id(sent)
+      const key = JSON.stringify(sent)
+      // The post now shows the comment made: an earlier send went through
+      // though its answer was lost, so nothing is sent again.
+      if (made(postId, id)) {
+        failed.current.delete(key)
+        resend.done(sent)
+        setCommentDrafts((current) => ({ ...current, [postId]: '' }))
+        return
+      }
+      // Out again, the send is no longer one that failed.
+      failed.current.delete(key)
       const comment: FeedComment = {
-        id: resend.id(sent, shown(postId)),
+        id,
         subscriberId: currentUserId ?? '',
         author: currentUserName || t`You`,
         created: Math.floor(Date.now() / 1000),
@@ -210,7 +263,16 @@ export function useCommentActions({
           await feedsApi.createComment(payload)
         }
       } catch (error) {
+        // A read of the post while it was out shows the comment made: it
+        // went through though this answer was lost. Only the copy this send
+        // showed goes, and the draft is not given back.
+        if (made(postId, id)) {
+          rollbackComment(feedId, postId, comment.sending!, '')
+          resend.done(sent)
+          return
+        }
         rollbackComment(feedId, postId, comment.sending!, draft)
+        failed.current.set(key, { postId, id, sent, draft })
         toast.error(
           attachmentError(error, t`Failed to add comment`, files?.length ?? 0)
         )
@@ -239,7 +301,7 @@ export function useCommentActions({
       upload,
       attachmentError,
       resend,
-      shown,
+      made,
       t,
     ]
   )
@@ -261,8 +323,17 @@ export function useCommentActions({
         files: files?.map(fileKey) ?? [],
         mentions,
       }
+      const id = resend.id(sent)
+      // Made after all (see handleAddComment): nothing is sent again, and
+      // the reply box closes as on a send that went through. The box keeps
+      // its own draft, so a failed reply is settled here, when it is sent
+      // again, rather than by a read of the post.
+      if (made(postId, id)) {
+        resend.done(sent)
+        return
+      }
       const reply: FeedComment = {
-        id: resend.id(sent, shown(postId)),
+        id,
         subscriberId: currentUserId ?? '',
         author: currentUserName || t`You`,
         created: Math.floor(Date.now() / 1000),
@@ -324,6 +395,11 @@ export function useCommentActions({
         }
       } catch (error) {
         rollbackComment(feedId, postId, reply.sending!, body, parentCommentId)
+        // Made after all, as a read of the post while it was out shows.
+        if (made(postId, id)) {
+          resend.done(sent)
+          return
+        }
         toast.error(
           attachmentError(error, t`Failed to add reply`, files?.length ?? 0)
         )
@@ -348,9 +424,59 @@ export function useCommentActions({
       upload,
       attachmentError,
       resend,
-      shown,
+      made,
       t,
     ]
+  )
+
+  const handleRetryComment = useCallback(
+    async (feedId: string, postId: string, comment: FeedComment) => {
+      try {
+        // Under its own id, so the server settles the copy it kept rather
+        // than making another. The files that send kept are sent on from
+        // there, so none go again from here.
+        await feedsApi.createComment({
+          feed: feedId,
+          post: postId,
+          body: comment.body,
+          parent: comment.parent,
+          id: comment.id,
+          attachment: comment.attachment,
+          mentions: comment.mentions ?? [],
+        })
+      } catch (error) {
+        toast.error(getErrorMessage(error, t`Failed to add comment`))
+        return
+      }
+      // Taken by the owner: no longer pending, here and in the caches,
+      // before the post is read again.
+      const settle = (comments: FeedComment[]): FeedComment[] =>
+        comments.map((item) =>
+          item.id === comment.id
+            ? { ...item, pending: undefined }
+            : item.replies?.length
+              ? { ...item, replies: settle(item.replies) }
+              : item
+        )
+      setPostsByFeed?.((current) => {
+        const posts = current[feedId]
+        if (!posts) return current
+        return {
+          ...current,
+          [feedId]: posts.map((post) =>
+            post.id === postId
+              ? { ...post, comments: settle(post.comments) }
+              : post
+          ),
+        }
+      })
+      patchCachedPost(queryClient, postId, (post) => ({
+        ...post,
+        comments: settle(post.comments),
+      }))
+      await refresh?.()
+    },
+    [queryClient, setPostsByFeed, refresh, t]
   )
 
   const handleCommentReaction = useCallback(
@@ -401,6 +527,7 @@ export function useCommentActions({
   return {
     handleAddComment,
     handleReplyToComment,
+    handleRetryComment,
     handleCommentReaction,
     commentProgress,
   }

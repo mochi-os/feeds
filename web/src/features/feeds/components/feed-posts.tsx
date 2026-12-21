@@ -97,6 +97,7 @@ import {
 } from 'lucide-react'
 import { feedsApi } from '@/api/feeds'
 import { changePost } from '@/lib/patch'
+import { savedOffered } from '@/lib/saved'
 import { usePinPost } from '@/hooks/use-pin-post'
 import { attachmentAddress } from '../attachment-url'
 import { authorAssets } from '../author-assets'
@@ -197,6 +198,12 @@ type FeedPostsProps = {
     mentions?: string[]
   ) => void
   onDeleteComment?: (feedId: string, postId: string, commentId: string) => void
+  /** Sends again the reader's own comment their server kept unsent. */
+  onRetryComment?: (
+    feedId: string,
+    postId: string,
+    comment: FeedComment
+  ) => void | Promise<void>
   onTagAdded?: (feedId: string, postId: string, label: string) => Promise<void>
   onTagFilter?: (label: string) => void
   onInterestUp?: (qidOrLabel: string, isLabel?: boolean) => void
@@ -293,8 +300,9 @@ export type PostCommentsListProps = {
   /** Byte progress of an in-flight reply upload */
   progress?: Upload | null
   onReact: (commentId: string, reaction: ReactionId | '') => void
-  onEdit?: (commentId: string, body: string) => void
+  onEdit?: (commentId: string, body: string, mentions?: string[]) => void
   onDelete?: (commentId: string) => void
+  onRetry?: (comment: FeedComment) => void | Promise<void>
   onModerate?: (
     commentId: string,
     action: 'block' | 'mute' | 'report',
@@ -340,6 +348,7 @@ export function PostCommentsList({
   onReact,
   onEdit,
   onDelete,
+  onRetry,
   onModerate,
   onSearchPeople,
   currentUserId,
@@ -430,6 +439,7 @@ export function PostCommentsList({
             onReact={onReact}
             onEdit={onEdit}
             onDelete={onDelete}
+            onRetry={onRetry}
             onModerate={onModerate}
             onSearchPeople={onSearchPeople}
             currentUserId={currentUserId}
@@ -500,6 +510,7 @@ export function FeedPosts({
   onFollowChange,
   onEditComment,
   onDeleteComment,
+  onRetryComment,
   onTagAdded,
   onTagFilter,
   onInterestUp,
@@ -1057,6 +1068,10 @@ export function FeedPosts({
       : undefined,
     onDelete: onDeleteComment
       ? (commentId: string) => onDeleteComment(post.feedId, post.id, commentId)
+      : undefined,
+    onRetry: onRetryComment
+      ? (comment: FeedComment) =>
+          onRetryComment(post.feedId, post.id, comment)
       : undefined,
     onSearchPeople: (q: string) => feedsApi.searchMembers(post.feedId, q),
     currentUserId,
@@ -2004,7 +2019,7 @@ export function FeedPosts({
                               {sharePost}
                             </ActionPillActions>
                           </ActionPill>
-                          {isLoggedIn && (
+                          {savedOffered(isLoggedIn) && (
                             <SavedButton
                               post={post}
                               className='text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:bg-interactive-active inline-flex size-7 items-center justify-center rounded-full transition-colors'

@@ -204,6 +204,14 @@ msgstr "{from} کان {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# ڪلاڪ} other {# ڪلاڪ}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> ← <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# منٽ} other {# منٽ}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "اڪائونٽ شامل ڪرڻ ۾ ناڪام"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "تبصرو شامل ڪرڻ ۾ ناڪام"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "فيڊ جا ذريعا لوڊ ڪرڻ ۾ ناڪامي"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "فيڊز لوڊ ڪرڻ ۾ ناڪام"
@@ -2720,6 +2730,10 @@ msgstr "فالو نه ڪري رهيا آهيو"
 msgid "Not found"
 msgstr "نه مليو"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "نه موڪليو ويو"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "سيٽ نه ٿيل"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "پوسٽ مواد"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "پوسٽ ٺهي وئي"
 
@@ -3017,6 +3032,10 @@ msgstr "{0} تي شايع ڪريو"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Bluesky فيڊ طور شايع ڪئي وئي"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "ٻين نيٽ ورڪن تي شايع ٿي رهيو آهي"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "گيم هار مڃجي؟"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "سائيڊبار جي ماپ تبديل ڪريو"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "ٻيهر ڪوشش ڪريو"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "تمام گهڻيون درخواستون"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "بهترين"
 

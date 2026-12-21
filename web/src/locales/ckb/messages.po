@@ -204,6 +204,14 @@ msgstr "لە {from} بۆ {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# کاتژمێر} other {# کاتژمێر}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> ← <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# خولەک} other {# خولەک}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "زیادکردنی هەژمار سەرکەوتوو نەبوو"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "زیادکردنی لێدوان سەرکەوتوو نەبوو"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "بارکردنی سەرچاوەکانی فید سەرکەوتوو نەبوو"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "بارکردنی Feedەکان سەرکەوتوو نەبوو"
@@ -2720,6 +2730,10 @@ msgstr "شوێنی ناکەویت"
 msgid "Not found"
 msgstr "نەدۆزرایەوە"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "نەنێردراوە"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "دانەنراوە"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "ناوەڕۆکی پۆست"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "پۆست دروستکرا"
 
@@ -3017,6 +3032,10 @@ msgstr "بڵاوکردنەوە بۆ {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "وەک فیدی Bluesky بڵاوکرایەوە"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "لە بڵاوکردنەوەدایە بۆ تۆڕەکانی تر"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "دەست لە یاری بکێشیتەوە؟"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "گۆڕینی قەبارەی لاتەنیشت"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "دووبارە هەوڵبدەرەوە"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "داواکاری زۆر زیاد"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "باشترین"
 

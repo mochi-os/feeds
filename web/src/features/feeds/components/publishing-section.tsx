@@ -89,9 +89,10 @@ export function PublishingSection({
     retry: false,
   })
   const [busy, setBusy] = useState<string | null>(null)
-  // Where an account's switch was moved to while its change goes: it moves
-  // when clicked, and shows what the server holds once the list is read again.
-  const [moving, setMoving] = useState<{ id: string; on: boolean } | null>(null)
+  // Where each account's switch was moved to while its change goes, by
+  // account id: it moves when clicked, and shows what the server holds once
+  // the list is read again. Another account's switch may move meanwhile.
+  const [moving, setMoving] = useState<Record<string, boolean>>({})
   const [kept, setKept] = useState<{ account: PublishAccount; count: number } | null>(
     null
   )
@@ -107,28 +108,25 @@ export function PublishingSection({
     return null
   }
 
-  const save = async (next: string[], removed?: PublishAccount) => {
+  // Sends the one account's change, not the list as last read, so a second
+  // switch moved before the first is answered keeps the first's change.
+  const toggle = async (account: PublishAccount, on: boolean) => {
+    setMoving((current) => ({ ...current, [account.id]: on }))
     try {
-      const answer = await feedsApi.setPublish(feedId, next)
+      const answer = await feedsApi.setPublish(feedId, account.id, on)
       await queryClient.invalidateQueries({ queryKey: ['feeds', 'publish', feedId] })
       await queryClient.invalidateQueries({ queryKey: ['feeds'] })
-      if (removed && answer.kept[removed.id]) {
-        setKept({ account: removed, count: answer.kept[removed.id] })
+      if (!on && answer.kept[account.id]) {
+        setKept({ account, count: answer.kept[account.id] })
       }
     } catch (err) {
       toast.error(getErrorMessage(err, t`Could not change where the feed publishes`))
     }
-  }
-
-  const toggle = async (account: PublishAccount, on: boolean) => {
-    setBusy(account.id)
-    setMoving({ id: account.id, on })
-    const next = on
-      ? [...publish, account.id]
-      : publish.filter((id) => id !== account.id)
-    await save(next, on ? undefined : account)
-    setBusy(null)
-    setMoving(null)
+    setMoving((current) => {
+      const rest = { ...current }
+      delete rest[account.id]
+      return rest
+    })
   }
 
   const forget = async (account: PublishAccount) => {
@@ -316,12 +314,8 @@ export function PublishingSection({
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Switch
-                  checked={
-                    moving?.id === account.id
-                      ? moving.on
-                      : publish.includes(account.id)
-                  }
-                  loading={busy === account.id}
+                  checked={moving[account.id] ?? publish.includes(account.id)}
+                  loading={account.id in moving || busy === account.id}
                   aria-label={t`Publish to ${account.identifier}`}
                   onCheckedChange={(on) => void toggle(account, on)}
                 />

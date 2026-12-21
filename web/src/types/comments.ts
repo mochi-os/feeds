@@ -42,6 +42,9 @@ export interface Comment {
   // The ids its writer picked as mentioned, as the JSON the server keeps;
   // empty where the writer's client sent none.
   mentions?: string
+  // The reader's own comment, kept from a send the feed's owner never
+  // answered: not yet delivered, until a send under its id is answered.
+  pending?: boolean
   children: Comment[]
 }
 
@@ -66,9 +69,14 @@ export interface FeedComment {
   attachmentCaption?: string
   // The ids the comment's writer picked as mentioned, which an edit keeps.
   mentions?: string[]
+  // The comment it answers; none for a comment on the post itself.
+  parent?: string
   // A copy shown before the server has answered: the send that showed it,
   // which takes it back if it fails. The server's copy has none.
   sending?: string
+  // The reader's own comment, kept by their server from a send the feed's
+  // owner never answered: shown as not sent, with a retry under its id.
+  pending?: boolean
 }
 
 // Create comment

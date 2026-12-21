@@ -204,6 +204,14 @@ msgstr "аз {from} то {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# соат} other {# соат}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# дақиқа} other {# дақиқа}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "Илова кардани ҳисоб ба анҷом нарасид"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "Илова кардани шарҳ ба анҷом нарасид"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Бор кардани сарчашмаҳои ҷараён муваффақ нашуд"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Боркунии фидҳо ба анҷом нарасид"
@@ -2720,6 +2730,10 @@ msgstr "Обуна нашудаед"
 msgid "Not found"
 msgstr "Ёфт нашуд"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Фиристода нашуд"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Танзим нашудааст"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "Мӯҳтавои пост"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Пост эҷод шуд"
 
@@ -3017,6 +3032,10 @@ msgstr "Нашр дар {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Ҳамчун фиди Bluesky нашр шуд"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Дар шабакаҳои дигар нашр мешавад"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "Аз бозӣ таслим шудан?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Тағйир додани андозаи панели паҳлӯ"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Аз нав кӯшиш кунед"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "Дархостҳои аз ҳад зиёд"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Беҳтарин"
 

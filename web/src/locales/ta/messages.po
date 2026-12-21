@@ -204,6 +204,14 @@ msgstr "{from} முதல் {to} வரை"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# மணி நேரம்} other {# மணி நேரம்}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# நிமிடம்} other {# நிமிடங்கள்}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "கணக்கைச் சேர்க்க முடியவில்லை"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "கருத்தைச் சேர்க்க முடியவில்லை"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "ஊட்ட மூலங்களை ஏற்ற முடியவில்லை"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "ஃபீடுகளை ஏற்ற முடியவில்லை"
@@ -2720,6 +2730,10 @@ msgstr "பின்தொடரவில்லை"
 msgid "Not found"
 msgstr "கிடைக்கவில்லை"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "அனுப்பப்படவில்லை"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "அமைக்கப்படவில்லை"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "பதிவு உள்ளடக்கம்"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "பதிவு உருவாக்கப்பட்டது"
 
@@ -3017,6 +3032,10 @@ msgstr "{0} இல் வெளியிடு"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Bluesky ஊட்டமாக வெளியிடப்பட்டது"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "பிற நெட்வொர்க்குகளில் வெளியிடப்படுகிறது"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "விளையாட்டிலிருந்து விலகவ�
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "பக்கப்பட்டியின் அளவை மாற்று"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "மீண்டும் முயற்சிக்கவும்"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "மிக அதிகமான கோரிக்கைகள்"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "சிறந்தவை"
 

@@ -204,6 +204,14 @@ msgstr "{from} ដល់ {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, other {# ម៉ោង}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, other {# នាទី}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "បរាជ័យក្នុងការបន្ថែមគណនី"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "បរាជ័យក្នុងការបន្ថែមមតិយោបល់"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "បរាជ័យក្នុងការផ្ទុកប្រភពព័ត៌មាន"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "បរាជ័យក្នុងការផ្ទុកព័ត៌មានបង្ហាញ"
@@ -2720,6 +2730,10 @@ msgstr "មិនកំពុងតាមដាន"
 msgid "Not found"
 msgstr "រកមិនឃើញ"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "មិនបានផ្ញើ"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "មិនបានកំណត់"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "មាតិកាប្រកាស"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "បានបង្កើតប្រកាស"
 
@@ -3017,6 +3032,10 @@ msgstr "បោះផ្សាយទៅ {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "បានបោះផ្សាយជាព័ត៌មានបង្ហាញ Bluesky"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "កំពុងបោះផ្សាយទៅបណ្ដាញផ្សេងទៀត"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "ចុះចាញ់ហ្គេម?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "ប្ដូរទំហំរបារចំហៀង"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "ព្យាយាមម្ដងទៀត"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "សំណើច្រើនពេក"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "កំពូល"
 

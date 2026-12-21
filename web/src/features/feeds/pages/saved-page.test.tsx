@@ -18,6 +18,7 @@ vi.mock('@/lib/saved', () => ({
   loadSaved: vi.fn(),
   clearSaved: vi.fn(),
   onSavedChange: () => () => {},
+  savedOffered: () => true,
 }))
 vi.mock('@mochi/web', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@mochi/web')>()),

@@ -204,6 +204,14 @@ msgstr "nuo {from} iki {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# valanda} few {# valandos} many {# valandų} other {# valandų}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minutė} few {# minutės} many {# minučių} other {# minučių}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "Nepavyko pridėti paskyros"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "Nepavyko pridėti komentaro"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Nepavyko įkelti srauto šaltinių"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Nepavyko įkelti srautų"
@@ -2720,6 +2730,10 @@ msgstr "Nesekama"
 msgid "Not found"
 msgstr "Nerasta"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Neišsiųsta"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Nenustatyta"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "Įrašo turinys"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Įrašas sukurtas"
 
@@ -3017,6 +3032,10 @@ msgstr "Skelbti į {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Paskelbta kaip Bluesky srautas"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Skelbiama kituose tinkluose"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "Pasiduoti game?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Keisti šoninės juostos dydį"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Bandyti dar kartą"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "Per daug užklausų"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Geriausia"
 

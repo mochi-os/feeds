@@ -168,6 +168,7 @@ function SinglePostPage() {
   const {
     handleAddComment,
     handleReplyToComment,
+    handleRetryComment,
     handleCommentReaction,
     commentProgress,
   } = useCommentActions({
@@ -426,6 +427,7 @@ function SinglePostPage() {
           onFollowChange={handleFollowChange}
           onEditComment={handleEditComment}
           onDeleteComment={handleDeleteComment}
+          onRetryComment={handleRetryComment}
           onTagAdded={handleTagAdded}
           onInterestUp={handleInterestUp}
           onInterestDown={handleInterestDown}

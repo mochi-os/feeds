@@ -12,18 +12,17 @@ import {
   type NavItem,
   onShellMessage,
   naturalCompare,
-  isDomainEntityRouting,
+  toast,
   useAuthStore,
-  usePreloadWhenIdle,
 } from '@mochi/web'
 import { Bookmark, Plus, RefreshCw, Rss, Search } from 'lucide-react'
 import { useFeedsStore } from '@/stores/feeds-store'
-import { loadSaved } from '@/lib/saved'
+import { loadSaved, savedOffered } from '@/lib/saved'
 import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
 import { useCreatePost } from '@/hooks/use-create-post'
+import { setLastFeed } from '@/hooks/use-feeds-storage'
 import { CreateFeedDialog } from '@/features/feeds/components/create-feed-dialog'
 import { NewPostDialog } from '@/features/feeds/components/new-post-dialog'
-import { newPostForm } from '@/features/feeds/components/new-post-part'
 
 function FeedsLayoutInner() {
   const { t } = useLingui()
@@ -72,12 +71,12 @@ function FeedsLayoutInner() {
     }
   }, [refresh, load])
 
-  // Hydrate the saved-posts mirror so bookmarks reflect server state. Saved
-  // posts are a signed-in reader's own, and the list is an action of the
-  // app's, which a domain routed to one feed does not answer.
+  // Hydrate the saved-posts mirror so bookmarks reflect server state, where
+  // saved posts are offered (savedOffered).
+  const saved = savedOffered(isLoggedIn)
   useEffect(() => {
-    if (isLoggedIn && !isDomainEntityRouting()) void loadSaved()
-  }, [isLoggedIn])
+    if (saved) void loadSaved()
+  }, [saved])
 
   // The feed whose New post was pressed, for NewPostDialog: the sidebar's
   // record where it holds one, else the page's own. The sidebar may not have
@@ -99,10 +98,6 @@ function FeedsLayoutInner() {
   // Handle new post submission
   const { submit: handleNewPost, progress: createProgress } = useCreatePost()
 
-  // The dialog mounts only once a feed's New post names it, so its form is
-  // asked for here, once the page has settled, to be there for the first press.
-  usePreloadWhenIdle(newPostForm)
-
   const sidebarData: SidebarData = useMemo(() => {
     // Show full feed navigation regardless of context
     // Sort feeds alphabetically by name
@@ -118,6 +113,9 @@ function FeedsLayoutInner() {
         id: feed.id,
         title: feed.name,
         url: APP_ROUTES.FEEDS.VIEW(id),
+        // Picking a feed here makes it the one the app opens on; opening it
+        // from a notification or a link does not.
+        onSelect: () => setLastFeed(id),
         icon: Rss,
         badge: feed.unreadPosts > 0 ? String(feed.unreadPosts) : undefined,
       }
@@ -128,7 +126,8 @@ function FeedsLayoutInner() {
     const allFeedsItem: NavItem = {
       id: 'all-feeds',
       title: allFeedsLabel,
-      url: '/',
+      url: APP_ROUTES.HOME,
+      onSelect: () => setLastFeed(null),
       icon: Rss,
       aggregate: true,
       badge: totalUnread > 0 ? String(totalUnread) : undefined,
@@ -136,20 +135,28 @@ function FeedsLayoutInner() {
 
     // Build action items (moved to bottom)
     const actionItems: NavItem[] = [
-      { title: t`Saved`, icon: Bookmark, url: '/saved' },
+      ...(saved ? [{ title: t`Saved`, icon: Bookmark, url: '/saved' }] : []),
       { title: t`Find feeds`, icon: Search, url: '/find' },
       { title: t`Create feed`, icon: Plus, onClick: openCreateFeedDialog },
     ]
 
-    // A roster that failed to load says so with a way to ask again, rather
-    // than leaving an empty sidebar.
+    // A roster that failed to load says so, with the server's reason and a
+    // way to ask again, rather than leaving an empty sidebar. A retry that
+    // fails again says why, since a refusal a retry cannot lift (a block, a
+    // session that ended) would otherwise look like nothing happened.
     const retryItems: NavItem[] = error
       ? [
           {
             title: t`Retry feeds load`,
+            meta: error,
+            // Whole in the tooltip, which the row's width would cut short.
+            tooltipAlways: true,
             icon: RefreshCw,
             onClick: () => {
-              void refresh()
+              void refresh().then(() => {
+                const reason = useFeedsStore.getState().error
+                if (reason) toast.error(reason)
+              })
             },
             className: 'text-destructive',
           },
@@ -170,7 +177,7 @@ function FeedsLayoutInner() {
     ]
 
     return { navGroups: groups }
-  }, [feeds, error, refresh, openCreateFeedDialog, t])
+  }, [feeds, error, refresh, openCreateFeedDialog, saved, t])
 
   return (
     <MapTilesProvider tiles={tiles}>

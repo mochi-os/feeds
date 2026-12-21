@@ -204,6 +204,14 @@ msgstr "{from} થી {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# કલાક} other {# કલાક}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# મિનિટ} other {# મિનિટ}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "એકાઉન્ટ ઉમેરવામાં નિષ્ફળ"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "ટિપ્પણી ઉમેરવામાં નિષ્ફળ"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "ફીડ સ્રોતો લોડ કરવામાં નિષ્ફળ"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "ફીડ્સ લોડ કરવામાં નિષ્ફળ"
@@ -2720,6 +2730,10 @@ msgstr "ફોલો કરી રહ્યાં નથી"
 msgid "Not found"
 msgstr "મળ્યું નથી"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "મોકલાયું નથી"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "સેટ કર્યું નથી"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "પોસ્ટ સામગ્રી"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "પોસ્ટ બનાવી"
 
@@ -3017,6 +3032,10 @@ msgstr "{0} પર પ્રકાશિત કરો"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Bluesky ફીડ તરીકે પ્રકાશિત થયું"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "અન્ય નેટવર્ક પર પ્રકાશિત થઈ રહ્યું છે"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "ગેમ રિઝાઇન કરો?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "સાઇડબારનું કદ બદલો"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "ફરી પ્રયાસ કરો"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "ઘણી બધી વિનંતીઓ"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "શ્રેષ્ઠ"
 

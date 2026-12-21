@@ -204,6 +204,14 @@ msgstr "{from} {to} kama"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# ura} other {# uranaka}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minuto} other {# minutonaka}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "Janiw cuenta yapxataña atkiti"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "Janiw comentario yapxataña atkiti"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Janiw feed jalsunak apaqañ atkiti"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Janiw feednak apaqaña atkiti"
@@ -2720,6 +2730,10 @@ msgstr "Janiw arkatäkiti"
 msgid "Not found"
 msgstr "Janiw jikxatatäkiti"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Janiw apayatäkiti"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Jan wakichata"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "Qillqata contenido"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Qillqata luratawa"
 
@@ -3017,6 +3032,10 @@ msgstr "{0} ukar yatiyaña"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Bluesky feed ukham yatiyata"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Yaqha red ukanakar yatiyaskiwa"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "¿Atipjayasiñati?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Thiya panel tamaño mayjt'ayaña"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Wasitat yant'aña"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "Walja mayiwinaka"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Wali suma"
 

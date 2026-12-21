@@ -3,7 +3,8 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import type { FeedComment } from '@/types'
-import { addressByAuthor, getAppPath, path, tryPath } from '@mochi/web'
+import { addressByAuthor, getAppPath, tryPath } from '@mochi/web'
+import endpoints from '@/api/endpoints'
 
 interface PostRow {
   id: string
@@ -23,7 +24,8 @@ export const commentAssets = (
   commentId: string
 ): string | undefined =>
   tryPath(
-    () => `${getAppPath()}/${path`${feedId}/-/${postId}/${commentId}/asset`}`
+    () =>
+      `${getAppPath()}/${endpoints.feeds.comment.assets(feedId, postId, commentId)}`
   )
 
 // One asset address per commenter across every post's comments, so the

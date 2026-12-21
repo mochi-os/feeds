@@ -204,6 +204,14 @@ msgstr "{from} nepi ka {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# jam} other {# jam}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# menit} other {# menit}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "Gagal nambahkeun akun"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "Gagal nambahkeun koméntar"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Gagal ngamuat sumber feed"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Gagal mungkahan feed"
@@ -2720,6 +2730,10 @@ msgstr "Teu nuturkeun"
 msgid "Not found"
 msgstr "Teu kapanggih"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Teu dikirim"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Teu disetel"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "Eusi pos"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Pos dijieun"
 
@@ -3017,6 +3032,10 @@ msgstr "Medalkeun ka {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Dipedalkeun salaku feed Bluesky"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Keur dipedalkeun ka jaringan séjén"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "Nyerah tina kaulinan?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Robah ukuran bar sisi"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Cobian deui"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "Seueur teuing pamundut"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Pangalusna"
 

@@ -204,6 +204,14 @@ msgstr "{from} සිට {to} දක්වා"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {පැය #ක්} other {පැය #ක්}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {මිනිත්තු #ක්} other {මිනිත්තු #ක්}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "ගිණුම එක් කිරීමට අසමත් විය"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "අදහස එක් කිරීමට අසමත් විය"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "සංග්‍රහ මූලාශ්‍ර පූරණය කිරීමට අසමත් විය"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "සංග්‍රහ පූරණය කිරීමට අසමත් විය"
@@ -2720,6 +2730,10 @@ msgstr "අනුගමනය නොකරයි"
 msgid "Not found"
 msgstr "හමු නොවීය"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "යවා නැත"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "සකසා නැත"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "පළ කිරීමේ අන්තර්ගතය"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "පළ කිරීම සාදන ලදී"
 
@@ -3017,6 +3032,10 @@ msgstr "{0} වෙත පළ කරන්න"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Bluesky සංග්‍රහයක් ලෙස පළ කරන ලදී"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "වෙනත් ජාල වෙත පළ කරමින්"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "ක්‍රීඩාවෙන් ඉල්ලා අස්වන්න�
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "පැති තීරුවේ විශාලත්වය වෙනස් කරන්න"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "නැවත උත්සාහ කරන්න"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "ඉල්ලීම් ඕනෑවට වඩා වැඩියි"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "හොඳම"
 

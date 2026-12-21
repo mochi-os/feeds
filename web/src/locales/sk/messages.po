@@ -204,6 +204,14 @@ msgstr "od {from} do {to}"
 msgid "{h, plural, one {# hour} other {# hours}}"
 msgstr "{h, plural, one {# hodina} few {# hodiny} many {# hodín} other {# hodín}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/features/feeds/utils.ts
 msgid "{m, plural, one {# minute} other {# minutes}}"
 msgstr "{m, plural, one {# minúta} few {# minúty} many {# minút} other {# minút}}"
@@ -1621,6 +1629,7 @@ msgid "Failed to add account"
 msgstr "Nepodarilo sa pridať účet"
 
 #: src/hooks/use-comment-actions.ts
+#: src/hooks/use-comment-actions.ts
 msgid "Failed to add comment"
 msgstr "Nepodarilo sa pridať komentár"
 
@@ -1756,6 +1765,7 @@ msgid "Failed to load feed sources"
 msgstr "Nepodarilo sa načítať zdroje kanála"
 
 #: src/routes/_authenticated/index.tsx
+#: src/routes/_authenticated/share.tsx
 #: src/stores/feeds-store.ts
 msgid "Failed to load feeds"
 msgstr "Nepodarilo sa načítať kanály"
@@ -2720,6 +2730,10 @@ msgstr "Nesledujete"
 msgid "Not found"
 msgstr "Nenájdené"
 
+#: src/features/feeds/components/comment-thread.tsx
+msgid "Not sent"
+msgstr "Neodoslané"
+
 #: ../../../lib/web/src/components/ui/editable-field-row.tsx
 msgid "Not set"
 msgstr "Nenastavené"
@@ -2917,6 +2931,7 @@ msgid "Post content"
 msgstr "Obsah príspevku"
 
 #: src/hooks/use-create-post.ts
+#: src/hooks/use-create-post.ts
 msgid "Post created"
 msgstr "Príspevok vytvorený"
 
@@ -3017,6 +3032,10 @@ msgstr "Publikovať do {0}"
 #: src/features/feeds/components/publishing-section.tsx
 msgid "Published as a Bluesky feed"
 msgstr "Publikované ako kanál Bluesky"
+
+#: src/features/feeds/components/post-headline.tsx
+msgid "Publishing to other networks"
+msgstr "Publikuje sa do iných sietí"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3301,9 +3320,10 @@ msgstr "Vzdať hru?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Zmeniť veľkosť bočného panela"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: src/features/feeds/components/comment-thread.tsx
 msgid "Retry"
 msgstr "Skúsiť znova"
 
@@ -3942,6 +3962,7 @@ msgid "Too many requests"
 msgstr "Príliš veľa požiadaviek"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Najlepšie"
 

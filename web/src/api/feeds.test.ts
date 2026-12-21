@@ -305,18 +305,13 @@ describe('answers from inside the envelope', () => {
   })
 })
 
-// A copy on another network that went without a file says so once the post
-// is made or edited, a line each as the server words it.
+// A copy on another network that went without a file says so once an edit
+// is made, a line each as the server words it. A new post's copies are made
+// after it is answered, and its card says what they went without.
 describe('feedsApi unsent', () => {
   beforeEach(() => {
     post.mockReset()
     warning.mockReset()
-  })
-
-  it('warns of each file a new post went without', async () => {
-    post.mockResolvedValue({ data: { id: 'p', unsent: ['First', 'Second'] } })
-    await feedsApi.createPost({ feed: 'f', body: 'b' })
-    expect(warning.mock.calls).toEqual([['First'], ['Second']])
   })
 
   it('warns of each file an edit went without', async () => {
@@ -325,10 +320,16 @@ describe('feedsApi unsent', () => {
     expect(warning.mock.calls).toEqual([['Third']])
   })
 
-  it('says nothing where every copy went whole', async () => {
-    post.mockResolvedValue({ data: { id: 'p', unsent: [] } })
-    await feedsApi.createPost({ feed: 'f', body: 'b' })
-    post.mockResolvedValue({ data: { id: 'p' } })
+  it('says nothing where every copy of an edit went whole', async () => {
+    post.mockResolvedValue({ data: { success: true, unsent: [] } })
+    await feedsApi.editPost({ feed: 'f', post: 'p', body: 'b' })
+    post.mockResolvedValue({ data: { success: true } })
+    await feedsApi.editPost({ feed: 'f', post: 'p', body: 'b' })
+    expect(warning).not.toHaveBeenCalled()
+  })
+
+  it('says nothing of a new post, whose copies are made after its answer', async () => {
+    post.mockResolvedValue({ data: { id: 'p', unsent: ['First'] } })
     await feedsApi.createPost({ feed: 'f', body: 'b' })
     expect(warning).not.toHaveBeenCalled()
   })

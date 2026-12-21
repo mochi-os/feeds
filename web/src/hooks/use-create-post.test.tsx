@@ -55,8 +55,8 @@ describe('useCreatePost resending', () => {
   })
 
   // Shown in the feed, the first was made though its answer was lost: the
-  // same post sent now is a second one, meant.
-  it('sends the same post as a new one once the first shows in the feed', async () => {
+  // retry settles the draft rather than sending it, or its files, again.
+  it('settles the draft, sending nothing, once the first shows in the feed', async () => {
     createPost.mockRejectedValue(new Error('lost'))
     const client = new QueryClient()
     const result = submitter(client)
@@ -64,20 +64,18 @@ describe('useCreatePost resending', () => {
     // CONTROL: not yet shown, the same post goes under the same id.
     await act(() => result.current.submit(input('Hello')).catch(() => {}))
     expect(sentId(1)).toBe(sentId(0))
+    const first = sentId(0)
     client.setQueryData(['posts', 'f1', { aggregate: false }], {
-      pages: [{ posts: [{ id: sentId(0) }] }],
+      pages: [{ posts: [{ id: first }] }],
       pageParams: [undefined],
     })
     createPost.mockClear().mockResolvedValue({})
     await act(() => result.current.submit(input('Hello')))
+    expect(createPost).not.toHaveBeenCalled()
+    // Settled, the id is let go: the same post written again is a new one.
+    await act(() => result.current.submit(input('Hello')))
     expect(sentId(0)).toMatch(/^[0-9a-f]{32}$/)
-    expect(sentId(0)).not.toBe(
-      (
-        client.getQueryData(['posts', 'f1', { aggregate: false }]) as never as {
-          pages: { posts: { id: string }[] }[]
-        }
-      ).pages[0].posts[0].id
-    )
+    expect(sentId(0)).not.toBe(first)
   })
 
   it('sends an edited post as a new one', async () => {

@@ -460,7 +460,11 @@ def function_mastodon_save(context, account, home, id, on=True):
 	if not shown:
 		return {"error": mochi.app.label("errors.post_not_found")}
 	if on:
-		saved_set(identity["id"], shown["feed"], id, json.encode({"id": id, "feed": shown["feed"], "feed_name": shown["feed_name"], "feed_fingerprint": shown["fingerprint"], "body": shown["body"], "created": shown["created"]}))
+		post = mochi.db.row("select * from posts where id=? and feed=?", id, shown["feed"])
+		if not post:
+			return {"error": mochi.app.label("errors.post_not_found")}
+		feed = mochi.db.row("select name, fingerprint from feeds where id=?", shown["feed"])
+		saved_set(identity["id"], shown["feed"], id, json.encode(saved_snapshot(post, feed)))
 	else:
 		mochi.db.execute("delete from saved where user=? and feed=? and post=?", identity["id"], shown["feed"], id)
 	return {"post": mastodon_post_of(id, identity["id"])}

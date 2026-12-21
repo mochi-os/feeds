@@ -278,6 +278,41 @@ describe('CommentThread image chip', () => {
   })
 })
 
+// The reader's own comment, kept by their server from a send the feed's
+// owner never answered, says it is not sent, with a retry under its id.
+describe('CommentThread pending comment', () => {
+  const kept: FeedComment = {
+    ...outsider,
+    subscriberId: 'me',
+    author: 'Me',
+    page: '',
+    body: 'Unanswered',
+    format: 'markdown',
+    pending: true,
+  }
+
+  beforeEach(() => {
+    i18n.load('en', {})
+    i18n.activate('en')
+  })
+
+  it('says its own pending comment is not sent, and retries it', async () => {
+    const onRetry = vi.fn()
+    show(kept, { currentUserId: 'me', onRetry })
+    expect(screen.getByText('Not sent')).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    })
+    expect(onRetry).toHaveBeenCalledWith(kept)
+  })
+
+  it('says nothing of a comment that is sent', () => {
+    show({ ...kept, pending: undefined }, { currentUserId: 'me', onRetry: vi.fn() })
+    expect(screen.queryByText('Not sent')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+})
+
 // An edit that picks someone sends the ids of those picked whose tokens the
 // text still holds, so the owner tells the people it newly mentions; one that
 // picks no one sends none, and the owner matches names new to the edit.
@@ -293,9 +328,10 @@ describe('CommentThread edit mentions', () => {
   }
 
   async function startEdit(
-    onEdit: Parameters<typeof CommentThread>[0]['onEdit']
+    onEdit: Parameters<typeof CommentThread>[0]['onEdit'],
+    comment: FeedComment = mine
   ) {
-    show(mine, {
+    show(comment, {
       currentUserId: 'me',
       onEdit,
       onSearchPeople: async () => [{ id: 'ann', name: 'Ann' }],
@@ -315,8 +351,24 @@ describe('CommentThread edit mentions', () => {
     expect(editor.value).toBe('first words @[Ann] ')
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(onEdit).toHaveBeenCalledWith('c1', 'first words @[Ann]', [
-      'kept',
       'ann',
+      'kept',
+    ])
+  })
+
+  // At the maximum, the cut falls on the oldest kept id: the person the
+  // edit picks is sent, so the owner tells them.
+  it('keeps the people an edit picks where the comment already keeps fifty', async () => {
+    const onEdit = vi.fn()
+    const kept = Array.from({ length: 50 }, (_, i) => `kept${i}`)
+    const editor = await startEdit(onEdit, { ...mine, mentions: kept })
+    fireEvent.change(editor, { target: { value: 'first words @An' } })
+    await screen.findByText('Ann')
+    fireEvent.keyDown(editor, { key: 'Enter' })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onEdit).toHaveBeenCalledWith('c1', 'first words @[Ann]', [
+      'ann',
+      ...kept.slice(0, 49),
     ])
   })
 
