@@ -29,22 +29,27 @@ export function CommentAttachments({
   const address = (att: { id: string; url?: string }) =>
     att.url ?? attachmentAddress(feedId, att.id) ?? ''
 
+  // A gap of its own above the files: the text above ends on its line
+  // height alone, which leaves a one-line comment's image too close.
   return (
-    <AttachmentGallery
-      attachments={shown}
-      // authenticatedUrl, as the post gallery does: inside the sandboxed shell
-      // iframe an <img> sends no cookies, so a private container's attachment
-      // 401s and the thumbnail silently never appears. Only the post gallery
-      // had this; comment attachments in a private feed/forum were invisible.
-      getUrl={(att) => authenticatedUrl(normalizeEntityUrl(address(att)))}
-      getThumbnailUrl={(att) =>
-        authenticatedUrl(
-          normalizeEntityUrl(
-            att.thumbnail_url ?? `${address(att)}${att.url ? '' : '/thumbnail'}`
+    <div className='mt-2'>
+      <AttachmentGallery
+        attachments={shown}
+        // authenticatedUrl, as the post gallery does: inside the sandboxed shell
+        // iframe an <img> sends no cookies, so a private container's attachment
+        // 401s and the thumbnail silently never appears. Only the post gallery
+        // had this; comment attachments in a private feed/forum were invisible.
+        getUrl={(att) => authenticatedUrl(normalizeEntityUrl(address(att)))}
+        getThumbnailUrl={(att) =>
+          authenticatedUrl(
+            normalizeEntityUrl(
+              att.thumbnail_url ??
+                `${address(att)}${att.url ? '' : '/thumbnail'}`
+            )
           )
-        )
-      }
-      rowHeight={80}
-    />
+        }
+        rowHeight={80}
+      />
+    </div>
   )
 }
