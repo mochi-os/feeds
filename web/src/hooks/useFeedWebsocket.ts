@@ -28,6 +28,7 @@ interface FeedWebsocketEvent {
     | 'react/post'
     | 'react/comment'
     | 'feed/update'
+    | 'feed/resynced'
     | 'feed/removed'
     | 'feed/deleted'
     | 'tag/add'
@@ -106,7 +107,9 @@ export function useFeedWebsocket(
       // initial posts (server flipped `populated`); re-run the route loader so
       // the feed leaves its loading state. It also falls through to the query
       // invalidation below.
-      if (eventType === 'feed/update') {
+      // A feed/resynced means this server pulled the feed from its owner
+      // again, so anything in it may have changed: it reloads the same way.
+      if (eventType === 'feed/update' || eventType === 'feed/resynced') {
         onSyncRef.current?.()
       }
 
@@ -136,6 +139,7 @@ export function useFeedWebsocket(
         case 'react/post':
         case 'react/comment':
         case 'feed/update':
+        case 'feed/resynced':
         case 'tag/add':
         case 'tag/remove':
           // A frame about one post changes that post where it stands. Only

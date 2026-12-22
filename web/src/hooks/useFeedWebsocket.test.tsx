@@ -145,3 +145,29 @@ describe('useFeedWebsocket frames about posts', () => {
     expect(reloads()).toBe(1)
   })
 })
+
+// The server sends feed/resynced once it has pulled the whole feed from its
+// owner again, so anything on the page may be out of date.
+describe('useFeedWebsocket after a resync', () => {
+  it('reloads the page and the posts', () => {
+    applyFrame.mockReturnValue(false)
+    const client = new QueryClient()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const onSync = vi.fn()
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    renderHook(() => useFeedWebsocket('fp1', 'me', vi.fn(), onSync), {
+      wrapper,
+    })
+    const handle = subscribe.mock.calls[0][1] as Handler
+
+    handle({ type: 'feed/resynced', feed: 'feed-1' })
+
+    expect(onSync).toHaveBeenCalledTimes(1)
+    const keys = invalidate.mock.calls.map(([filters]) =>
+      (filters?.queryKey as string[] | undefined)?.join('/')
+    )
+    expect(keys).toEqual(['posts', 'feeds/single-post'])
+  })
+})
