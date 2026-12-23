@@ -50,7 +50,10 @@ export function useFeedsWebsocket(
   const queryClient = useQueryClient()
   const authReady = useAuthStore((state) => state.isInitialized)
   const signedIn = useAuthStore((state) => state.isAuthenticated)
-  const authToken = useAuthStore((state) => state.token)
+  // The account, not the token: the shell sends a fresh token every ten
+  // minutes, and the manager reads it from the store whenever it connects.
+  // Closing the socket on each refresh lost the events sent in the gap.
+  const identity = useAuthStore((state) => state.identity)
   const userIdRef = useRef(userId)
   const onUpdateRef = useRef(onUpdate)
   const onNewPostRef = useRef(onNewPost)
@@ -144,5 +147,5 @@ export function useFeedsWebsocket(
     }
 
     return entityWebsocketManager.subscribe(feedsKey, handleMessage)
-  }, [authReady, signedIn, authToken, queryClient])
+  }, [authReady, signedIn, identity, queryClient])
 }
