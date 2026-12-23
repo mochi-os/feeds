@@ -1093,6 +1093,8 @@ const downloadBackup = async (
   const blob = await client.get<Blob>(endpoints.feeds.backupFile(feedId), {
     params: { account, name },
     responseType: 'blob',
+    // A large archive takes longer than the client's own 30 seconds.
+    timeout: 0,
   })
   return shellSaveBlob(blob, name)
 }
