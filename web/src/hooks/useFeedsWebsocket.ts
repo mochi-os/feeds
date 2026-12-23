@@ -41,11 +41,16 @@ interface FeedWebsocketEvent {
   sender?: string
 }
 
+/**
+ * Subscribe to every listed feed's events. `onSync` fires when a feed as a
+ * whole has changed (feed/update, feed/resynced) and the lists of posts reload.
+ */
 export function useFeedsWebsocket(
   feeds: ListedFeed[],
   userId?: string,
   onUpdate?: (feedId: string) => void,
-  onNewPost?: (postId: string | undefined, feedId: string) => void
+  onNewPost?: (postId: string | undefined, feedId: string) => void,
+  onSync?: () => void
 ) {
   const queryClient = useQueryClient()
   const authReady = useAuthStore((state) => state.isInitialized)
@@ -54,12 +59,14 @@ export function useFeedsWebsocket(
   const userIdRef = useRef(userId)
   const onUpdateRef = useRef(onUpdate)
   const onNewPostRef = useRef(onNewPost)
+  const onSyncRef = useRef(onSync)
   const feedsRef = useRef(feeds)
 
   // Keep refs updated
   userIdRef.current = userId
   onUpdateRef.current = onUpdate
   onNewPostRef.current = onNewPost
+  onSyncRef.current = onSync
   feedsRef.current = feeds
 
   useEffect(() => {
@@ -99,6 +106,10 @@ export function useFeedsWebsocket(
       if (data.type === 'feed/removed' || data.type === 'feed/deleted') {
         void useFeedsStore.getState().refresh()
         onUpdateRef.current?.(data.feed)
+      }
+
+      if (data.type === 'feed/update' || data.type === 'feed/resynced') {
+        onSyncRef.current?.()
       }
 
       // Increment sidebar unread count for new posts
