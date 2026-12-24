@@ -216,12 +216,14 @@ describe('useFeedsWebsocket frames on the aggregate key', () => {
     expect(reloads()).toBe(0)
   })
 
-  it('reloads the list when the socket reopens', () => {
+  it('reloads the list when the socket reopens, and tells the page', () => {
     applyFrame.mockReturnValue(false)
-    const { handle, reloads } = listen()
+    const onSync = vi.fn()
+    const { handle, reloads } = listen(undefined, onSync)
 
     handle({ type: 'socket/reopen' })
 
+    expect(onSync).toHaveBeenCalledTimes(1)
     expect(reloads()).toBe(1)
   })
 })

@@ -43,7 +43,8 @@ interface FeedWebsocketEvent {
 
 /**
  * Subscribe to every listed feed's events. `onSync` fires when a feed as a
- * whole has changed (feed/update, feed/resynced) and the lists of posts reload.
+ * whole has changed (feed/update, feed/resynced), or the socket opens again
+ * after a drop, and the lists of posts reload.
  */
 export function useFeedsWebsocket(
   feeds: ListedFeed[],
@@ -111,7 +112,12 @@ export function useFeedsWebsocket(
         onUpdateRef.current?.(data.feed)
       }
 
-      if (data.type === 'feed/update' || data.type === 'feed/resynced') {
+      // Each of these reloads the lists below, the last after a drop.
+      if (
+        data.type === 'feed/update' ||
+        data.type === 'feed/resynced' ||
+        data.type === 'socket/reopen'
+      ) {
         onSyncRef.current?.()
       }
 
