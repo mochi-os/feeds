@@ -226,7 +226,9 @@ export function EntityFeedPage({
 
   // Connect to WebSocket for real-time updates. onSync re-runs the route loader
   // when the owner finishes pushing a fresh subscriber's initial posts (server
-  // flips `populated`), so the feed leaves its loading state.
+  // flips `populated`), so the feed leaves its loading state, and after a
+  // resync. The list reloads with it, queued posts included, so they are no
+  // longer counted.
   useFeedWebsocket(
     feed.fingerprint ?? feed.id,
     currentUserId,
@@ -238,7 +240,10 @@ export function EntityFeedPage({
       if (postId && infinitePosts.some((post) => post.id === postId)) return
       newPosts.add(postId)
     },
-    () => void router.invalidate(),
+    () => {
+      newPosts.clear()
+      void router.invalidate()
+    },
     setGone
   )
 

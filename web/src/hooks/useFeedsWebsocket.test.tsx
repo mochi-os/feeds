@@ -35,7 +35,7 @@ vi.mock('@/lib/patch', () => ({ applyFrame }))
 type Handler = (event: Record<string, unknown>) => void
 
 /** Mounts the hook over one feed and gives its frame handler, with every reload of the post lists it asks for. */
-function listen(onUpdate?: (feedId: string) => void) {
+function listen(onUpdate?: (feedId: string) => void, onSync?: () => void) {
   const client = new QueryClient()
   const invalidate = vi.spyOn(client, 'invalidateQueries')
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -43,7 +43,13 @@ function listen(onUpdate?: (feedId: string) => void) {
   )
   renderHook(
     () =>
-      useFeedsWebsocket([{ id: 'feed-1', fingerprint: 'fp1' }], 'me', onUpdate),
+      useFeedsWebsocket(
+        [{ id: 'feed-1', fingerprint: 'fp1' }],
+        'me',
+        onUpdate,
+        vi.fn(),
+        onSync
+      ),
     { wrapper }
   )
   const handle = subscribe.mock.calls[0][1] as Handler
@@ -141,6 +147,36 @@ describe('useFeedsWebsocket frames about posts', () => {
     handle({ type: 'feed/update', feed: 'feed-1', sender: 'other' })
 
     expect(reloads()).toBe(1)
+  })
+})
+
+// The page counts new posts in its header, and stops once the list holds them.
+describe('useFeedsWebsocket frames about a feed as a whole', () => {
+  it.each(['feed/update', 'feed/resynced'])(
+    'tells the page the list reloads on %s',
+    (type) => {
+      applyFrame.mockReturnValue(false)
+      const onSync = vi.fn()
+      const { handle, reloads } = listen(undefined, onSync)
+
+      handle({ type: 'feeds/frame', frame: { type, feed: 'feed-1' } })
+
+      expect(onSync).toHaveBeenCalledTimes(1)
+      expect(reloads()).toBe(1)
+    }
+  )
+
+  it('says nothing for a new post, which waits to be shown', () => {
+    const onSync = vi.fn()
+    const { handle, reloads } = listen(undefined, onSync)
+
+    handle({
+      type: 'feeds/frame',
+      frame: { type: 'post/create', feed: 'feed-1', post: 'p1' },
+    })
+
+    expect(onSync).not.toHaveBeenCalled()
+    expect(reloads()).toBe(0)
   })
 })
 

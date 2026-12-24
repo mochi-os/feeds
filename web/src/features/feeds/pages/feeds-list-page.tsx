@@ -252,15 +252,23 @@ export function FeedsListPage({
     onMerge: handleShowNewPosts,
   })
 
-  // Connect to WebSockets for all subscribed feeds for real-time updates
-  useFeedsWebsocket(subscribedFeeds, userId, undefined, (postId, feedId) => {
-    // A post/create can arrive for a post the timeline already shows — RSS
-    // ingestion inserts the row immediately but defers the event until AI
-    // tagging completes, so a load in between sees the post before its
-    // event. Counting it would show a phantom "1 new post" in the header.
-    if (postId && aggregatePosts.some((post) => post.id === postId)) return
-    newPosts.add(postId, feedId)
-  })
+  // Connect to WebSockets for all subscribed feeds for real-time updates. When
+  // a feed as a whole changes the timeline reloads, queued posts included, so
+  // they are no longer counted.
+  useFeedsWebsocket(
+    subscribedFeeds,
+    userId,
+    undefined,
+    (postId, feedId) => {
+      // A post/create can arrive for a post the timeline already shows — RSS
+      // ingestion inserts the row immediately but defers the event until AI
+      // tagging completes, so a load in between sees the post before its
+      // event. Counting it would show a phantom "1 new post" in the header.
+      if (postId && aggregatePosts.some((post) => post.id === postId)) return
+      newPosts.add(postId, feedId)
+    },
+    () => void newPosts.clear()
+  )
 
   // Read tracking (multi-feed: null feedId, resolved per-post via data-feed-id attribute)
   const { markRead: rawMarkRead } = useMarkAsRead(null)
