@@ -46,6 +46,8 @@ interface UseInfinitePostsResult {
   hasNextPage: boolean
   fetchNextPage: () => void
   error: Error | null
+  /** When the list shown was asked for, from its first page. */
+  asked: number | undefined
   /** Fetch the list again without the reader having asked: their place is kept. */
   refetch: () => Promise<void>
   /** Fetch the list again because the reader asked for it as it now is. */
@@ -62,6 +64,8 @@ export type InfinitePostsPage = {
   cursor: string | undefined
   permissions: FeedPermissions | undefined
   hasAi: boolean
+  /** When it was asked for. */
+  asked: number
 }
 
 /**
@@ -142,6 +146,7 @@ export async function fetchPostsPage(
     sort,
     unread: unread ? '1' : undefined,
   }
+  const asked = Date.now()
   const response = aggregate
     ? await feedsApi.getAll({ ...cursor, tag })
     : await feedsApi.get(feedId as string, {
@@ -169,6 +174,7 @@ export async function fetchPostsPage(
     permissions: data.permissions,
 
     hasAi: data.hasAi ?? false,
+    asked,
   }
 }
 
@@ -407,6 +413,7 @@ export function useInfinitePosts({
     hasNextPage: query.hasNextPage,
     fetchNextPage: query.fetchNextPage,
     error: query.error ?? null,
+    asked: query.data?.pages?.[0]?.asked,
     refetch: async () => {
       await query.refetch()
     },
