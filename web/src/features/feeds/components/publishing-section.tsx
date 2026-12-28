@@ -374,7 +374,7 @@ function BackupsDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useLingui()
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['feeds', 'backups', feedId, account.id],
     queryFn: () => feedsApi.getBackups(feedId, account.id),
   })
@@ -400,6 +400,13 @@ function BackupsDialog({
       desc={
         isLoading ? (
           <ListSkeleton variant='simple' height='h-6' count={2} />
+        ) : error && !data ? (
+          <GeneralError
+            error={error}
+            minimal
+            mode='inline'
+            reset={() => void refetch()}
+          />
         ) : (
           <div className='space-y-2'>
             {files.length === 0 ? (

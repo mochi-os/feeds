@@ -495,6 +495,27 @@ describe('Publishing section', () => {
     )
   })
 
+  it('says the backups failed to load rather than that none was made', async () => {
+    state.getBackups
+      .mockReset()
+      .mockRejectedValueOnce(new Error('backups are down'))
+      .mockResolvedValue({ files: ['posts-2026-11.jsonl'] })
+    const user = userEvent.setup()
+    show()
+    await screen.findByText('@alice@mastodon.social')
+    await user.click(
+      screen.getAllByRole('button', { name: 'Account actions' })[0]
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Backups' }))
+    expect(await screen.findByText('backups are down')).toBeInTheDocument()
+    expect(screen.queryByText(/No backup has been made yet/)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(
+      await screen.findByRole('button', { name: 'posts-2026-11.jsonl' })
+    ).toBeInTheDocument()
+  })
+
   it('says why the last backup kept no repository', async () => {
     state.getBackups.mockReset().mockResolvedValue({
       files: ['posts-2026-11.jsonl'],
