@@ -43,7 +43,8 @@ interface FeedWebsocketEvent {
 
 /**
  * Subscribe to every listed feed's events. `onSync` fires when a feed as a
- * whole has changed (feed/update, feed/resynced) and the lists of posts reload.
+ * whole has changed (feed/update, feed/resynced), or the socket opens again
+ * after a drop, and the lists of posts reload.
  */
 export function useFeedsWebsocket(
   feeds: ListedFeed[],
@@ -55,7 +56,10 @@ export function useFeedsWebsocket(
   const queryClient = useQueryClient()
   const authReady = useAuthStore((state) => state.isInitialized)
   const signedIn = useAuthStore((state) => state.isAuthenticated)
-  const authToken = useAuthStore((state) => state.token)
+  // The account, not the token: the shell sends a fresh token every ten
+  // minutes, and the manager reads it from the store whenever it connects.
+  // Closing the socket on each refresh lost the events sent in the gap.
+  const identity = useAuthStore((state) => state.identity)
   const userIdRef = useRef(userId)
   const onUpdateRef = useRef(onUpdate)
   const onNewPostRef = useRef(onNewPost)
@@ -108,7 +112,12 @@ export function useFeedsWebsocket(
         onUpdateRef.current?.(data.feed)
       }
 
-      if (data.type === 'feed/update' || data.type === 'feed/resynced') {
+      // Each of these reloads the lists below, the last after a drop.
+      if (
+        data.type === 'feed/update' ||
+        data.type === 'feed/resynced' ||
+        data.type === 'socket/reopen'
+      ) {
         onSyncRef.current?.()
       }
 
@@ -155,5 +164,5 @@ export function useFeedsWebsocket(
     }
 
     return entityWebsocketManager.subscribe(feedsKey, handleMessage)
-  }, [authReady, signedIn, authToken, queryClient])
+  }, [authReady, signedIn, identity, queryClient])
 }

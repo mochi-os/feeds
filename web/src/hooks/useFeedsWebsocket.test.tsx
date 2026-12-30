@@ -14,7 +14,12 @@ const { subscribe, applyFrame, adjustUnread, refresh, auth } = vi.hoisted(
     applyFrame: vi.fn(),
     adjustUnread: vi.fn(),
     refresh: vi.fn(),
-    auth: { isInitialized: true, isAuthenticated: true, token: 'token' },
+    auth: {
+      isInitialized: true,
+      isAuthenticated: true,
+      token: 'token',
+      identity: 'me',
+    },
   })
 )
 
@@ -59,7 +64,11 @@ function listen(onUpdate?: (feedId: string) => void, onSync?: () => void) {
 beforeEach(() => {
   vi.clearAllMocks()
   subscribe.mockReturnValue(() => {})
-  Object.assign(auth, { isAuthenticated: true, token: 'token' })
+  Object.assign(auth, {
+    isAuthenticated: true,
+    token: 'token',
+    identity: 'me',
+  })
 })
 
 // Core refuses a socket with no signed-in user, and a refused one is retried
@@ -207,12 +216,14 @@ describe('useFeedsWebsocket frames on the aggregate key', () => {
     expect(reloads()).toBe(0)
   })
 
-  it('reloads the list when the socket reopens', () => {
+  it('reloads the list when the socket reopens, and tells the page', () => {
     applyFrame.mockReturnValue(false)
-    const { handle, reloads } = listen()
+    const onSync = vi.fn()
+    const { handle, reloads } = listen(undefined, onSync)
 
     handle({ type: 'socket/reopen' })
 
+    expect(onSync).toHaveBeenCalledTimes(1)
     expect(reloads()).toBe(1)
   })
 })
@@ -246,5 +257,43 @@ describe('useFeedsWebsocket frames about a feed gone', () => {
     })
 
     expect(refresh).not.toHaveBeenCalled()
+  })
+})
+
+// The shell sends a fresh token every ten minutes: closing the socket on each
+// lost whatever was sent in the gap.
+describe('useFeedsWebsocket and the account', () => {
+  function signed() {
+    const client = new QueryClient()
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    return renderHook(() => useFeedsWebsocket([{ id: 'feed-1' }], 'me'), {
+      wrapper,
+    })
+  }
+
+  it('keeps the socket through a token refresh', () => {
+    const unsubscribe = vi.fn()
+    subscribe.mockReturnValue(unsubscribe)
+    const { rerender } = signed()
+
+    Object.assign(auth, { token: 'token-2' })
+    rerender()
+
+    expect(unsubscribe).not.toHaveBeenCalled()
+    expect(subscribe).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens another for another account', () => {
+    const unsubscribe = vi.fn()
+    subscribe.mockReturnValue(unsubscribe)
+    const { rerender } = signed()
+
+    Object.assign(auth, { identity: 'other', token: 'token-2' })
+    rerender()
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1)
+    expect(subscribe).toHaveBeenCalledTimes(2)
   })
 })

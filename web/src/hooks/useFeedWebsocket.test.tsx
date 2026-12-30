@@ -12,7 +12,12 @@ const { subscribe, refresh, applyFrame, auth } = vi.hoisted(() => ({
   subscribe: vi.fn(),
   refresh: vi.fn(),
   applyFrame: vi.fn(),
-  auth: { isInitialized: true, isAuthenticated: true, token: 'token' },
+  auth: {
+    isInitialized: true,
+    isAuthenticated: true,
+    token: 'token',
+    identity: 'me',
+  },
 }))
 
 vi.mock('@mochi/web', () => ({
@@ -59,7 +64,11 @@ function mount(onGone: (reason: 'removed' | 'deleted') => void) {
 beforeEach(() => {
   vi.clearAllMocks()
   subscribe.mockReturnValue(() => {})
-  Object.assign(auth, { isAuthenticated: true, token: 'token' })
+  Object.assign(auth, {
+    isAuthenticated: true,
+    token: 'token',
+    identity: 'me',
+  })
 })
 
 // Core refuses a socket with no signed-in user, and a refused one is retried
@@ -169,5 +178,71 @@ describe('useFeedWebsocket after a resync', () => {
       (filters?.queryKey as string[] | undefined)?.join('/')
     )
     expect(keys).toEqual(['posts', 'feeds/single-post'])
+  })
+})
+
+// The shell sends a fresh token every ten minutes: closing the socket on each
+// lost whatever was sent in the gap.
+describe('useFeedWebsocket and the account', () => {
+  function signed() {
+    const client = new QueryClient()
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    return renderHook(() => useFeedWebsocket('fp1', 'me'), { wrapper })
+  }
+
+  it('keeps the socket through a token refresh', () => {
+    const unsubscribe = vi.fn()
+    subscribe.mockReturnValue(unsubscribe)
+    const { rerender } = signed()
+
+    Object.assign(auth, { token: 'token-2' })
+    rerender()
+
+    expect(unsubscribe).not.toHaveBeenCalled()
+    expect(subscribe).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens another for another account', () => {
+    const unsubscribe = vi.fn()
+    subscribe.mockReturnValue(unsubscribe)
+    const { rerender } = signed()
+
+    Object.assign(auth, { identity: 'other', token: 'token-2' })
+    rerender()
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1)
+    expect(subscribe).toHaveBeenCalledTimes(2)
+  })
+})
+
+// The manager sends socket/reopen after a drop. It names no feed, and the
+// feed's own page keys its list by the entity id, not the socket's fingerprint.
+describe('useFeedWebsocket after the socket reopens', () => {
+  it('reloads the page, its list and the open post', () => {
+    const client = new QueryClient()
+    const stale = (key: readonly unknown[]) => {
+      client.setQueryData(key, {})
+      return () => client.getQueryState(key)?.isInvalidated
+    }
+    const list = stale(['posts', 'feed-1', { feedId: 'feed-1' }])
+    const post = stale(['feeds', 'single-post', 'feed-1', 'p1'])
+    const other = stale(['feeds', 'info'])
+    const onSync = vi.fn()
+    const onNewPost = vi.fn()
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    renderHook(() => useFeedWebsocket('fp1', 'me', onNewPost, onSync), {
+      wrapper,
+    })
+    const handle = subscribe.mock.calls[0][1] as Handler
+
+    handle({ type: 'socket/reopen' })
+
+    expect(onSync).toHaveBeenCalledTimes(1)
+    expect(onNewPost).not.toHaveBeenCalled()
+    expect([list(), post(), other()]).toEqual([true, true, false])
   })
 })

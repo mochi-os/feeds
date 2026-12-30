@@ -50,6 +50,8 @@ describe('feedsApi.downloadBackup', () => {
     expect(get).toHaveBeenCalledWith('f1/-/backups/file', {
       params: { account: 'a1', name: 'posts-2026-11.jsonl' },
       responseType: 'blob',
+      // The client's own 30 seconds cut a large archive off part way.
+      timeout: 0,
     })
     expect(save).toHaveBeenCalledWith(blob, 'posts-2026-11.jsonl')
   })

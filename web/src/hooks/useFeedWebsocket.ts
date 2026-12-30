@@ -59,7 +59,10 @@ export function useFeedWebsocket(
   const queryClient = useQueryClient()
   const authReady = useAuthStore((state) => state.isInitialized)
   const signedIn = useAuthStore((state) => state.isAuthenticated)
-  const authToken = useAuthStore((state) => state.token)
+  // The account, not the token: the shell sends a fresh token every ten
+  // minutes, and the manager reads it from the store whenever it connects.
+  // Closing the socket on each refresh lost the events sent in the gap.
+  const identity = useAuthStore((state) => state.identity)
 
   // Use ref for userId so it doesn't cause reconnections
   const userIdRef = useRef(userId)
@@ -91,6 +94,19 @@ export function useFeedWebsocket(
       }
 
       const eventType = data.type as string
+
+      // The socket opened again after a drop, and what was sent meanwhile is
+      // lost. The event names no feed, and a list may be keyed by the feed's
+      // entity id, which this hook is not given, so every list is marked
+      // stale: only the ones on the page are fetched again.
+      if (eventType === 'socket/reopen') {
+        onSyncRef.current?.()
+        void queryClient.invalidateQueries({ queryKey: ['posts'] })
+        void queryClient.invalidateQueries({
+          queryKey: ['feeds', 'single-post'],
+        })
+        return
+      }
 
       // The owner removed this user from the feed, or deleted it. The local
       // copy is already purged, so refresh the sidebar and let the page say
@@ -178,5 +194,5 @@ export function useFeedWebsocket(
     const unsubscribe = entityWebsocketManager.subscribe(feedKey, handleMessage)
 
     return unsubscribe
-  }, [authReady, signedIn, authToken, feedKey, queryClient]) // Note: userId NOT in deps - uses ref instead
+  }, [authReady, signedIn, identity, feedKey, queryClient]) // Note: userId NOT in deps - uses ref instead
 }
