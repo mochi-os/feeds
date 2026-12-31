@@ -285,9 +285,7 @@ describe('Publishing section', () => {
     await waitFor(() =>
       expect(state.getPublish.mock.calls.length).toBeGreaterThan(1)
     )
-    await waitFor(() =>
-      expect(second).toHaveAttribute('aria-checked', 'false')
-    )
+    await waitFor(() => expect(second).toHaveAttribute('aria-checked', 'false'))
     expect(first).toHaveAttribute('aria-checked', 'true')
   })
 
@@ -389,7 +387,11 @@ describe('Publishing section', () => {
       await screen.findByRole('menuitem', { name: 'Import follows as sources' })
     )
     await waitFor(() =>
-      expect(state.importAccount).toHaveBeenCalledWith('feed-1', 'm1', 'follows')
+      expect(state.importAccount).toHaveBeenCalledWith(
+        'feed-1',
+        'm1',
+        'follows'
+      )
     )
     expect(state.success).toHaveBeenCalledWith('Added 4 sources', {
       id: 'progress',
