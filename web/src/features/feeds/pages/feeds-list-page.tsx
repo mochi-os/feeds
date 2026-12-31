@@ -141,6 +141,7 @@ export function FeedsListPage({
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    asked,
     refetch: refetchAggregate,
     reload: reloadAggregate,
     seen,
@@ -231,8 +232,9 @@ export function FeedsListPage({
   )
 
   // Count real-time new posts in the page header instead of injecting them
-  // while the user is reading the aggregate timeline.
-  const newPosts = usePendingItems()
+  // while the user is reading the aggregate timeline. A list asked for since,
+  // in another order say, has them in it; one filtered by tag may not.
+  const newPosts = usePendingItems(activeTag ? undefined : asked)
   const scrollRef = useRef<HTMLDivElement>(null)
   const handleShowNewPosts = useCallback(() => {
     newPosts.clear()

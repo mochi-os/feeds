@@ -147,6 +147,7 @@ export function EntityFeedPage({
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    asked,
     refetch: refreshPosts,
     reload: reloadPosts,
     seen,
@@ -205,8 +206,9 @@ export function EntityFeedPage({
   }, [feed.id, feed.fingerprint, isLoggedIn])
 
   // Count real-time new posts in the page header instead of injecting them
-  // while the user is reading.
-  const newPosts = usePendingItems()
+  // while the user is reading. A list asked for since, in another order say,
+  // has them in it; one filtered by tag may not.
+  const newPosts = usePendingItems(activeTag ? undefined : asked)
   const scrollRef = useRef<HTMLDivElement>(null)
   const handleShowNewPosts = useCallback(() => {
     newPosts.clear()

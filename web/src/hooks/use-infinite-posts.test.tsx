@@ -361,6 +361,7 @@ describe('a first page the route loader prefetched', () => {
       cursor: undefined,
       permissions: undefined,
       hasAi: false,
+      asked,
     }),
   })
 

@@ -7,11 +7,11 @@ import {
   QueryClientProvider,
   type InfiniteData,
 } from '@tanstack/react-query'
-import { useInfinitePosts } from '@/hooks'
+import { useFeedsWebsocket, useInfinitePosts } from '@/hooks'
 import type { FeedPost } from '@/types'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { feedsApi } from '@/api/feeds'
@@ -56,7 +56,7 @@ vi.mock('@/hooks', () => ({
     reload: async () => {},
     seen: undefined,
   })),
-  useFeedsWebsocket: () => {},
+  useFeedsWebsocket: vi.fn(),
   useMarkAsRead: () => ({ markRead: vi.fn() }),
   useReadOnScroll: () => ({ observePost: vi.fn() }),
   usePostActions: () => ({ handlePostReaction: vi.fn() }),
@@ -197,5 +197,41 @@ describe('All feeds tags', () => {
           ?.pages[0].posts[0].tags?.map((tag) => tag.label)
       ).toEqual(['quay'])
     )
+  })
+})
+
+// A list read afresh holds the posts that waited behind the count, so they are
+// no longer counted. One filtered by tag may lack them.
+describe('the All feeds count of new posts', () => {
+  // The header draws its actions twice, for a phone and a wider screen.
+  const counted = () =>
+    screen.queryAllByRole('button', { name: '1 new post' }).length > 0
+
+  it('ends once a list asked for since is shown, and stands under a tag filter', async () => {
+    vi.mocked(feedsApi.clearAllNotifications).mockResolvedValue(undefined)
+    user.isAuthenticated = true
+    i18n.loadAndActivate({ locale: 'en', messages: {} })
+    const list = vi.mocked(useInfinitePosts).getMockImplementation()!
+    let read = Date.now() - 1000
+    vi.mocked(useInfinitePosts).mockImplementation((options) => ({
+      ...list(options),
+      asked: read,
+    }))
+    const click = userEvent.setup()
+    page()
+    // At the top, arrivals join the list rather than wait.
+    const scroller = document.querySelector('.overflow-y-auto') as HTMLElement
+    scroller.scrollTop = 500
+    act(() => vi.mocked(useFeedsWebsocket).mock.lastCall?.[3]?.('w1', 'f1'))
+    expect(counted()).toBe(true)
+
+    // The filtered list, asked for since, and then the whole one again.
+    read = Date.now() + 1000
+    await click.click(await screen.findByRole('button', { name: '#harbour' }))
+    expect(screen.getByText('Filtered by tag:')).toBeInTheDocument()
+    expect(counted()).toBe(true)
+    await click.click(screen.getByRole('button', { name: 'harbour' }))
+    expect(counted()).toBe(false)
+    vi.mocked(useInfinitePosts).mockImplementation(list)
   })
 })

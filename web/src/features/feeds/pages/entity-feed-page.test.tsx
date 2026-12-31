@@ -4,11 +4,13 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useFeedWebsocket } from '@/hooks'
 import type { Feed, FeedPermissions, FeedPost } from '@/types'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { useAuthStore } from '@mochi/web'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useFeedsStore } from '@/stores/feeds-store'
 import { prefetchPosts } from '@/hooks/use-infinite-posts'
@@ -66,8 +68,19 @@ vi.mock('@/features/feeds/components/feed-gone', () => ({
 vi.mock('../components/feed-banner', () => ({ FeedBanner: () => null }))
 vi.mock('../components/follow-button', () => ({ FollowButton: () => null }))
 vi.mock('../components/feed-posts', () => ({
-  FeedPosts: ({ posts }: { posts: FeedPost[] }) => (
+  FeedPosts: ({
+    posts,
+    onTagFilter,
+  }: {
+    posts: FeedPost[]
+    onTagFilter?: (label: string) => void
+  }) => (
     <ul>
+      <li>
+        <button type='button' onClick={() => onTagFilter?.('harbour')}>
+          filter by harbour
+        </button>
+      </li>
       {posts.map((post) => (
         <li key={post.id}>{post.id}</li>
       ))}
@@ -77,8 +90,18 @@ vi.mock('../components/feed-posts', () => ({
 
 vi.mock('@mochi/web', async (original) => ({
   ...(await original<typeof import('@mochi/web')>()),
-  PageHeader: () => null,
-  SortSelector: () => null,
+  PageHeader: ({ actions }: { actions?: ReactNode }) => (
+    <header>{actions}</header>
+  ),
+  SortSelector: ({
+    onValueChange,
+  }: {
+    onValueChange: (value: string) => void
+  }) => (
+    <button type='button' onClick={() => onValueChange('top')}>
+      sort by top
+    </button>
+  ),
   LoadMoreTrigger: () => null,
   Main: ({ children }: { children: ReactNode }) => <main>{children}</main>,
   preloadWhenIdle: (part: unknown) => {
@@ -181,5 +204,49 @@ describe('the feed a reader opens', () => {
     // THE POINT: a notification or a link opens this page, and must not
     // replace the reader's own pick.
     expect(state.last).not.toHaveBeenCalled()
+  })
+})
+
+// A list read afresh holds the posts that waited behind the count, so they are
+// no longer counted. One filtered by tag may lack them.
+describe('the count of new posts', () => {
+  const count = () => screen.queryByRole('button', { name: '1 new post' })
+
+  it('stands under a tag filter, and ends once it is lifted or a new sort lists them', async () => {
+    useFeedsStore.setState({
+      setFeedSort: vi.fn().mockResolvedValue(undefined),
+    })
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 20))
+    const press = (name: string) =>
+      userEvent.click(screen.getByRole('button', { name }))
+    const arrive = async (post: string) => {
+      await pause()
+      act(() => vi.mocked(useFeedWebsocket).mock.lastCall?.[2]?.(post))
+      expect(count()).toBeTruthy()
+      await pause()
+    }
+    open()
+    expect(await screen.findByText('p1')).toBeTruthy()
+    // At the top, arrivals join the list rather than wait.
+    const scroller = document.querySelector('.overflow-y-auto') as HTMLElement
+    scroller.scrollTop = 500
+
+    await arrive('w1')
+    await press('filter by harbour')
+    await waitFor(() =>
+      expect(state.get).toHaveBeenLastCalledWith(
+        'f1',
+        expect.objectContaining({ tag: 'harbour' })
+      )
+    )
+    expect(await screen.findByText('p1')).toBeTruthy()
+    await pause()
+    expect(count()).toBeTruthy()
+    await press('harbour')
+    await waitFor(() => expect(count()).toBeNull())
+
+    await arrive('w2')
+    await press('sort by top')
+    await waitFor(() => expect(count()).toBeNull())
   })
 })
