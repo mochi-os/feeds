@@ -285,9 +285,7 @@ describe('Publishing section', () => {
     await waitFor(() =>
       expect(state.getPublish.mock.calls.length).toBeGreaterThan(1)
     )
-    await waitFor(() =>
-      expect(second).toHaveAttribute('aria-checked', 'false')
-    )
+    await waitFor(() => expect(second).toHaveAttribute('aria-checked', 'false'))
     expect(first).toHaveAttribute('aria-checked', 'true')
   })
 
@@ -389,7 +387,11 @@ describe('Publishing section', () => {
       await screen.findByRole('menuitem', { name: 'Import follows as sources' })
     )
     await waitFor(() =>
-      expect(state.importAccount).toHaveBeenCalledWith('feed-1', 'm1', 'follows')
+      expect(state.importAccount).toHaveBeenCalledWith(
+        'feed-1',
+        'm1',
+        'follows'
+      )
     )
     expect(state.success).toHaveBeenCalledWith('Added 4 sources', {
       id: 'progress',
@@ -493,6 +495,27 @@ describe('Publishing section', () => {
     await waitFor(() =>
       expect(state.error).toHaveBeenCalledWith('Download failed')
     )
+  })
+
+  it('says the backups failed to load rather than that none was made', async () => {
+    state.getBackups
+      .mockReset()
+      .mockRejectedValueOnce(new Error('backups are down'))
+      .mockResolvedValue({ files: ['posts-2026-11.jsonl'] })
+    const user = userEvent.setup()
+    show()
+    await screen.findByText('@alice@mastodon.social')
+    await user.click(
+      screen.getAllByRole('button', { name: 'Account actions' })[0]
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Backups' }))
+    expect(await screen.findByText('backups are down')).toBeInTheDocument()
+    expect(screen.queryByText(/No backup has been made yet/)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(
+      await screen.findByRole('button', { name: 'posts-2026-11.jsonl' })
+    ).toBeInTheDocument()
   })
 
   it('says why the last backup kept no repository', async () => {

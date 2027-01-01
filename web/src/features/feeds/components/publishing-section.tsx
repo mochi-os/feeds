@@ -10,8 +10,8 @@
 // server offers that the owner has no account on is listed with a way to set
 // one up.
 import { useState } from 'react'
-import { allowServers } from '@/lib/waiting'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { PublishAccount } from '@/types/feeds'
 import { plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
@@ -34,7 +34,7 @@ import {
 } from '@mochi/web'
 import { Archive, Download, MoreHorizontal, Rss, X } from 'lucide-react'
 import { feedsApi } from '@/api/feeds'
-import type { PublishAccount } from '@/types/feeds'
+import { allowServers } from '@/lib/waiting'
 
 // The network an account publishes on: a linked Mastodon account's is the
 // fediverse, as a hosted one's is.
@@ -93,9 +93,10 @@ export function PublishingSection({
   // account id: it moves when clicked, and shows what the server holds once
   // the list is read again. Another account's switch may move meanwhile.
   const [moving, setMoving] = useState<Record<string, boolean>>({})
-  const [kept, setKept] = useState<{ account: PublishAccount; count: number } | null>(
-    null
-  )
+  const [kept, setKept] = useState<{
+    account: PublishAccount
+    count: number
+  } | null>(null)
   const [archive, setArchive] = useState<PublishAccount | null>(null)
 
   const accounts = [...(data?.accounts ?? [])].sort((a, b) =>
@@ -114,13 +115,17 @@ export function PublishingSection({
     setMoving((current) => ({ ...current, [account.id]: on }))
     try {
       const answer = await feedsApi.setPublish(feedId, account.id, on)
-      await queryClient.invalidateQueries({ queryKey: ['feeds', 'publish', feedId] })
+      await queryClient.invalidateQueries({
+        queryKey: ['feeds', 'publish', feedId],
+      })
       await queryClient.invalidateQueries({ queryKey: ['feeds'] })
       if (!on && answer.kept[account.id]) {
         setKept({ account, count: answer.kept[account.id] })
       }
     } catch (err) {
-      toast.error(getErrorMessage(err, t`Could not change where the feed publishes`))
+      toast.error(
+        getErrorMessage(err, t`Could not change where the feed publishes`)
+      )
     }
     setMoving((current) => {
       const rest = { ...current }
@@ -151,7 +156,9 @@ export function PublishingSection({
     setBusy(account.id)
     try {
       await feedsApi.setGenerator(feedId, account.id, on)
-      await queryClient.invalidateQueries({ queryKey: ['feeds', 'publish', feedId] })
+      await queryClient.invalidateQueries({
+        queryKey: ['feeds', 'publish', feedId],
+      })
       toast.success(
         on ? t`Published as a Bluesky feed` : t`No longer a Bluesky feed`
       )
@@ -374,7 +381,7 @@ function BackupsDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useLingui()
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['feeds', 'backups', feedId, account.id],
     queryFn: () => feedsApi.getBackups(feedId, account.id),
   })
@@ -400,6 +407,13 @@ function BackupsDialog({
       desc={
         isLoading ? (
           <ListSkeleton variant='simple' height='h-6' count={2} />
+        ) : error && !data ? (
+          <GeneralError
+            error={error}
+            minimal
+            mode='inline'
+            reset={() => void refetch()}
+          />
         ) : (
           <div className='space-y-2'>
             {files.length === 0 ? (
