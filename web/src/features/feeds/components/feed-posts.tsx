@@ -93,7 +93,6 @@ import {
   ExternalLink,
   Trash2,
   TriangleAlert,
-  X,
 } from 'lucide-react'
 import { feedsApi } from '@/api/feeds'
 import { changePost } from '@/lib/patch'
@@ -107,6 +106,7 @@ import {
   isFeedPostEditUnchanged,
   type FeedPostEditOriginal,
 } from '../edit-compare'
+import { drawn, mapped } from '../post-map'
 import {
   sanitizeHtml,
   linkifyText,
@@ -120,6 +120,7 @@ import { PostAttachments } from './post-attachments'
 import { PostFeaturesFields } from './post-features'
 import { PostHeadline } from './post-headline'
 import { PostMedia } from './post-media'
+import { PostMapAdd, PostMapTile, PostPlace } from './post-place'
 import { PostPoll } from './post-poll'
 import { ReactionBar } from './reaction-bar'
 import { ReplyButton } from './reply-button'
@@ -893,6 +894,8 @@ export function FeedPosts({
     Record<string, boolean>
   >({})
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const setEditingData = (data: PostData) =>
+    setEditingPost((prev) => (prev ? { ...prev, data } : prev))
   // The edit list mixes attachments already on the post with files not yet
   // uploaded, which is why it maps onto ComposerItem by hand rather than going
   // through the File[] wrapper.
@@ -1070,8 +1073,7 @@ export function FeedPosts({
       ? (commentId: string) => onDeleteComment(post.feedId, post.id, commentId)
       : undefined,
     onRetry: onRetryComment
-      ? (comment: FeedComment) =>
-          onRetryComment(post.feedId, post.id, comment)
+      ? (comment: FeedComment) => onRetryComment(post.feedId, post.id, comment)
       : undefined,
     onSearchPeople: (q: string) => feedsApi.searchMembers(post.feedId, q),
     currentUserId,
@@ -1174,6 +1176,10 @@ export function FeedPosts({
       {posts.map((post) => {
         const hasRssTitle = Boolean(post.data?.rss?.title)
         const rssTitle = hasRssTitle ? getRssTitle(post) : ''
+        // How many maps the post draws: none where its author turned them off.
+        const maps = [post.data?.checkin, post.data?.travelling].filter(
+          mapped
+        ).length
         const showPostActions =
           readOnly ||
           canReact ||
@@ -1330,103 +1336,6 @@ export function FeedPosts({
                       idPrefix={`edit-${post.id}`}
                     />
 
-                    {/* Location display */}
-                    {(editingPost.data.checkin ||
-                      editingPost.data.travelling) && (
-                      <div className='space-y-2'>
-                        {editingPost.data.checkin && (
-                          <div className='space-y-2 rounded-[8px] border p-3'>
-                            <div className='flex items-center justify-between'>
-                              <div className='flex items-center gap-2 text-sm'>
-                                <MapPin className='text-primary size-4' />
-                                <span>
-                                  <Trans>
-                                    at {editingPost.data.checkin.name}
-                                  </Trans>
-                                </span>
-                              </div>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    type='button'
-                                    variant='ghost'
-                                    size='icon'
-                                    className='size-6'
-                                    onClick={() => {
-                                      const { checkin, ...rest } =
-                                        editingPost.data
-                                      setEditingPost({
-                                        ...editingPost,
-                                        data: rest,
-                                      })
-                                    }}
-                                    aria-label={t`Remove check-in`}
-                                  >
-                                    <X className='size-4' />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>{t`Remove check-in`}</TooltipContent>
-                              </Tooltip>
-                            </div>
-                            <MapView
-                              lat={editingPost.data.checkin.lat}
-                              lon={editingPost.data.checkin.lon}
-                              category={editingPost.data.checkin.category}
-                              lazy
-                            />
-                          </div>
-                        )}
-                        {editingPost.data.travelling && (
-                          <div className='space-y-2 rounded-[8px] border p-3'>
-                            <div className='flex items-center justify-between'>
-                              <div className='flex items-center gap-2 text-sm'>
-                                <Plane className='text-primary size-4' />
-                                <span>
-                                  {editingPost.data.travelling.origin.name} –{' '}
-                                  {editingPost.data.travelling.destination.name}
-                                </span>
-                              </div>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    type='button'
-                                    variant='ghost'
-                                    size='icon'
-                                    className='size-6'
-                                    onClick={() => {
-                                      const { travelling, ...rest } =
-                                        editingPost.data
-                                      setEditingPost({
-                                        ...editingPost,
-                                        data: rest,
-                                      })
-                                    }}
-                                    aria-label={t`Remove travel route`}
-                                  >
-                                    <X className='size-4' />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>{t`Remove travel route`}</TooltipContent>
-                              </Tooltip>
-                            </div>
-                            <MapView
-                              lat={editingPost.data.travelling.destination.lat}
-                              lon={editingPost.data.travelling.destination.lon}
-                              name={
-                                editingPost.data.travelling.destination.name
-                              }
-                              origin={{
-                                lat: editingPost.data.travelling.origin.lat,
-                                lon: editingPost.data.travelling.origin.lon,
-                                name: editingPost.data.travelling.origin.name,
-                              }}
-                              lazy
-                            />
-                          </div>
-                        )}
-                      </div>
-                    )}
-
                     {/* Location buttons - mutually exclusive, so no disabled state */}
                     <div className='flex gap-2'>
                       <Button
@@ -1449,6 +1358,12 @@ export function FeedPosts({
                       </Button>
                     </div>
 
+                    {/* The place and then its map and the attachments, as the post has them. */}
+                    <PostPlace
+                      data={editingPost.data}
+                      onChange={setEditingData}
+                    />
+
                     {/* Attachments grid - existing and new in one list; the add tile is its last cell. */}
                     <div className='space-y-2'>
                       <AttachmentComposer
@@ -1457,15 +1372,32 @@ export function FeedPosts({
                         preview='tile'
                         groupMedia
                         blockLabels={{
-                          media: <Trans>Photos and videos</Trans>,
+                          // The map is neither.
+                          media: !drawn(editingPost.data) && (
+                            <Trans>Photos and videos</Trans>
+                          ),
                           files: <Trans>Files</Trans>,
                         }}
-                        addSlot={
-                          <AttachmentAddTile
-                            label={<Trans>Add files</Trans>}
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={editSaving}
+                        leadSlot={
+                          <PostMapTile
+                            data={editingPost.data}
+                            onChange={editSaving ? undefined : setEditingData}
+                            lazy
                           />
+                        }
+                        addSlot={
+                          <>
+                            <AttachmentAddTile
+                              label={<Trans>Add files</Trans>}
+                              onClick={() => fileInputRef.current?.click()}
+                              disabled={editSaving}
+                            />
+                            <PostMapAdd
+                              data={editingPost.data}
+                              onChange={setEditingData}
+                              disabled={editSaving}
+                            />
+                          </>
                         }
                         state={
                           editSaving
@@ -1602,141 +1534,146 @@ export function FeedPosts({
                       </button>
                     )}
                     {(!post.warning || revealed[post.id]) && (
-                    <>
-                    {hasRssTitle && (
-                      <div>
-                        <a
-                          href={safeHref(post.data?.rss?.link)}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                          className='text-lg font-semibold hover:underline'
-                        >
-                          {rssTitle}
-                        </a>
-                        {post.source && (
-                          <span className='text-muted-foreground text-xs'>
-                            {' '}
-                            · {post.source.name}
-                          </span>
+                      <>
+                        {hasRssTitle && (
+                          <div>
+                            <a
+                              href={safeHref(post.data?.rss?.link)}
+                              target='_blank'
+                              rel='noopener noreferrer'
+                              className='text-lg font-semibold hover:underline'
+                            >
+                              {rssTitle}
+                            </a>
+                            {post.source && (
+                              <span className='text-muted-foreground text-xs'>
+                                {' '}
+                                · {post.source.name}
+                              </span>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
-                    {!isLoggedIn &&
-                      post.copies?.some(
-                        (copy) => copy.network === 'fediverse'
-                      ) && (
-                        <ReplyButton feedId={post.feedId} postId={post.id} />
-                      )}
-                    {post.data?.quote && (
-                      <QuoteCard quote={post.data.quote} className='my-2' />
-                    )}
-                    {/* RSS image: show cached image, or lazy-fetch if missing */}
-                    {post.data?.rss?.image &&
-                      (!singlePost ||
-                        !(
-                          post.bodyHtml &&
-                          post.bodyHtml.includes(post.data.rss.image)
-                        )) &&
-                      (() => {
-                        const imgAttrs = extractImgAttrs(post.data?.rss?.html)
-                        const href = safeHref(post.data.rss.link)
-                        const image = (
-                          <img
-                            src={post.data.rss.image}
-                            alt={imgAttrs.alt || post.data.rss.title || ''}
-                            title={imgAttrs.title || undefined}
-                            className='max-h-[250px] max-w-[600px] rounded-lg object-cover'
-                            // A remote article's image is fetched as it nears
-                            // the screen, not with every other post's on load.
-                            loading='lazy'
-                            decoding='async'
-                          />
-                        )
-                        return href ? (
-                          <a
-                            href={href}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                          >
-                            {image}
-                          </a>
-                        ) : (
-                          image
-                        )
-                      })()}
-                    {!post.data?.rss?.image && post.data?.rss?.link && (
-                      <LazyRssImage
-                        feedId={post.feedId}
-                        postId={post.id}
-                        link={post.data.rss.link}
-                        rssHtml={post.data.rss.html}
-                        rssTitle={post.data.rss.title}
-                      />
-                    )}
-                    {(() => {
-                      // A list shows an article's excerpt: no images, which
-                      // the lead image stands for, and no ellipses once long.
-                      // Its links and images resolve against the article.
-                      const html = sanitizeHtml(
-                        post.bodyHtml || linkifyText(post.body),
-                        {
-                          link: post.data?.rss?.link,
-                          emoji: post.data?.emoji,
-                          excerpt: !singlePost && !!post.data?.rss,
-                          videos: true,
-                        }
-                      )
-                      const hasText =
-                        html.replace(/<[^>]+>/g, '').trim().length > 0
-                      const hasMedia = /<(img|iframe)\b/i.test(html)
-                      // Alt text is not rendered as a caption: the feed's AI
-                      // transform moves an image-only item's title/alt into the
-                      // body (ingest_rss_items), and a caption duplicated it.
-                      return (
-                        <>
-                          {(hasText || hasMedia) && (
-                            <div
-                              className={`prose prose-sm dark:prose-invert text-foreground prose-a:text-primary prose-p:my-3 prose-p:leading-relaxed prose-ul:my-3 prose-ul:list-disc prose-ul:ps-6 prose-ul:marker:text-foreground prose-ol:my-3 prose-ol:list-decimal prose-ol:ps-6 prose-ol:marker:text-foreground prose-li:my-1 [&_th]:border-border [&_td]:border-border max-w-none [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-semibold [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 ${!post.bodyHtml && !post.data?.rss ? 'whitespace-pre-wrap' : ''} ${!singlePost && post.data?.rss ? 'line-clamp-6' : ''}`}
-                              dangerouslySetInnerHTML={{ __html: html }}
+                        {!isLoggedIn &&
+                          post.copies?.some(
+                            (copy) => copy.network === 'fediverse'
+                          ) && (
+                            <ReplyButton
+                              feedId={post.feedId}
+                              postId={post.id}
                             />
                           )}
-                        </>
-                      )
-                    })()}
-                    {post.data?.media && post.data.media.length > 0 && (
-                      <PostMedia
-                        media={post.data.media}
-                        sensitive={post.sensitive}
-                      />
-                    )}
-                    {post.data?.poll && (
-                      <PostPoll
-                        feedId={post.feedId}
-                        postId={post.id}
-                        poll={post.data.poll}
-                        voted={post.voted}
-                        canVote={
-                          isLoggedIn &&
-                          !readOnly &&
-                          (usePerPostPermissions
-                            ? post.isOwner ||
-                              post.permissions?.react ||
-                              post.permissions?.comment ||
-                              !post.permissions
-                            : !!canReact)
-                        }
-                        // The answer is the poll as it now stands and the
-                        // reader's vote, shown wherever the post is: All
-                        // feeds and the post's own page included.
-                        onVoted={(poll, voted) =>
-                          changePost(queryClient, post.id, {
-                            voted,
-                            data: { ...post.data, poll },
-                          })
-                        }
-                      />
-                    )}
-                    </>
+                        {post.data?.quote && (
+                          <QuoteCard quote={post.data.quote} className='my-2' />
+                        )}
+                        {/* RSS image: show cached image, or lazy-fetch if missing */}
+                        {post.data?.rss?.image &&
+                          (!singlePost ||
+                            !(
+                              post.bodyHtml &&
+                              post.bodyHtml.includes(post.data.rss.image)
+                            )) &&
+                          (() => {
+                            const imgAttrs = extractImgAttrs(
+                              post.data?.rss?.html
+                            )
+                            const href = safeHref(post.data.rss.link)
+                            const image = (
+                              <img
+                                src={post.data.rss.image}
+                                alt={imgAttrs.alt || post.data.rss.title || ''}
+                                title={imgAttrs.title || undefined}
+                                className='max-h-[250px] max-w-[600px] rounded-lg object-cover'
+                                // A remote article's image is fetched as it nears
+                                // the screen, not with every other post's on load.
+                                loading='lazy'
+                                decoding='async'
+                              />
+                            )
+                            return href ? (
+                              <a
+                                href={href}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                              >
+                                {image}
+                              </a>
+                            ) : (
+                              image
+                            )
+                          })()}
+                        {!post.data?.rss?.image && post.data?.rss?.link && (
+                          <LazyRssImage
+                            feedId={post.feedId}
+                            postId={post.id}
+                            link={post.data.rss.link}
+                            rssHtml={post.data.rss.html}
+                            rssTitle={post.data.rss.title}
+                          />
+                        )}
+                        {(() => {
+                          // A list shows an article's excerpt: no images, which
+                          // the lead image stands for, and no ellipses once long.
+                          // Its links and images resolve against the article.
+                          const html = sanitizeHtml(
+                            post.bodyHtml || linkifyText(post.body),
+                            {
+                              link: post.data?.rss?.link,
+                              emoji: post.data?.emoji,
+                              excerpt: !singlePost && !!post.data?.rss,
+                              videos: true,
+                            }
+                          )
+                          const hasText =
+                            html.replace(/<[^>]+>/g, '').trim().length > 0
+                          const hasMedia = /<(img|iframe)\b/i.test(html)
+                          // Alt text is not rendered as a caption: the feed's AI
+                          // transform moves an image-only item's title/alt into the
+                          // body (ingest_rss_items), and a caption duplicated it.
+                          return (
+                            <>
+                              {(hasText || hasMedia) && (
+                                <div
+                                  className={`prose prose-sm dark:prose-invert text-foreground prose-a:text-primary prose-p:my-3 prose-p:leading-relaxed prose-ul:my-3 prose-ul:list-disc prose-ul:ps-6 prose-ul:marker:text-foreground prose-ol:my-3 prose-ol:list-decimal prose-ol:ps-6 prose-ol:marker:text-foreground prose-li:my-1 [&_th]:border-border [&_td]:border-border max-w-none [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-semibold [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 ${!post.bodyHtml && !post.data?.rss ? 'whitespace-pre-wrap' : ''} ${!singlePost && post.data?.rss ? 'line-clamp-6' : ''}`}
+                                  dangerouslySetInnerHTML={{ __html: html }}
+                                />
+                              )}
+                            </>
+                          )
+                        })()}
+                        {post.data?.media && post.data.media.length > 0 && (
+                          <PostMedia
+                            media={post.data.media}
+                            sensitive={post.sensitive}
+                          />
+                        )}
+                        {post.data?.poll && (
+                          <PostPoll
+                            feedId={post.feedId}
+                            postId={post.id}
+                            poll={post.data.poll}
+                            voted={post.voted}
+                            canVote={
+                              isLoggedIn &&
+                              !readOnly &&
+                              (usePerPostPermissions
+                                ? post.isOwner ||
+                                  post.permissions?.react ||
+                                  post.permissions?.comment ||
+                                  !post.permissions
+                                : !!canReact)
+                            }
+                            // The answer is the poll as it now stands and the
+                            // reader's vote, shown wherever the post is: All
+                            // feeds and the post's own page included.
+                            onVoted={(poll, voted) =>
+                              changePost(queryClient, post.id, {
+                                voted,
+                                data: { ...post.data, poll },
+                              })
+                            }
+                          />
+                        )}
+                      </>
                     )}
                   </>
                 )}
@@ -1766,15 +1703,14 @@ export function FeedPosts({
                 {/* Maps and attachments row */}
                 {editingPost?.id !== post.id &&
                   (!post.warning || revealed[post.id]) &&
-                  (post.data?.checkin ||
-                    post.data?.travelling ||
+                  (maps > 0 ||
                     (post.attachments && post.attachments.length > 0)) && (
                     <div className='flex flex-wrap items-start gap-2'>
                       {/* Checkin map thumbnail. The row sizes each tile to its
                           content and a map has none, so the height gives the
                           box its width through the ratio; without it the map
                           is drawn at no size at all. */}
-                      {post.data?.checkin && (
+                      {post.data?.checkin && mapped(post.data.checkin) && (
                         <div className='overflow-hidden rounded-[8px] border'>
                           <MapView
                             lat={post.data.checkin.lat}
@@ -1787,34 +1723,31 @@ export function FeedPosts({
                         </div>
                       )}
                       {/* Travelling map thumbnail */}
-                      {post.data?.travelling && (
-                        <div className='overflow-hidden rounded-[8px] border'>
-                          <MapView
-                            lat={post.data.travelling.destination.lat}
-                            lon={post.data.travelling.destination.lon}
-                            name={post.data.travelling.destination.name}
-                            origin={{
-                              lat: post.data.travelling.origin.lat,
-                              lon: post.data.travelling.origin.lon,
-                              name: post.data.travelling.origin.name,
-                            }}
-                            aspectRatio='16/9'
-                            className='h-[140px]'
-                            lazy
-                          />
-                        </div>
-                      )}
+                      {post.data?.travelling &&
+                        mapped(post.data.travelling) && (
+                          <div className='overflow-hidden rounded-[8px] border'>
+                            <MapView
+                              lat={post.data.travelling.destination.lat}
+                              lon={post.data.travelling.destination.lon}
+                              name={post.data.travelling.destination.name}
+                              origin={{
+                                lat: post.data.travelling.origin.lat,
+                                lon: post.data.travelling.origin.lon,
+                                name: post.data.travelling.origin.name,
+                              }}
+                              aspectRatio='16/9'
+                              className='h-[140px]'
+                              lazy
+                            />
+                          </div>
+                        )}
                       {/* Attachments — maps count toward the cap so we show at most 8 tiles total. */}
                       {post.attachments && post.attachments.length > 0 && (
                         <PostAttachments
                           attachments={post.attachments}
                           feedId={post.feedFingerprint ?? post.feedId}
                           inline
-                          mediaCap={
-                            8 -
-                            (post.data?.checkin ? 1 : 0) -
-                            (post.data?.travelling ? 1 : 0)
-                          }
+                          mediaCap={8 - maps}
                           commentCount={(attachmentId) =>
                             countCommentTree(
                               post.comments.filter(

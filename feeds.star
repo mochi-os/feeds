@@ -4483,6 +4483,13 @@ def sanitize_post_data(data):
             out["rss"] = clean
         else:
             out.pop("rss")
+    # Whether the post draws its place's map: it does unless its author turned
+    # the map off, so a map that is not a bool is dropped.
+    for key in ["checkin", "travelling"]:
+        place = data.get(key)
+        if type(place) == "dict" and "map" in place and type(place["map"]) != "bool":
+            out = dict(out)
+            out[key] = {field: place[field] for field in place if field != "map"}
     if data.get("quote") != None:
         out = dict(out)
         clean = sanitize_quote(data["quote"])

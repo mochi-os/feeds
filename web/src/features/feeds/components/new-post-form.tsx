@@ -13,7 +13,6 @@ import { Trans, useLingui } from '@lingui/react/macro'
 import {
   Button,
   Label,
-  MapView,
   MentionTextarea,
   mentionIds,
   PlacePicker,
@@ -25,9 +24,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
   TravellingPicker,
   type PlaceData,
   type PostData,
@@ -47,14 +43,16 @@ import {
   type ComposerItem,
   type Upload,
 } from '@mochi/web'
-import { X, MapPin, Plane, Send, Vote } from 'lucide-react'
+import { MapPin, Plane, Send, Vote } from 'lucide-react'
 import { feedsApi } from '@/api/feeds'
+import { drawn } from '../post-map'
 import {
   clearedDraft,
   type NewPostDraft,
   type NewPostInput,
 } from './new-post-draft'
 import { PollEditor, PostFeaturesFields, pollValid } from './post-features'
+import { PostMapAdd, PostMapTile, PostPlace } from './post-place'
 
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024 * 1024 // 10GB
 
@@ -131,20 +129,6 @@ export function NewPostForm({
     [form.files, form.captions, attachmentPreviewUrls, progress]
   )
 
-  const removeCheckin = () => {
-    setForm((prev) => {
-      const { checkin, ...rest } = prev.data
-      return { ...prev, data: rest }
-    })
-  }
-
-  const removeTravelling = () => {
-    setForm((prev) => {
-      const { travelling, ...rest } = prev.data
-      return { ...prev, data: rest }
-    })
-  }
-
   // One staging path for the picker and for a drop, so the two cannot come to
   // disagree about what counts as a file already staged.
   const addFiles = useCallback(
@@ -168,17 +152,11 @@ export function NewPostForm({
     addFiles(picked)
   }
 
-  // Check if travelling data is complete (both origin and destination have names)
-  const hasTravelling =
-    form.data.travelling?.origin?.name &&
-    form.data.travelling?.destination?.name
+  const setData = (data: PostData) => setForm((prev) => ({ ...prev, data }))
+  const place = !!(form.data.checkin || form.data.travelling)
 
   // Check if post has content (text, checkin, travelling, or files)
-  const hasContent =
-    form.body.trim() ||
-    form.data.checkin ||
-    hasTravelling ||
-    form.files.length > 0
+  const hasContent = form.body.trim() || place || form.files.length > 0
 
   const hasOversizedFile = form.files.some(
     (file) => file.size > MAX_ATTACHMENT_SIZE
@@ -202,23 +180,13 @@ export function NewPostForm({
     )
       return
 
-    // Build clean data object - only include travelling if complete
-    const cleanData: PostData = {}
-    if (form.data.checkin) {
-      cleanData.checkin = form.data.checkin
-    }
-    if (hasTravelling) {
-      cleanData.travelling = form.data.travelling
-    }
-
-    const hasData = Object.keys(cleanData).length > 0
     setIsSubmitting(true)
     setFailed(false)
     try {
       await onSubmit({
         feedId: form.feedId,
         body: form.body,
-        data: hasData ? cleanData : undefined,
+        data: place ? form.data : undefined,
         files: form.files,
         captions: form.files.map(
           (file) => form.captions[pendingFileKey(file)] ?? ''
@@ -250,10 +218,10 @@ export function NewPostForm({
     form,
     hasContent,
     hasOversizedFile,
-    hasTravelling,
     i18n.locale,
     isSubmitting,
     onSubmit,
+    place,
     pollOk,
     setForm,
     setIsOpen,
@@ -352,82 +320,6 @@ export function NewPostForm({
           />
         )}
 
-        {/* Location display */}
-        {(form.data.checkin || form.data.travelling) && (
-          <div className='space-y-2'>
-            {form.data.checkin && (
-              <div className='space-y-2 rounded-[8px] border p-3'>
-                <div className='flex items-center justify-between'>
-                  <div className='flex items-center gap-2 text-sm'>
-                    <MapPin className='text-primary size-4' />
-                    <span>
-                      <Trans>at {form.data.checkin.name}</Trans>
-                    </span>
-                  </div>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='icon'
-                        className='size-6'
-                        onClick={removeCheckin}
-                        aria-label={t`Remove check-in`}
-                      >
-                        <X className='size-4' />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t`Remove check-in`}</TooltipContent>
-                  </Tooltip>
-                </div>
-                <MapView
-                  lat={form.data.checkin.lat}
-                  lon={form.data.checkin.lon}
-                  category={form.data.checkin.category}
-                />
-              </div>
-            )}
-            {hasTravelling && form.data.travelling && (
-              <div className='space-y-2 rounded-[8px] border p-3'>
-                <div className='flex items-center justify-between'>
-                  <div className='flex items-center gap-2 text-sm'>
-                    <Plane className='text-primary size-4' />
-                    <span>
-                      {form.data.travelling.origin.name} –{' '}
-                      {form.data.travelling.destination.name}
-                    </span>
-                  </div>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='icon'
-                        className='size-6'
-                        onClick={removeTravelling}
-                        aria-label={t`Remove travel route`}
-                      >
-                        <X className='size-4' />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t`Remove travel route`}</TooltipContent>
-                  </Tooltip>
-                </div>
-                <MapView
-                  lat={form.data.travelling.destination.lat}
-                  lon={form.data.travelling.destination.lon}
-                  name={form.data.travelling.destination.name}
-                  origin={{
-                    lat: form.data.travelling.origin.lat,
-                    lon: form.data.travelling.origin.lon,
-                    name: form.data.travelling.origin.name,
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        )}
-
         {/* Location buttons - mutually exclusive, so no disabled state */}
         <div className='flex gap-2'>
           <Button
@@ -466,6 +358,9 @@ export function NewPostForm({
           )}
         </div>
 
+        {/* The place and then its map and the attachments, as the post has them. */}
+        <PostPlace data={form.data} onChange={setData} />
+
         {/* Attachments. The add tile is the last cell of the grid rather
               than a button beneath it: adding files acts on this list, and a
               cell the size of a tile is also what tells an empty composer that
@@ -477,15 +372,29 @@ export function NewPostForm({
             preview='tile'
             groupMedia
             blockLabels={{
-              media: <Trans>Photos and videos</Trans>,
+              // The map is neither.
+              media: !drawn(form.data) && <Trans>Photos and videos</Trans>,
               files: <Trans>Files</Trans>,
             }}
-            addSlot={
-              <AttachmentAddTile
-                label={<Trans>Add files</Trans>}
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isSubmitting}
+            leadSlot={
+              <PostMapTile
+                data={form.data}
+                onChange={isSubmitting ? undefined : setData}
               />
+            }
+            addSlot={
+              <>
+                <AttachmentAddTile
+                  label={<Trans>Add files</Trans>}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isSubmitting}
+                />
+                <PostMapAdd
+                  data={form.data}
+                  onChange={setData}
+                  disabled={isSubmitting}
+                />
+              </>
             }
             state={isSubmitting ? 'uploading' : failed ? 'error' : 'idle'}
             onRetry={() => void submit()}

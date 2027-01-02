@@ -7,7 +7,7 @@
 // down: the form is full of non-interactive targets (attachment tiles, the
 // check-in map, whitespace), and a navigation from any of them unmounts the
 // form and destroys the draft.
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { FeedPost } from '@/types'
 import { i18n } from '@lingui/core'
@@ -165,7 +165,8 @@ function post(id = 'post-1', body = 'Hello world'): FeedPost {
 function renderPosts(
   posts: FeedPost[] = [post()],
   onReplyToComment: (...args: unknown[]) => void = () => {},
-  owner = true
+  owner = true,
+  onEditPost: ComponentProps<typeof FeedPosts>['onEditPost'] = async () => true
 ) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -181,7 +182,7 @@ function renderPosts(
           onReplyToComment={onReplyToComment}
           onPostReaction={() => {}}
           onCommentReaction={() => {}}
-          onEditPost={async () => true}
+          onEditPost={onEditPost}
           onDeletePost={() => {}}
           isFeedOwner={owner}
           isLoggedIn
@@ -403,21 +404,30 @@ describe('FeedPosts card navigation', () => {
       remote: '101',
       url: 'https://mastodon.social/@alice/101',
     },
-    { address: 'alice.bsky.social', network: 'bluesky', remote: 'at://x', url: '' },
+    {
+      address: 'alice.bsky.social',
+      network: 'bluesky',
+      remote: 'at://x',
+      url: '',
+    },
   ]
 
-  it('opens a post\'s copies on other networks from its menu, not a row on the card', async () => {
+  it("opens a post's copies on other networks from its menu, not a row on the card", async () => {
     const user = userEvent.setup()
     renderPosts([{ ...post(), copies }])
     expect(within(card()).queryByText(/Also on/)).toBeNull()
     await user.click(
       within(card()).getByRole('button', { name: 'More options' })
     )
-    const link = await screen.findByRole('menuitem', { name: 'Open on Mastodon' })
+    const link = await screen.findByRole('menuitem', {
+      name: 'Open on Mastodon',
+    })
     expect(link).toHaveAttribute('href', 'https://mastodon.social/@alice/101')
     expect(link).toHaveAttribute('target', '_blank')
     // A copy with no page has nothing to open.
-    expect(screen.queryByRole('menuitem', { name: 'Open on Bluesky' })).toBeNull()
+    expect(
+      screen.queryByRole('menuitem', { name: 'Open on Bluesky' })
+    ).toBeNull()
     expect(screen.getByRole('menuitem', { name: 'Edit post' })).toBeTruthy()
   })
 
@@ -443,7 +453,7 @@ describe('FeedPosts card navigation', () => {
     url: 'https://example.com/~alice/1',
   }
 
-  it('offers no link to a hosted account\'s copy, which is the post itself', async () => {
+  it("offers no link to a hosted account's copy, which is the post itself", async () => {
     const user = userEvent.setup()
     renderPosts([{ ...post(), copies: [hosted, ...copies] }])
     await user.click(
@@ -452,17 +462,23 @@ describe('FeedPosts card navigation', () => {
     expect(
       await screen.findByRole('menuitem', { name: 'Open on Mastodon' })
     ).toBeTruthy()
-    expect(screen.queryByRole('menuitem', { name: /ActivityPub|Fediverse/ })).toBeNull()
+    expect(
+      screen.queryByRole('menuitem', { name: /ActivityPub|Fediverse/ })
+    ).toBeNull()
   })
 
-  it('gives a reader no menu for a post whose only copy is a hosted account\'s', () => {
-    renderPosts([{ ...post(), isOwner: false, copies: [hosted] }], () => {}, false)
+  it("gives a reader no menu for a post whose only copy is a hosted account's", () => {
+    renderPosts(
+      [{ ...post(), isOwner: false, copies: [hosted] }],
+      () => {},
+      false
+    )
     expect(
       within(card()).queryByRole('button', { name: 'More options' })
     ).toBeNull()
   })
 
-  it('counts a post\'s boosts beside its reactions', () => {
+  it("counts a post's boosts beside its reactions", () => {
     renderPosts([{ ...post(), boosts: 3 }])
     const count = within(card()).getByText('Boosted 3 times')
     // In the row of reactions and actions, not under the post's text.
@@ -983,6 +999,50 @@ describe('FeedPosts remote images and maps', () => {
       expect(box.classList.contains('h-[140px]')).toBe(true)
       expect(box.classList.contains('leaflet-container')).toBe(false)
     }
+  })
+
+  it('names the place alone on a post whose author turned its map off', () => {
+    renderPosts([
+      { ...post('post-1'), data: { checkin: { ...place, map: false } } },
+      {
+        ...post('post-2', 'Second post'),
+        data: {
+          travelling: { origin: place, destination: place, map: false },
+        },
+      },
+    ])
+    expect(card('post-1')).toHaveTextContent('Tallinn')
+    expect(card('post-2')).toHaveTextContent('Tallinn – Tallinn')
+    expect(document.querySelectorAll('[data-post-id] .isolate')).toHaveLength(0)
+  })
+
+  it("keeps a post's map as its author left it when it is edited, whatever it holds", async () => {
+    const edited = vi.fn().mockResolvedValue(true)
+    renderPosts(
+      [
+        {
+          ...post(),
+          data: { checkin: place },
+          attachments: [
+            { id: 'a1', name: 'photo.jpg', size: 1, type: 'image/jpeg' },
+          ],
+        } as FeedPost,
+      ],
+      undefined,
+      true,
+      edited
+    )
+    await openEdit()
+    const tile = screen.getByRole('group', { name: 'Map' })
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    fireEvent.click(within(tile).getByRole('button', { name: 'Remove' }))
+    expect(screen.queryByRole('group', { name: 'Map' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Map' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(edited).toHaveBeenCalledTimes(1))
+    expect(edited.mock.calls[0][4]).toEqual({
+      checkin: { ...place, map: false },
+    })
   })
 
   it('builds no map in the edit form until it nears the screen', async () => {
